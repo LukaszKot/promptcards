@@ -1,7 +1,7 @@
 # ADR-0002: Modular monolith
 
 **Date**: 2026-11-29
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-214
 
