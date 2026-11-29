@@ -34,10 +34,10 @@ Building blocks live in `src/BuildingBlocks/`:
 
 Boundaries are enforced by `tests/PromptCards.Architecture.Tests`:
 
-- Domain depends only on SharedKernel and Scheduling.
+- Domain depends on no other PromptCards project except SharedKernel and Scheduling.
 - Application does not depend on Infrastructure.
 - A module reaches another module only through that module's `Contracts`.
-- SharedKernel and Scheduling depend on no module, and Scheduling depends on nothing else either.
+- SharedKernel depends on no other PromptCards project. Scheduling depends on nothing outside the .NET runtime.
 
 **Stats reads Learning synchronously.** Stats owns no tables. `Learning.Contracts` exposes read-only aggregate queries, such as reviews by day and kind, prompt state snapshots and a deck's subtree, and `Learning.Infrastructure` implements them. Stats never touches Learning's tables or DbContext, so statistics are always consistent with Learning.
 

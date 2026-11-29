@@ -491,7 +491,7 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
 ```
 
 The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). Each module has its own `Domain`, `Application`, `Infrastructure` and `Contracts` projects, and modules reach each other only through `Contracts`:
-- **Learning**: decks, presets, cards, prompts, review events, study packs, Card info, Trash and audit
+- **Learning**: decks, presets, cards, tags, prompts, review events, study packs, Card info, Trash and audit
 - **Stats**: the statistics in §8.2 except Card info. It reads Learning through queries in `Learning.Contracts`.
 - **Media**: media records, Blob Storage and signed URLs
 - **Identity**: users and registered MCP clients
