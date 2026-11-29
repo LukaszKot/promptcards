@@ -487,7 +487,7 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
                                   └─ EF Core ─► Azure SQL (serverless)
                                      Blob Storage (media)  ◄─ signed URLs
  MCP clients ── sign in via ──► platform MCP OAuth façade ──► shared Entra External ID tenant
- PromptCards Jobs (Container Apps Job, nightly): purge Trash > 30 days, purge audit > 1 year, (later) FSRS optimiser
+ PromptCards Jobs (Container Apps Jobs): nightly purge of Trash > 30 days and audit > 1 year, (later) FSRS optimiser; manual EF Core migrations
 ```
 
 The solution is a modular monolith with these projects:
@@ -538,15 +538,15 @@ These follow the portfolio platform conventions in `../platform` and the TaskHiv
 
 | Area | Requirement |
 |---|---|
-| Hosting | Azure, same subscription as the other portfolio apps. Own repo, own resource group `rg-promptcards`, own Terraform. The API and Jobs run as container apps in the shared Container Apps environment (platform ADR-0004, proposed). The API scales to zero (`minReplicas = 0`). Images are kept in GHCR. |
+| Hosting | Azure, same subscription as the other portfolio apps. Own repo, own resource group `rg-promptcards`, own Terraform. The API and Jobs run as container apps in the shared Container Apps environment (platform ADR-0004, proposed). The API scales to zero (`minReplicas = 0`). Images are kept in GHCR. See [ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md). |
 | Infrastructure as code | Terraform in two configs, as in email-triage and TaskHive. `infra/bootstrap` is applied once, locally, by the owner. `infra/main` runs only in GitHub Actions with OIDC: plan on PRs, apply on merge to `main`. |
 | Region | EU: Poland Central, with West Europe where a service isn't available there |
 | Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations: API, web SPA and iOS public client. MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
-| Database | Azure SQL Database serverless, auto-pause on. **To decide:** whether the Azure SQL free offer covers this load. Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
+| Database | A free-tier Azure SQL serverless database on the shared platform server (platform ADR-0005), with `freeLimitExhaustionBehavior = BillOverUsage`, so overage is billed and the database stays online. Entra managed identity only. Migrations run as a manually triggered Container Apps Job. The estimated load is about 23 of the 27.8 free vCore-hours a month ([ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md)). Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
 | Media | Blob Storage (private), with short-lived signed URLs (24 h in packs). Soft delete 7 days. |
 | Secrets | Key Vault with RBAC, read through managed identity. No secrets in repos or Terraform state. |
 | .NET on Container Apps | Configure ASP.NET Core Data Protection to persist keys (Blob + Key Vault), as platform ADR-0004 requires |
-| Observability | Application Insights on Log Analytics with 30-day retention and minimal logging. MCP tool calls are logged with their tool name and duration, and without card content. |
+| Observability | Application Insights on the shared platform Log Analytics workspace, with 30-day retention and minimal logging. MCP tool calls are logged with their tool name and duration, and without card content. |
 | Performance | Pack build ≤ 1 s at p95 for 10k cards / 100k prompts. Answer POST ≤ 200 ms at p95 when warm. Cold starts are accepted and hidden by packs. |
 | Backups | Azure SQL point-in-time restore (7 days), plus Trash (30 days) for user-level mistakes |
 | Transport | TLS 1.2+ |
@@ -589,6 +589,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-11-29 | ADR-0001 (accepted): the database is a free-tier database on the shared platform SQL server, replacing the open question on the free offer. Jobs also run EF Core migrations as a manual Container Apps Job. Application Insights uses the shared platform Log Analytics workspace. | §9.1, §9.4, Sources |
 | 2026-11-28 | Accepted: Card → Prompt naming, server-side Markdown rendering, an OAuth façade for MCP, living in `platform` and shared with TaskHive. Licence MIT. Reset prompts go to the front of the new queue. MCP has no preset access. No `.apkg` import and no push reminders. Repo is public. No accessibility requirements. iOS gets swipe gestures for answering (left = Again, right = Good). | §2, §3, §4.4, §6.3, §7.1, §7.3, §9.4, §10, §11 |
 | 2026-11-28 | Spec re-based from the Anki reverse-engineering into the PromptCards spec. Anki is inspiration only. .NET backend on the shared Container Apps environment, Swift iOS and React web clients. MCP for adding, modifying and deleting cards and reading progress. Content edits restart learning, with old history kept but marked. Centralised core: clients review offline from precomputed study packs and upload answer events. Fixed card types (Basic, Reverse, Cloze) with Markdown. Scheduling kept as in Anki: FSRS-6, steps, fuzz, load balancer. Spec lives as Markdown in this repo. | All |
 
@@ -599,4 +600,4 @@ Newest first.
 - Anki behaviour and constants: [`reference/anki-reverse-engineered.md`](reference/anki-reverse-engineered.md) and its sources ([Anki Manual](https://docs.ankiweb.net/), [ankitects/anki](https://github.com/ankitects/anki))
 - FSRS-6 formulas and defaults: [FSRS — The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
 - FSRS implementations (no official .NET library; `ts-fsrs` 6.x defaults to FSRS-7): [awesome-fsrs](https://github.com/open-spaced-repetition/awesome-fsrs), [ts-fsrs](https://open-spaced-repetition.github.io/ts-fsrs/)
-- Portfolio conventions: `../platform` (CLAUDE.md, ADR-0002, ADR-0004 on branch `task/PA-11-shared-container-apps`), `../taskhive/docs/design-spec.md`
+- Portfolio conventions: `../platform` (CLAUDE.md, ADR-0002, ADR-0004, ADR-0005), `../taskhive/docs/design-spec.md`
