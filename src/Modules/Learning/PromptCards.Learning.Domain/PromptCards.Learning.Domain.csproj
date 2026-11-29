@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/PromptCards.SharedKernel/PromptCards.SharedKernel.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/PromptCards.Scheduling/PromptCards.Scheduling.csproj" />
+  </ItemGroup>
+
+</Project>

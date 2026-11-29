@@ -490,13 +490,13 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
  PromptCards Jobs (Container Apps Jobs): nightly purge of Trash > 30 days and audit > 1 year, (later) FSRS optimiser; manual EF Core migrations
 ```
 
-The solution is a modular monolith with these projects:
-- `PromptCards.Domain`
-- `PromptCards.Scheduling` (no dependencies)
-- `PromptCards.Application`
-- `PromptCards.Infrastructure`
-- `PromptCards.Api`
-- `PromptCards.Jobs`
+The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). Each module has its own `Domain`, `Application`, `Infrastructure` and `Contracts` projects, and modules reach each other only through `Contracts`:
+- **Learning**: decks, presets, cards, tags, prompts, review events, study packs, Card info, Trash and audit
+- **Stats**: the statistics in §8.2 except Card info. It reads Learning through queries in `Learning.Contracts`.
+- **Media**: media records, Blob Storage and signed URLs
+- **Identity**: users and registered MCP clients
+
+The shared projects are `PromptCards.SharedKernel` and `PromptCards.Scheduling` (no dependencies). The hosts are `PromptCards.Api` and `PromptCards.Jobs`.
 
 ### 9.2 REST API outline
 
@@ -589,6 +589,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-11-29 | ADR-0002 (accepted): the backend is split into modules (Learning, Stats, Media, Identity) instead of one layered set. Stats reads Learning synchronously through `Learning.Contracts`. | §9.1 |
 | 2026-11-29 | ADR-0001 (accepted): the database is a free-tier database on the shared platform SQL server, replacing the open question on the free offer. Jobs also run EF Core migrations as a manual Container Apps Job. Application Insights uses the shared platform Log Analytics workspace. | §9.1, §9.4, Sources |
 | 2026-11-28 | Accepted: Card → Prompt naming, server-side Markdown rendering, an OAuth façade for MCP, living in `platform` and shared with TaskHive. Licence MIT. Reset prompts go to the front of the new queue. MCP has no preset access. No `.apkg` import and no push reminders. Repo is public. No accessibility requirements. iOS gets swipe gestures for answering (left = Again, right = Good). | §2, §3, §4.4, §6.3, §7.1, §7.3, §9.4, §10, §11 |
 | 2026-11-28 | Spec re-based from the Anki reverse-engineering into the PromptCards spec. Anki is inspiration only. .NET backend on the shared Container Apps environment, Swift iOS and React web clients. MCP for adding, modifying and deleting cards and reading progress. Content edits restart learning, with old history kept but marked. Centralised core: clients review offline from precomputed study packs and upload answer events. Fixed card types (Basic, Reverse, Cloze) with Markdown. Scheduling kept as in Anki: FSRS-6, steps, fuzz, load balancer. Spec lives as Markdown in this repo. | All |

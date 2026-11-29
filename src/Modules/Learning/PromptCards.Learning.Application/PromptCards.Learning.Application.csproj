@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../PromptCards.Learning.Domain/PromptCards.Learning.Domain.csproj" />
+    <ProjectReference Include="../PromptCards.Learning.Contracts/PromptCards.Learning.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

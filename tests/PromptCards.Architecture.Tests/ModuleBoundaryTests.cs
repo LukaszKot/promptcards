@@ -1,0 +1,92 @@
+using System.Reflection;
+
+using NetArchTest.Rules;
+
+namespace PromptCards.Architecture.Tests;
+
+// Module projects are named PromptCards.<Module>.<Layer>, and their namespaces follow the project names.
+// Every module project must be referenced by this test project so that it lands in the output directory.
+public class ModuleBoundaryTests
+{
+    private const string SharedKernel = "PromptCards.SharedKernel";
+    private const string Scheduling = "PromptCards.Scheduling";
+    private static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Contracts"];
+
+    private static readonly string[] PromptCardsAssemblies = Directory
+        .GetFiles(AppContext.BaseDirectory, "PromptCards.*.dll")
+        .Select(Path.GetFileNameWithoutExtension)
+        .OfType<string>()
+        .ToArray();
+
+    private static readonly string[] ModuleAssemblies = PromptCardsAssemblies
+        .Where(name => name.Split('.') is [_, _, var layer] && Layers.Contains(layer))
+        .ToArray();
+
+    public static TheoryData<string> Modules => new(ModuleAssemblies.Select(ModuleOf).Distinct());
+
+    [Fact]
+    public void Module_assemblies_are_discovered() => Assert.NotEmpty(ModuleAssemblies);
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Domain_depends_only_on_SharedKernel_and_Scheduling(string module)
+    {
+        var domain = $"PromptCards.{module}.Domain";
+
+        AssertNoDependency(domain, PromptCardsAssemblies.Except([domain, SharedKernel, Scheduling]));
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Application_does_not_depend_on_Infrastructure(string module) =>
+        AssertNoDependency($"PromptCards.{module}.Application", [$"PromptCards.{module}.Infrastructure"]);
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Modules_reference_each_other_only_through_Contracts(string module)
+    {
+        var otherModulesInternals = ModuleAssemblies
+            .Where(name => ModuleOf(name) != module && !name.EndsWith(".Contracts", StringComparison.Ordinal));
+
+        foreach (var assembly in ModuleAssemblies.Where(name => ModuleOf(name) == module))
+        {
+            AssertNoDependency(assembly, otherModulesInternals);
+        }
+    }
+
+    [Fact]
+    public void SharedKernel_depends_on_no_module() =>
+        AssertNoDependency(SharedKernel, PromptCardsAssemblies.Except([SharedKernel]));
+
+    // Spec §9.1: Scheduling has no dependencies, so it may reference only the .NET runtime itself.
+    [Fact]
+    public void Scheduling_depends_on_nothing()
+    {
+        var references = Assembly.Load(Scheduling).GetReferencedAssemblies()
+            .Select(reference => reference.Name)
+            .OfType<string>()
+            .Where(name => !name.StartsWith("System", StringComparison.Ordinal) && name is not "netstandard" and not "mscorlib");
+
+        Assert.Empty(references);
+    }
+
+    private static string ModuleOf(string assemblyName) => assemblyName.Split('.')[1];
+
+    private static void AssertNoDependency(string assemblyName, IEnumerable<string> forbidden)
+    {
+        var forbiddenNamespaces = forbidden.ToArray();
+        if (forbiddenNamespaces.Length == 0)
+        {
+            return;
+        }
+
+        var result = Types.InAssembly(Assembly.Load(assemblyName))
+            .ShouldNot()
+            .HaveDependencyOnAny(forbiddenNamespaces)
+            .GetResult();
+
+        Assert.True(
+            result.IsSuccessful,
+            $"Types in {assemblyName} depend on forbidden namespaces: {string.Join(", ", result.FailingTypeNames ?? [])}");
+    }
+}
