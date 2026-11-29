@@ -1,0 +1,602 @@
+# PromptCards — Product & Design Specification
+
+**Date**: 2026-11-28
+**Status**: draft (living spec)
+**Owner**: Łukasz Kot (with Claude Code)
+**Jira**: not yet created (project PA, label `promptcards`)
+
+> This file is the source of truth for PromptCards requirements. Change it in the same PR as any work that depends on the change, and record the change in the Decision log.
+> The research it was derived from is in [`reference/anki-reverse-engineered.md`](reference/anki-reverse-engineered.md). That file is background only and is **not** a requirement.
+
+**Reading rules for implementers:**
+- Text marked **Proposed** is a design choice made while writing this spec. It still needs the owner's confirmation.
+- Text marked **To decide** is not yet a requirement.
+- Everything else is a requirement.
+
+---
+
+## 1. Overview
+
+PromptCards is a spaced-repetition flashcard app inspired by Anki. It keeps Anki's scheduling behaviour: **FSRS-6 with learning steps, fuzz and load balancing** (§5). It changes three things:
+
+1. **AI-first content management over MCP.** A remote MCP server lets AI assistants such as Claude add, modify and delete cards, and read learning progress. This is the main way content gets in.
+2. **Edits restart learning.** When a card's content changes, every affected prompt is learned again from the beginning, exactly as if it were new (§4.4).
+3. **Centralised core.** The backend holds the only copy of the data and runs the only scheduler. Clients don't sync databases. They download a *study pack* that lets them review offline, then upload answers as append-only events (§6). This removes Anki's sync protocol and its merge conflicts.
+
+**Platforms:** a React web app and a native Swift iPhone app (no iPad layout), both on one .NET backend hosted in the portfolio's shared Azure Container Apps environment.
+
+**Users:** built as multi-user (each user's data is isolated), with one real user today. There is no deck sharing between users. PromptCards is free, with no plans or billing.
+
+**Not a goal:** compatibility with Anki's files, database or sync. Anki is inspiration only.
+
+---
+
+## 2. Glossary and domain model
+
+| Term | Meaning |
+|---|---|
+| **Card** | What the user (or AI) writes: a card type plus content fields. Equivalent to an Anki *note*. |
+| **Prompt** | One schedulable question produced by a card. A Basic card has 1 prompt, Basic + Reverse has 2, and a Cloze card has one per cloze number. Equivalent to an Anki *card*. |
+| **Deck** | A hierarchical container of cards (`Parent::Child`). Studying a deck includes its subdecks. |
+| **Preset** | Scheduling options shared by several decks. |
+| **Review event** | An immutable record of one answer, or of one scheduling action such as reset, suspend or reschedule. |
+| **Content version** | A counter on each prompt that increases whenever the prompt's rendered content changes. Scheduling state always belongs to the current version. |
+
+```
+User 1─* Deck (tree) *─1 Preset
+User 1─* Card *─1 Deck
+Card 1─* Prompt 1─* ReviewEvent
+Card *─* Tag
+User 1─* Media (images referenced from card content)
+User 1─* AuditEntry (every content change, with its actor: UI, or MCP client name)
+```
+
+| Entity | Key attributes | Rules |
+|---|---|---|
+| User | Entra object id, display name, time zone, day-start hour (default 4), default deck | One per Entra account. The first sign-in creates the user, a "Default" deck and a "Default" preset. |
+| Deck | Name, parent, preset, description, created, deleted | Names are unique among siblings. Deleting a deck moves it and its cards to Trash (§4.5). |
+| Preset | Name, options (§5.2), FSRS parameters, desired retention | The Default preset can't be deleted. Deleting a preset moves its decks to Default. |
+| Card | Deck, type, fields, tags, source (UI or MCP client), created, updated, deleted | Types are fixed (§4.1). |
+| Prompt | Card, ordinal, content hash, content version, scheduling state (§5.1), flag, suspended, buried-until | The prompts of one card are *siblings*. |
+| ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Undo is the only removal (§6.4). |
+| Media | SHA-256, MIME type, size, blob path | Deduplicated per user by hash. Referenced from Markdown by `media:<id>` URL. |
+| Tag | Name (hierarchical via `::`) | Belongs to a card. Special tag: `leech`. |
+| AuditEntry | Actor (user, or MCP client id and name), action, entity, before/after diff, time | Shown in the Activity screen. Kept for 1 year. |
+
+---
+
+## 3. Feature summary
+
+| Area | v1 | Later |
+|---|---|---|
+| Card types | Basic, Basic + Reverse, Basic (optional reverse), Cloze | Type-in answer, image occlusion |
+| Content | Markdown (GFM), LaTeX math, code highlighting, images | Audio, TTS |
+| Scheduling | FSRS-6 with default parameters, learning and relearning steps, fuzz, load balancer, sibling burying, leeches | Per-user FSRS optimisation, Easy Days, workload simulator |
+| Study | Web and iOS, online and offline (study packs), undo, flag, suspend, bury, edit during review | Custom study / filtered decks, auto-advance |
+| Content management | MCP (main channel), web editor, iOS quick add and edit, browse and search, bulk operations, Trash, Activity log | CSV import |
+| Progress | Stats screens, MCP progress tools | — |
+
+---
+
+## 4. Cards
+
+### 4.1 Card types (fixed)
+
+Users can't define their own fields or templates.
+
+| Type | Fields | Prompts |
+|---|---|---|
+| Basic | Front, Back, Extra (optional) | 1: Front → Back |
+| Basic + Reverse | Front, Back, Extra | 2: Front → Back, and Back → Front |
+| Basic (optional reverse) | Front, Back, Extra, AddReverse (flag) | 1, or 2 when AddReverse is set |
+| Cloze | Text, Extra | One per distinct `cN` in Text |
+
+- **Rendering:** the question side shows the prompt's source field. The answer side shows the question, a divider, then the answer field and Extra if it isn't empty.
+- **Cloze syntax** (same as Anki): `{{c1::answer}}` and `{{c1::answer::hint}}`.
+  - Several deletions can share one number.
+  - `{{c1,2::x}}` belongs to prompts 1 and 2.
+  - Nesting is allowed only when strictly contained.
+  - On prompt *N*, the `cN` deletions are shown as `[...]` (or `[hint]`). Every other cloze shows its plain text.
+- **Changing a card's type** is allowed. It is treated as a content edit (§4.4).
+
+### 4.2 Content format
+
+- Fields hold **Markdown**: CommonMark + GFM tables, task lists and strikethrough.
+- Math uses `$…$` and `$$…$$` (KaTeX). Fenced code blocks get syntax highlighting.
+- Images use `![alt](media:<id>)`. Raw HTML is stripped.
+- **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4).
+- **Limits:** 64 KB per field. Images up to 5 MB each. 1 GB of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
+- **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. The editor warns; MCP skips duplicates unless told otherwise (§7.3).
+
+### 4.3 Editing surfaces
+
+- **Web:** Add and Edit screens with a Markdown editor and live preview. They have a cloze button (`Ctrl/⌘+Shift+C`; Alt reuses the current number), image paste and drag and drop, deck and type pickers, and a tag editor with autocomplete. `Ctrl/⌘+Enter` saves.
+- **iOS:** quick add, and editing from the study screen or browse.
+- **MCP:** §7.
+
+### 4.4 The reset rule: content edits restart learning
+
+The rule applies to every edit, whether it comes from MCP, web or iOS.
+
+1. After a card is saved, the server re-renders every prompt and computes `contentHash = SHA-256(normalised question HTML + "\u001F" + normalised answer HTML)`. Normalisation collapses whitespace.
+2. **Each prompt whose hash changed is reset:**
+   - its content version increases by 1;
+   - its state becomes **New**, with stability, difficulty, reps, lapses, step and due cleared;
+   - it moves to the **front** of the new queue, so it is relearned soon: its position becomes one less than the lowest current new position. It still counts against the new-prompts-per-day limit;
+   - a `reset` review event is written, with reason `content-edit`.
+3. Prompts whose rendered content didn't change keep their schedule. For example, editing only the Back of a Basic + Reverse card changes both prompts, because each shows Back on one side. Adding a new cloze number in a Cloze card changes the existing cloze prompts too, because they now show that text as plain text.
+4. **New prompts**, such as a new cloze number or AddReverse being switched on, are created as New. **Prompts that disappear**, such as a cloze number that was removed, are deleted along with their events.
+5. **Not content edits:** changing deck, tags, flag, suspended or buried state, or the order of tags. These never reset a prompt.
+6. **History is kept.** Older review events stay, marked with their old content version.
+   - They are excluded from the prompt's current state and from its card-level progress.
+   - They still count in collection-level statistics, such as reviews per day and time spent, and later as FSRS optimiser training data. They show how this user's memory behaves, even though they no longer describe this card's content.
+7. Suspended state survives a reset. A suspended prompt stays suspended, just as New.
+8. The UI shows the consequence before saving: *"Saving will restart learning for 2 prompts."* MCP responses list the reset prompts (§7.3).
+
+### 4.5 Deletion and Trash
+
+- Deleting cards or decks, from any surface, is a **soft delete** into Trash for **30 days**, then a nightly job purges them.
+- Trash can restore whole cards with their schedule and history. A deck that is restored brings back its cards that are still in Trash.
+- **Why:** MCP lets an AI delete content. Trash plus the Activity log makes AI mistakes recoverable.
+
+---
+
+## 5. Scheduling
+
+The scheduler is a pure, deterministic .NET library, `PromptCards.Scheduling`. It has no I/O and is the only implementation in the system. Clients never compute schedules (§6).
+
+### 5.1 Prompt state
+
+| Field | Meaning |
+|---|---|
+| `state` | `New`, `Learning`, `Review` or `Relearning` |
+| `step` | Index into the learning or relearning steps (Learning/Relearning only) |
+| `dueAt` | UTC instant. Intraday learning is due at an exact time. Review and interday learning are due at the user's day start of the due day. |
+| `scheduledDays` | Last interval in days (Review) |
+| `stability` (S), `difficulty` (D) | FSRS memory state. Null while New. |
+| `lastReviewedAt` | UTC instant of the last answer |
+| `reps`, `lapses` | Counters within the current content version |
+| `newPosition` | Order in the new queue (New only) |
+| `suspended`, `buriedUntil`, `flag` (0–7) | Overrides. Burying ends at the next day start. |
+
+**Day model:**
+- The *study day* starts at the user's day-start hour (default 04:00) in the user's time zone.
+- `dayNumber = floor((local time − dayStartHour) / 1 day)`. Elapsed days for FSRS are differences of day numbers, as in Anki.
+- **Learn-ahead limit:** 20 minutes.
+- **Young/mature boundary:** an interval of 21 days.
+
+### 5.2 Preset options
+
+This is a reduced set of Anki's options. Defaults follow Anki.
+
+| Option | Default |
+|---|---|
+| New prompts per day | 20 |
+| Maximum reviews per day | 200 |
+| New prompts ignore review limit | off |
+| Learning steps | `1m 10m` |
+| Relearning steps | `10m` |
+| Desired retention | 0.90 (allowed 0.70–0.97) |
+| Maximum interval | 36,500 days |
+| Leech threshold | 8 lapses (0 disables). Action: tag `leech` + suspend, or tag only (default: suspend). |
+| Bury new / review / interday-learning siblings | on / on / on |
+| New prompt order | by position (cards in creation order; prompts by ordinal) |
+| New/review mix | mix with reviews |
+| Interday learning/review mix | mix with reviews |
+| Review sort order | due date, then random |
+| FSRS parameters | the FSRS-6 defaults (§5.4) |
+
+Daily limits apply per deck. A parent deck's limit also caps its subdecks while the parent is being studied, as in Anki (§5.7). Options are not retroactive: existing due dates stay until the next answer.
+
+### 5.3 Learning and relearning steps
+
+This is Anki's step machine. The ratings are Again (1), Hard (2), Good (3) and Easy (4).
+
+| Rating | While steps remain | After the last step |
+|---|---|---|
+| Again | Back to step 0. Delay = steps[0]. | — |
+| Hard | Same step. On the first step, delay = mean of steps[0] and steps[1]. On a later step, delay = current step. With a single step, delay = 1.5 × step, but no more than step + 1 day. | — |
+| Good | Next step, with its delay | **Graduate:** interval = FSRS Good interval |
+| Easy | **Graduate at once:** interval = FSRS Easy interval, and always at least the fuzzed Good interval + 1 | same |
+
+- **Interday learning:** a step delay that crosses the next day start makes the prompt due at the start of that day.
+- **Lapse:** Again on a Review prompt sets `lapses += 1` and moves it to Relearning step 0. When relearning finishes, the interval comes from FSRS's post-lapse stability, with a minimum of 1 day. With no relearning steps, the prompt goes straight back to Review.
+- **Leech check:** on each lapse, the prompt is a leech when `lapses ≥ threshold` and `(lapses − threshold) % ceil(threshold/2) == 0`.
+- **Same-day answers** (Learning or Relearning, or a second answer on the same study day) update S and D with the FSRS-6 short-term formula. Their delay still comes from the steps.
+
+### 5.4 FSRS-6
+
+The ratings are G ∈ {1, 2, 3, 4}. Indices are zero-based, with `w[0..20]`. Elapsed time `t` is in days.
+
+```
+factor   = 0.9^(−1/w20) − 1
+R(t,S)   = (1 + factor·t/S)^(−w20)
+I(r,S)   = S/factor · (r^(−1/w20) − 1)                         # interval for desired retention r
+S0(G)    = w[G−1]
+D0(G)    = clamp(w4 − e^(w5·(G−1)) + 1, 1, 10)
+D'       = D + (−w6·(G−3))·(10−D)/9
+D_next   = clamp(w7·D0(4) + (1−w7)·D', 1, 10)
+S_recall = S·(1 + e^w8·(11−D)·S^(−w9)·(e^(w10·(1−R)) − 1)·m),   m = w15 (Hard), 1 (Good), w16 (Easy)
+S_lapse  = min(S, w11·D^(−w12)·((S+1)^w13 − 1)·e^(w14·(1−R)))
+S_short  = S·e^(w17·(G−3+w18))·S^(−w19)                         # same-day answers; for G ≥ 2 result ≥ S
+S is clamped to [0.001, 36500].
+
+Default w = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666,
+             0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542]
+```
+
+**Review intervals:**
+1. Compute `iv(G) = round(I(desiredRetention, S_next(G)))`, clamped to `[1, maxInterval]`.
+2. Enforce ordering: `hard ≤ good`, `good ≥ hard + 1`, `easy ≥ good + 1`.
+3. Apply fuzz (§5.5), then the load balancer (§5.6).
+
+**Conformance:** the C# implementation must reproduce a set of test vectors generated from the reference implementation (`fsrs-rs` / `ts-fsrs` in FSRS-6 mode). Each vector is a review sequence with the expected S, D and interval, to 4 decimal places. No official .NET FSRS library exists, so this suite is the guard against porting errors.
+
+**FSRS-7** exists upstream and is the default in `ts-fsrs` 6.x. PromptCards stays on FSRS-6, matching Anki, until Anki adopts a newer model.
+
+### 5.5 Fuzz
+
+Fuzz uses Anki's exact rules:
+- Intervals under 2.5 days are not fuzzed.
+- Otherwise `delta = 1 + 0.15·span(2.5–7) + 0.10·span(7–20) + 0.05·span(20–∞)`, where `span` is how many of the interval's days fall in that band.
+- `[lo, hi] = round(iv ± delta)`, clamped to `[min, maxInterval]`. If `lo == hi` and `2 < hi < max`, then `hi += 1`.
+- `fuzzed = floor(lo + f·(1 + hi − lo))`. The random fraction `f ∈ [0,1)` is seeded deterministically from `(promptId, reps)`.
+- The same inputs therefore always give the same interval. The study pack depends on this (§6).
+- Intraday learning delays get no fuzz.
+
+### 5.6 Load balancer
+
+Anki's load balancer is **on** for intervals ≤ 90 days. It picks a day within the fuzz range by seeded weighted sampling:
+
+```
+weight(day) = 1                                                     if nothing is due that day
+            = (1/dueCount)^2.15 · (1/interval)^3 · siblingModifier    otherwise
+```
+
+- `siblingModifier` is 1e-6 on a day where a sibling is due, rising 0.2, 0.4 … up to 1.0 at ±5 days.
+- The seed is the same as fuzz.
+- `dueCount` is read from the user's current schedule at answer time.
+
+### 5.7 Building the queue
+
+The server builds the queue for a selected deck and its subdecks:
+
+1. **Limits:** remaining new = `min(newPerDay − newDoneToday)` along the deck and its studied ancestors. Remaining reviews are computed the same way. Interday learning counts against the review limit. New prompts also count against the review limit unless "ignore review limit" is set.
+2. **Gather:** reviews (due ≤ today) first, then interday learning, then new prompts.
+   - Suspended prompts, buried prompts and prompts in Trash are skipped.
+   - Sibling burying: once a prompt from a card is gathered, its siblings of the buried kinds are buried until tomorrow. Whatever is gathered first wins.
+3. **Order:** interday learning is mixed with reviews, then new prompts are mixed with that. "Mix" interleaves evenly.
+4. **Intraday learning** is a separate list sorted by due time. Its prompts are shown as soon as they are due, ahead of the main queue. When nothing else is left, they are shown up to 20 minutes early.
+5. **Counts shown:**
+   - New = remaining new;
+   - Learning = intraday prompts due within the learn-ahead limit + interday learning;
+   - Review = remaining reviews.
+
+### 5.8 Manual scheduling actions
+
+Each action below writes a `manual` review event.
+
+| Action | Effect |
+|---|---|
+| Suspend / unsuspend | Sets or clears the suspended flag |
+| Bury | Prompt or whole card, until the next day start |
+| Forget | Back to New at the end of the queue. The content version stays the same. |
+| Set due date | `0` = today, `3` = in 3 days, `1-7` = random in a range |
+| Reposition new prompts | Changes their positions in the new queue |
+| Flag | Sets the flag colour, 0–7 |
+
+---
+
+## 6. Studying, online and offline
+
+### 6.1 Study packs
+
+Every study session, online or offline, works from a **study pack**. A pack is a server-built snapshot that contains **every outcome already computed**, so clients never need the scheduler.
+
+```
+GET /api/study/pack?deckId=…            →
+{
+  packId, generatedAt, studyDay, expiresAt (next day start),
+  counts: { new, learning, review },
+  queue: [ PackItem … ]             // main queue, in study order
+  learning: [ PackItem … ]          // intraday learning, with dueAt
+}
+PackItem = {
+  promptId, contentVersion, cardId, kind, dueAt,
+  html: { question, answer }, media: [ { id, url (signed, 24 h) } ],
+  outcomes: { again: Outcome, hard: Outcome, good: Outcome, easy: Outcome }
+}
+Outcome = {
+  label: "10m" | "3d" | …, result: "learning" | "review",
+  delaySeconds | dueDay,
+  next?: { again…easy }             // precomputed only when the result stays in intraday learning
+}
+```
+
+- **Outcome tree:** an outcome that keeps the prompt in intraday learning (Again, Hard, or Good before the last step) carries the next level of outcomes, down to **depth 3**. Deeper than that, the client shows the buttons without interval labels and still records the answer.
+- **Pack size:** at most today's limits, roughly 220 items plus their outcome trees. For a typical deck this is under 2 MB without images. Images are downloaded separately and cached.
+- **"Download for offline"** on iOS also fetches packs for the next N days. The default is 3 and the maximum is 7. Each day's pack is computed for that day, so labels stay correct when the user studies on that day.
+
+### 6.2 Answer events
+
+```
+POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion, rating,
+                                  answeredAt, durationMs, deviceId } … ]
+→ [ { clientEventId, status: applied | duplicate | stale | deleted, newOutcomes? } … ]
+```
+
+- **Online:** the client posts each answer straight away. The response carries fresh outcomes for that prompt, so labels are always exact.
+- **Offline:** answers wait in a local outbox (IndexedDB on web, SQLite on iOS) and are posted in order when the connection returns.
+- **Idempotent:** a repeated `clientEventId` is a no-op.
+- **Stale:** if the content version changed meanwhile (the card was edited and reset, for example by MCP), the answer is saved as a `stale` event and not applied. If the prompt is in Trash, the answer is dropped.
+- **The server is authoritative.** It re-runs the scheduler with the real `answeredAt`. Its result wins, even when it differs slightly from the label the user saw offline. This can happen on a different day, or when load balancing changed.
+- **Ordering and clock skew:**
+  - `answeredAt` is clamped to no later than the receive time.
+  - An event older than the prompt's latest applied event (two devices studied the same prompt offline) is inserted in time order. The prompt's state is then recomputed from that point forward, using the stored events. Both reviews are kept, as in Anki.
+- **Daily limits:** limits are enforced when packs are built. Offline answers are always accepted, even if they push past a limit.
+
+### 6.3 Study screen
+
+| Element | Behaviour |
+|---|---|
+| Header | Deck name, counts (New · Learning · Review), progress bar |
+| Card | Question HTML. Space, Enter or a tap shows the answer. |
+| Buttons | Again · Hard · Good · Easy, with labels. Keys `1–4`; Space or Enter = Good. On iOS, buttons plus swipe gestures: left = Again, right = Good. Each swipe gives haptic feedback, and gestures can be switched off in Settings. |
+| Actions | Edit (`E`), Undo (`Ctrl/⌘+Z`), Flag (`Ctrl/⌘+1..7`), Bury (`-`), Suspend (`@`), Card info (`I`), back to deck (`S`) |
+| Timer | Answer time is recorded and capped at 60 s. The on-screen timer is off by default. |
+| Offline badge | Shows the outbox count. Edit is disabled while offline. |
+| Edit during review | Saving an edit that resets the prompt removes it from today's pack. It comes back as a New prompt in a later pack. |
+
+### 6.4 Undo
+
+- **Not yet uploaded:** the answer is removed from the outbox and the item goes back to the front of the queue.
+- **Already applied:** `POST /api/study/answers/{clientEventId}/undo` is allowed only if this is the prompt's latest event. The server deletes the event and restores the stored state from before it.
+- Undo works across several steps, back to the start of the session.
+
+---
+
+## 7. MCP interface
+
+### 7.1 Transport and auth
+
+- **Transport:** a remote MCP server over Streamable HTTP at `/mcp`, built with the official MCP C# SDK (`ModelContextProtocol.AspNetCore`).
+- **Sign-in:** OAuth 2.1 with the shared Entra External ID tenant. The MCP client acts **as the signed-in user** and sees only that user's data.
+- **OAuth façade in `platform`:** MCP clients expect either Dynamic Client Registration or Client ID Metadata Documents, and Entra External ID supports neither. A shared MCP OAuth façade, owned and provisioned by the `platform` repo and also used by TaskHive, fills the gap. It registers MCP clients, delegates the user's login to the shared Entra tenant, and issues tokens that the PromptCards API accepts for `/mcp`. PromptCards only validates those tokens and registers itself as a protected resource. The façade's design belongs to a `platform` ADR, and the MCP epic is blocked until it exists.
+- **Audit:** every write is recorded in the audit log with the MCP client's id and name, and shown in the Activity screen.
+- **Connected apps:** the user can list MCP clients and revoke any of them from Settings.
+- **Rate limits:** 60 tool calls per minute per user.
+- **Batch size:** at most 100 cards per call.
+
+### 7.2 Concepts exposed to the AI
+
+- Tools work with **cards** (type + fields) and report progress per **prompt**.
+- The server's description includes the card types, the cloze syntax and the reset rule. The AI should know that editing content restarts learning.
+
+### 7.3 Tools
+
+| Tool | Hint | Input | Output / behaviour |
+|---|---|---|---|
+| `list_decks` | read-only | — | Deck tree with ids, preset names and counts (new, learning, due, total) |
+| `create_deck` | — | name (`A::B` creates parents), presetId? | The deck |
+| `update_deck` | — | deckId, name?, parentId?, presetId?, description? | The deck. Never resets prompts. |
+| `delete_deck` | destructive | deckId | Moves the deck, its subdecks and their cards to Trash. Returns the counts. |
+| `search_cards` | read-only | query? (text), deckId?, tags?, type?, state? (new, learning, review, suspended, leech), addedSince?, cursor?, limit ≤ 100 | Cards with fields, tags, deck and a per-prompt state summary |
+| `get_card` | read-only | cardId | Full card: fields, tags, deck, rendered prompts, and each prompt's state |
+| `add_cards` | — | cards: [{ deck (id or path), type, fields, tags? }] ≤ 100, allowDuplicates = false | Per item: `created` (card id + prompt ids), `duplicate` (existing card id), or `invalid` (reason, e.g. a cloze card with no cloze) |
+| `update_cards` | — | updates: [{ cardId, fields?, type?, tags? (replace), addTags?, removeTags?, deck?, expectedUpdatedAt? }] ≤ 100 | Per item: the updated card, **`resetPrompts`** (ids and ordinals restarted by §4.4), `createdPrompts`, `removedPrompts`, or `conflict` if `expectedUpdatedAt` doesn't match |
+| `delete_cards` | destructive | cardIds ≤ 100 | Moves them to Trash. Returns the ids and the restore deadline. |
+| `restore_cards` | — | cardIds | Restores cards from Trash |
+| `upload_image` | — | base64 data (≤ 5 MB) **or** an https URL, plus a filename | `{ mediaId, markdown: "![](media:…)" }`. URL fetches are SSRF-guarded, public addresses only. |
+| `suspend_cards` | — | cardIds, suspended: bool | Suspends or unsuspends all of their prompts |
+| `get_progress` | read-only | scope: { deckId? \| tag? \| all }, periodDays = 30 | See below |
+| `get_card_progress` | read-only | cardId | Per prompt: state, due, interval, S, D, current R, reps, lapses, content version, and the current version's review history (date, rating, interval, time) |
+| `find_struggling_cards` | read-only | scope, by: `lapses` \| `low_retrievability` \| `leech` \| `slow`, limit ≤ 50 | Cards with their metrics. Lets the AI suggest rewriting weak cards. |
+| `get_review_history` | read-only | scope, from, to, limit | Review events (prompt, card, rating, interval, time) |
+
+**`get_progress` output:**
+- counts by state: new, learning, young, mature, suspended, leech;
+- due today and overdue;
+- 30-day forecast of due counts;
+- reviews per day and time spent per day over the period;
+- **true retention** for young and mature prompts (first answer of the day; Again counts as a fail);
+- average retrievability, and estimated known prompts (Σ R);
+- current study streak (days) and the longest streak;
+- prompts added and learned in the period.
+
+These are the same numbers the Stats screen shows (§8.2).
+
+**Not exposed over MCP:** answering reviews, reading or changing presets, and emptying Trash.
+
+### 7.4 MCP resources and prompts
+
+- **Resource:** `promptcards://guide`, a short authoring guide covering card types, the cloze syntax, the Markdown subset and good card-writing rules (one fact per card, minimum information).
+- **MCP prompts (templates):** `create_cards_from_text` (turn pasted material into cards) and `improve_struggling_cards`.
+
+---
+
+## 8. Clients
+
+### 8.1 Screens (web and iOS unless noted)
+
+| Screen | Contents |
+|---|---|
+| Decks | Tree with New / Learning / Due counts, collapse, add deck, gear menu (rename, options, delete). The iOS app offers "Download for offline" here. |
+| Deck overview | Counts, description, Study now, unbury |
+| Study | §6.3 |
+| Add / Edit card | §4.3. Shows the reset warning before saving. |
+| Browse (web full, iOS simple) | Table of cards or prompts. Search bar and sidebar filters for deck, tag, type, state and flag. Sortable columns: created, updated, due, interval, lapses, S, D, R. Bulk actions: move deck, tags, suspend, flag, forget, reposition, set due, delete. |
+| Stats | §8.2 |
+| Activity | Audit log of content changes, filterable by actor (you, or each MCP client), with links to the cards |
+| Trash | Deleted cards and decks with days left. Restore, or delete permanently. |
+| Settings | Time zone, day-start hour, theme (system, light, dark), presets editor, connected MCP clients (revoke), account |
+
+**Browse search syntax** is a practical subset of Anki's:
+- plain text across fields;
+- `deck:`, `tag:` (subtags included), `type:`;
+- `is:new|learn|review|due|suspended|buried|leech`, `flag:N`;
+- `prop:ivl|due|lapses|reps|s|d|r` with comparisons;
+- `added:N`, `edited:N`, `rated:N[:rating]`;
+- `-` for NOT, `or`, and parentheses.
+
+The server parses a query into a filter tree, and MCP's `search_cards` uses the same filter model.
+
+### 8.2 Statistics
+
+Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
+
+- Today summary
+- Future due (forecast)
+- Calendar heatmap
+- Reviews: counts and time, split into learning, young, mature and relearning
+- Prompt counts by state
+- Interval distribution
+- Stability, difficulty and retrievability distributions
+- True retention table
+- Answer button distribution
+- Hourly breakdown
+- Added per day
+- **Card info:** each prompt's state and full history, including older content versions, shown greyed out.
+
+### 8.3 Platform notes
+
+- **Web:** React + TypeScript (Vite), installable PWA.
+  - A service worker caches the app shell and media.
+  - IndexedDB holds packs and the outbox.
+  - Offline study only works for decks already opened while online.
+  - Hosted on Azure Static Web Apps (Free).
+- **iOS:** SwiftUI, iPhone only.
+  - Card HTML is shown in `WKWebView` with the shared CSS, KaTeX and highlight bundle.
+  - SQLite (GRDB) or SwiftData holds packs and the outbox.
+  - MSAL for Entra External ID.
+  - Background refresh downloads packs shortly after the day starts.
+- **Both clients** use only the REST API (§9.2). Neither contains scheduling logic.
+
+---
+
+## 9. Architecture and non-functional requirements
+
+### 9.1 Components
+
+```
+ React web (SWA) ──┐
+ Swift iOS app ────┼── HTTPS ──► PromptCards API (.NET 11, container app, scale to zero)
+ MCP clients ──────┘              ├─ REST /api/*          (clients)
+ (Claude, …)                      ├─ MCP  /mcp            (AI clients; layer over the same application services)
+                                  ├─ Application services (cards, decks, study, stats; permissions checked here once)
+                                  ├─ PromptCards.Scheduling (pure FSRS-6 + steps + fuzz + load balancer)
+                                  └─ EF Core ─► Azure SQL (serverless)
+                                     Blob Storage (media)  ◄─ signed URLs
+ MCP clients ── sign in via ──► platform MCP OAuth façade ──► shared Entra External ID tenant
+ PromptCards Jobs (Container Apps Job, nightly): purge Trash > 30 days, purge audit > 1 year, (later) FSRS optimiser
+```
+
+The solution is a modular monolith with these projects:
+- `PromptCards.Domain`
+- `PromptCards.Scheduling` (no dependencies)
+- `PromptCards.Application`
+- `PromptCards.Infrastructure`
+- `PromptCards.Api`
+- `PromptCards.Jobs`
+
+### 9.2 REST API outline
+
+The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer token (Entra External ID) and are scoped to the caller.
+
+| Resource | Endpoints |
+|---|---|
+| Decks | `GET/POST /api/decks`, `PATCH/DELETE /api/decks/{id}` |
+| Presets | `GET/POST /api/presets`, `PATCH/DELETE /api/presets/{id}` |
+| Cards | `GET /api/cards?q=…`, `POST /api/cards` (batch), `GET/PATCH/DELETE /api/cards/{id}`, `POST /api/cards/preview` (renders and reports which prompts would reset) |
+| Prompts | `POST /api/prompts/actions` (suspend, bury, forget, set-due, reposition, flag) |
+| Study | `GET /api/study/pack`, `POST /api/study/answers`, `POST /api/study/answers/{id}/undo` |
+| Media | `POST /api/media`, `GET /api/media/{id}` (redirects to a signed URL) |
+| Stats | `GET /api/stats?scope=…&range=…`, `GET /api/cards/{id}/progress` |
+| Trash, Activity | `GET /api/trash`, `POST /api/trash/restore`, `DELETE /api/trash/{id}`, `GET /api/activity` |
+| MCP clients | `GET /api/mcp-clients`, `DELETE /api/mcp-clients/{id}` |
+
+### 9.3 Data (Azure SQL, EF Core)
+
+| Table | Notes |
+|---|---|
+| `Users` | `EntraObjectId` unique, `TimeZone`, `DayStartHour` |
+| `Decks` | `UserId`, `ParentId`, `Name`, `PresetId`, `DeletedAt` |
+| `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention` |
+| `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldNorm` (indexed, for duplicates), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
+| `CardTags` | `(CardId, Tag)` |
+| `Prompts` | `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `ContentHash`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
+| `ReviewEvents` | `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson`. Index `(PromptId, AnsweredAt)`. |
+| `Media` | `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath` |
+| `AuditEntries` | `UserId`, `ActorType`, `ActorId`, `ActorName`, `Action`, `EntityType`, `EntityId`, `DiffJson`, `At` |
+| `McpClients` | Registered OAuth clients per user, last used, revoked |
+
+- **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. Soft-deleted rows are filtered by default.
+- **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, audit entry). Optimistic concurrency uses `RowVersion`.
+
+### 9.4 Non-functional requirements
+
+These follow the portfolio platform conventions in `../platform` and the TaskHive spec.
+
+| Area | Requirement |
+|---|---|
+| Hosting | Azure, same subscription as the other portfolio apps. Own repo, own resource group `rg-promptcards`, own Terraform. The API and Jobs run as container apps in the shared Container Apps environment (platform ADR-0004, proposed). The API scales to zero (`minReplicas = 0`). Images are kept in GHCR. |
+| Infrastructure as code | Terraform in two configs, as in email-triage and TaskHive. `infra/bootstrap` is applied once, locally, by the owner. `infra/main` runs only in GitHub Actions with OIDC: plan on PRs, apply on merge to `main`. |
+| Region | EU: Poland Central, with West Europe where a service isn't available there |
+| Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations: API, web SPA and iOS public client. MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
+| Database | Azure SQL Database serverless, auto-pause on. **To decide:** whether the Azure SQL free offer covers this load. Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
+| Media | Blob Storage (private), with short-lived signed URLs (24 h in packs). Soft delete 7 days. |
+| Secrets | Key Vault with RBAC, read through managed identity. No secrets in repos or Terraform state. |
+| .NET on Container Apps | Configure ASP.NET Core Data Protection to persist keys (Blob + Key Vault), as platform ADR-0004 requires |
+| Observability | Application Insights on Log Analytics with 30-day retention and minimal logging. MCP tool calls are logged with their tool name and duration, and without card content. |
+| Performance | Pack build ≤ 1 s at p95 for 10k cards / 100k prompts. Answer POST ≤ 200 ms at p95 when warm. Cold starts are accepted and hidden by packs. |
+| Backups | Azure SQL point-in-time restore (7 days), plus Trash (30 days) for user-level mistakes |
+| Transport | TLS 1.2+ |
+| Repo | **Public.** Licence: MIT, like TaskHive. No secrets, personal data, or tenant, subscription or other cloud identifiers are committed. Those live in Key Vault or GitHub Actions variables. |
+| Engineering rules | The platform `CLAUDE.md` applies: Jira PA (label `promptcards`), one PR per ticket, red-then-green commits, ADRs in `docs/adr/`. PromptCards is added to `platform/workspace.dsl`. |
+| Localisation | English UI. Dates and times in the user's time zone. |
+
+### 9.5 ADRs to write before implementation
+
+1. In `platform`: the shared MCP OAuth façade (how it is designed and hosted, how tokens are issued, and how apps validate them).
+2. Centralised scheduler with precomputed study packs, instead of client-side sync.
+3. Server-side Markdown rendering and the content-hash reset rule.
+4. FSRS-6 implemented in C# and validated by conformance vectors, rather than an FFI to `fsrs-rs`.
+
+---
+
+## 10. Out of scope (v1)
+
+- Anki compatibility (`.apkg`, AnkiWeb sync)
+- User-defined note types and templates, and custom CSS
+- SM-2 scheduling, filtered decks and custom study
+- Easy Days, the FSRS optimiser and the workload simulator
+- Audio, TTS, type-in answers and image occlusion
+- Deck sharing between users, a public deck library, and add-ons
+- Real-time push of changes between open clients (clients refresh on their next pack or list fetch)
+- Push or email reminders, and an Android app
+- Import from Anki `.apkg`, and any reading or changing of presets over MCP
+
+---
+
+## 11. Open questions
+
+None at the moment.
+
+---
+
+## 12. Decision log
+
+Newest first.
+
+| Date | Decision | Sections affected |
+|---|---|---|
+| 2026-11-28 | Accepted: Card → Prompt naming, server-side Markdown rendering, an OAuth façade for MCP, living in `platform` and shared with TaskHive. Licence MIT. Reset prompts go to the front of the new queue. MCP has no preset access. No `.apkg` import and no push reminders. Repo is public. No accessibility requirements. iOS gets swipe gestures for answering (left = Again, right = Good). | §2, §3, §4.4, §6.3, §7.1, §7.3, §9.4, §10, §11 |
+| 2026-11-28 | Spec re-based from the Anki reverse-engineering into the PromptCards spec. Anki is inspiration only. .NET backend on the shared Container Apps environment, Swift iOS and React web clients. MCP for adding, modifying and deleting cards and reading progress. Content edits restart learning, with old history kept but marked. Centralised core: clients review offline from precomputed study packs and upload answer events. Fixed card types (Basic, Reverse, Cloze) with Markdown. Scheduling kept as in Anki: FSRS-6, steps, fuzz, load balancer. Spec lives as Markdown in this repo. | All |
+
+---
+
+## Sources
+
+- Anki behaviour and constants: [`reference/anki-reverse-engineered.md`](reference/anki-reverse-engineered.md) and its sources ([Anki Manual](https://docs.ankiweb.net/), [ankitects/anki](https://github.com/ankitects/anki))
+- FSRS-6 formulas and defaults: [FSRS — The Algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm)
+- FSRS implementations (no official .NET library; `ts-fsrs` 6.x defaults to FSRS-7): [awesome-fsrs](https://github.com/open-spaced-repetition/awesome-fsrs), [ts-fsrs](https://open-spaced-repetition.github.io/ts-fsrs/)
+- Portfolio conventions: `../platform` (CLAUDE.md, ADR-0002, ADR-0004 on branch `task/PA-11-shared-container-apps`), `../taskhive/docs/design-spec.md`
