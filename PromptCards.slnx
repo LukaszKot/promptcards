@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/PromptCards.Scheduling/PromptCards.Scheduling.csproj" />
+    <Project Path="src/BuildingBlocks/PromptCards.SharedKernel/PromptCards.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/PromptCards.Api/PromptCards.Api.csproj" />
+    <Project Path="src/Hosts/PromptCards.Jobs/PromptCards.Jobs.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Learning/">
+    <Project Path="src/Modules/Learning/PromptCards.Learning.Application/PromptCards.Learning.Application.csproj" />
+    <Project Path="src/Modules/Learning/PromptCards.Learning.Contracts/PromptCards.Learning.Contracts.csproj" />
+    <Project Path="src/Modules/Learning/PromptCards.Learning.Domain/PromptCards.Learning.Domain.csproj" />
+    <Project Path="src/Modules/Learning/PromptCards.Learning.Infrastructure/PromptCards.Learning.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PromptCards.Api.Tests/PromptCards.Api.Tests.csproj" />
+    <Project Path="tests/PromptCards.Architecture.Tests/PromptCards.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

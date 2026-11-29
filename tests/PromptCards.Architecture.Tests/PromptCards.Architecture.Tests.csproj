@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/BuildingBlocks/PromptCards.Scheduling/PromptCards.Scheduling.csproj" />
+    <ProjectReference Include="../../src/BuildingBlocks/PromptCards.SharedKernel/PromptCards.SharedKernel.csproj" />
+    <ProjectReference Include="../../src/Modules/Learning/PromptCards.Learning.Infrastructure/PromptCards.Learning.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

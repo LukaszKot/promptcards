@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../PromptCards.Learning.Application/PromptCards.Learning.Application.csproj" />
+  </ItemGroup>
+
+</Project>
