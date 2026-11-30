@@ -539,7 +539,7 @@ These follow the portfolio platform conventions in `../platform` and the TaskHiv
 | Area | Requirement |
 |---|---|
 | Hosting | Azure, same subscription as the other portfolio apps. Own repo, own resource group `rg-promptcards`, own Terraform. The API and Jobs run as container apps in the shared Container Apps environment (platform ADR-0004, proposed). The API scales to zero (`minReplicas = 0`). Images are kept in GHCR. See [ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md). |
-| Infrastructure as code | Terraform in two configs, as in email-triage and TaskHive. `infra/bootstrap` is applied once, locally, by the owner. `infra/main` runs only in GitHub Actions with OIDC: plan on PRs, apply on merge to `main`. |
+| Infrastructure as code | Terraform in `infra/main` only. It runs only in GitHub Actions with OIDC: plan on PRs, apply on merge to `main`. There's no bootstrap in this repo: the resource group, the Terraform state container (in platform's state account) and the CI identity come from platform's bootstrap (platform ADR-0007). Identifiers live in GitHub Actions secrets, because the repo's logs are public. See `infra/README.md`. |
 | Region | EU: Poland Central, with West Europe where a service isn't available there |
 | Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations: API, web SPA and iOS public client. MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
 | Database | A free-tier Azure SQL serverless database on the shared platform server (platform ADR-0005), with `freeLimitExhaustionBehavior = BillOverUsage`, so overage is billed and the database stays online. Entra managed identity only. Migrations run as a manually triggered Container Apps Job. The estimated load is about 23 of the 27.8 free vCore-hours a month ([ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md)). Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
@@ -589,6 +589,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-11-30 | PromptCards has no `infra/bootstrap`. Its resource group, state container and OIDC identity come from platform's bootstrap (platform ADR-0007, PA-262), and this repo keeps only `infra/main`. CI identifiers are GitHub Actions secrets, not variables, so they're masked in public logs. | §9.4 |
 | 2026-11-29 | ADR-0002 (accepted): the backend is split into modules (Learning, Stats, Media, Identity) instead of one layered set. Stats reads Learning synchronously through `Learning.Contracts`. | §9.1 |
 | 2026-11-29 | ADR-0001 (accepted): the database is a free-tier database on the shared platform SQL server, replacing the open question on the free offer. Jobs also run EF Core migrations as a manual Container Apps Job. Application Insights uses the shared platform Log Analytics workspace. | §9.1, §9.4, Sources |
 | 2026-11-28 | Accepted: Card → Prompt naming, server-side Markdown rendering, an OAuth façade for MCP, living in `platform` and shared with TaskHive. Licence MIT. Reset prompts go to the front of the new queue. MCP has no preset access. No `.apkg` import and no push reminders. Repo is public. No accessibility requirements. iOS gets swipe gestures for answering (left = Again, right = Good). | §2, §3, §4.4, §6.3, §7.1, §7.3, §9.4, §10, §11 |
