@@ -19,6 +19,7 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `AZURE_SUBSCRIPTION_ID` | Secret | `azure_subscription_id` |
 | `TFSTATE_RESOURCE_GROUP` | Secret | `tfstate_resource_group_name` |
 | `TFSTATE_STORAGE_ACCOUNT` | Secret | `tfstate_storage_account_name` |
+| `CONTAINER_APPS_ENVIRONMENT_ID` | Secret | `container_apps_environment_id` (platform `infra/main`, not bootstrap) |
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["promptcards"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["promptcards"].tfstate_container_name` |
 
@@ -29,5 +30,24 @@ The state key is `main.tfstate`, set in the workflow.
 | Output | What it is |
 |---|---|
 | `resource_group_location` | The location of `rg-promptcards`. Nothing consumes it. It shows that CI can read the resource group. |
+| `api_fqdn` | The API's public hostname. |
+| `api_identity_client_id`, `jobs_identity_client_id` | Client IDs of the API and Jobs managed identities. Sensitive. `platform` creates database users from them (PA-259). |
+| `api_identity_principal_id`, `jobs_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
 
-Nothing outside this repo reads `infra/main` outputs yet. Like platform, they're visible in the merge-to-main run's `Terraform apply` step log.
+Non-sensitive outputs are visible in the merge-to-main run's `Terraform apply` step log. Sensitive ones aren't, because the logs are public. To read an identity's client ID, use the portal or:
+
+```sh
+az identity show -g rg-promptcards -n id-promptcards-api --query clientId -o tsv
+az identity show -g rg-promptcards -n id-promptcards-jobs --query clientId -o tsv
+```
+
+## Container apps
+
+`container_apps.tf` puts the API container app (`ca-promptcards-api`, scales to zero) and two Container Apps Jobs into platform's shared environment, in West Europe:
+
+- `caj-promptcards-nightly` runs on a schedule (02:00 UTC) with the argument `nightly`;
+- `caj-promptcards-migrate` is triggered manually, with the argument `migrate`.
+
+Both jobs run the Jobs image under the `id-promptcards-jobs` identity. The API runs under `id-promptcards-api`.
+
+Terraform sets only the first image (`:latest`) and then ignores it. On every merge to `main`, the `deploy` job in `.github/workflows/ci.yml` points the app and both jobs at the new `sha-<short>` image. Images are public GHCR packages, so no registry credentials are needed.
