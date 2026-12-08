@@ -1,0 +1,9 @@
+# Protected paths: changes need the owner's review (ruleset main-review).
+# Initial list; PA-301 replaces it with the list shared with the guard hook.
+/.github/      @LukaszKot
+/.claude/      @LukaszKot
+/CLAUDE.md     @LukaszKot
+/infra/        @LukaszKot
+/docs/adr/     @LukaszKot
+/policy/       @LukaszKot
+/templates/    @LukaszKot
