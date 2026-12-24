@@ -589,7 +589,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
-| 2026-12-24 | ADR-0005 (proposed): FSRS-6 and Anki's step, fuzz and load-balancer rules are written in C#. Conformance vectors come from `ts-fsrs` 5.4.2, and S and D match to 4 decimal places or 1e-6 relative, whichever is looser, because rounding alone breaks a strict 4 decimals at high stability. Corrected the post-lapse stability cap from `S` to `S / e^(w17·w18)`, as in the reference. | §5.4 |
+| 2026-12-24 | ADR-0005 (accepted): FSRS-6 and Anki's step, fuzz and load-balancer rules are written in C#. Conformance vectors come from `ts-fsrs` 5.4.2, and S and D match to 4 decimal places or 1e-6 relative, whichever is looser, because rounding alone breaks a strict 4 decimals at high stability. Corrected the post-lapse stability cap from `S` to `S / e^(w17·w18)`, as in the reference. | §5.4 |
 | 2026-11-30 | PromptCards has no `infra/bootstrap`. Its resource group, state container and OIDC identity come from platform's bootstrap (platform ADR-0007, PA-262), and this repo keeps only `infra/main`. CI identifiers are GitHub Actions secrets, not variables, so they're masked in public logs. | §9.4 |
 | 2026-11-29 | ADR-0002 (accepted): the backend is split into modules (Learning, Stats, Media, Identity) instead of one layered set. Stats reads Learning synchronously through `Learning.Contracts`. | §9.1 |
 | 2026-11-29 | ADR-0001 (accepted): the database is a free-tier database on the shared platform SQL server, replacing the open question on the free offer. Jobs also run EF Core migrations as a manual Container Apps Job. Application Insights uses the shared platform Log Analytics workspace. | §9.1, §9.4, Sources |

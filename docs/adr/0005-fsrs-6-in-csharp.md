@@ -1,7 +1,7 @@
 # ADR-0005: FSRS-6 in C#, validated by conformance vectors
 
 **Date**: 2026-12-24
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-213
 
