@@ -217,7 +217,7 @@ D0(G)    = clamp(w4 − e^(w5·(G−1)) + 1, 1, 10)
 D'       = D + (−w6·(G−3))·(10−D)/9
 D_next   = clamp(w7·D0(4) + (1−w7)·D', 1, 10)
 S_recall = S·(1 + e^w8·(11−D)·S^(−w9)·(e^(w10·(1−R)) − 1)·m),   m = w15 (Hard), 1 (Good), w16 (Easy)
-S_lapse  = min(S, w11·D^(−w12)·((S+1)^w13 − 1)·e^(w14·(1−R)))
+S_lapse  = min(S / e^(w17·w18), w11·D^(−w12)·((S+1)^w13 − 1)·e^(w14·(1−R)))
 S_short  = S·e^(w17·(G−3+w18))·S^(−w19)                         # same-day answers; for G ≥ 2 result ≥ S
 S is clamped to [0.001, 36500].
 
@@ -230,7 +230,7 @@ Default w = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.872
 2. Enforce ordering: `hard ≤ good`, `good ≥ hard + 1`, `easy ≥ good + 1`.
 3. Apply fuzz (§5.5), then the load balancer (§5.6).
 
-**Conformance:** the C# implementation must reproduce a set of test vectors generated from the reference implementation (`fsrs-rs` / `ts-fsrs` in FSRS-6 mode). Each vector is a review sequence with the expected S, D and interval, to 4 decimal places. No official .NET FSRS library exists, so this suite is the guard against porting errors.
+**Conformance:** the C# implementation must reproduce a set of test vectors generated from the reference implementation, `ts-fsrs` 5.4.2 (FSRS-6). Each vector is a review sequence with the expected S, D and interval. S and D must match to 4 decimal places or a relative error of 1e-6, whichever is looser, and intervals must match exactly. If these formulas and the reference disagree, the reference wins and this section is corrected ([ADR-0005](adr/0005-fsrs-6-in-csharp.md)). No official .NET FSRS library exists, so this suite is the guard against porting errors.
 
 **FSRS-7** exists upstream and is the default in `ts-fsrs` 6.x. PromptCards stays on FSRS-6, matching Anki, until Anki adopts a newer model.
 
@@ -589,6 +589,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-24 | ADR-0005 (proposed): FSRS-6 and Anki's step, fuzz and load-balancer rules are written in C#. Conformance vectors come from `ts-fsrs` 5.4.2, and S and D match to 4 decimal places or 1e-6 relative, whichever is looser, because rounding alone breaks a strict 4 decimals at high stability. Corrected the post-lapse stability cap from `S` to `S / e^(w17·w18)`, as in the reference. | §5.4 |
 | 2026-11-30 | PromptCards has no `infra/bootstrap`. Its resource group, state container and OIDC identity come from platform's bootstrap (platform ADR-0007, PA-262), and this repo keeps only `infra/main`. CI identifiers are GitHub Actions secrets, not variables, so they're masked in public logs. | §9.4 |
 | 2026-11-29 | ADR-0002 (accepted): the backend is split into modules (Learning, Stats, Media, Identity) instead of one layered set. Stats reads Learning synchronously through `Learning.Contracts`. | §9.1 |
 | 2026-11-29 | ADR-0001 (accepted): the database is a free-tier database on the shared platform SQL server, replacing the open question on the free offer. Jobs also run EF Core migrations as a manual Container Apps Job. Application Insights uses the shared platform Log Analytics workspace. | §9.1, §9.4, Sources |
