@@ -243,20 +243,22 @@ Fuzz uses Anki's exact rules:
 - Otherwise `delta = 1 + 0.15·span(2.5–7) + 0.10·span(7–20) + 0.05·span(20–∞)`, where `span` is how many of the interval's days fall in that band.
 - `[lo, hi] = round(iv ± delta)`, clamped to `[min, maxInterval]`. If `lo == hi` and `2 < hi < max`, then `hi += 1`.
 - `fuzzed = floor(lo + f·(1 + hi − lo))`. The random fraction `f ∈ [0,1)` is seeded deterministically from `(promptId, reps)`.
+- **Seed:** hash the 16 bytes of `promptId` followed by `reps` as a 4-byte integer (both big-endian) with SHA-256. `f` is the top 53 bits of the hash divided by 2^53. `reps` is the value before the answer, so all four ratings share one `f`.
 - The same inputs therefore always give the same interval. The study pack depends on this (§6).
 - Intraday learning delays get no fuzz.
 
 ### 5.6 Load balancer
 
-Anki's load balancer is **on** for intervals ≤ 90 days. It picks a day within the fuzz range by seeded weighted sampling:
+Anki's load balancer is **on** for intervals ≤ 90 days, measured before fuzz. Longer intervals get plain fuzz. It picks a day within the fuzz range by seeded weighted sampling:
 
 ```
 weight(day) = 1                                                     if nothing is due that day
             = (1/dueCount)^2.15 · (1/interval)^3 · siblingModifier    otherwise
 ```
 
-- `siblingModifier` is 1e-6 on a day where a sibling is due, rising 0.2, 0.4 … up to 1.0 at ±5 days.
-- The seed is the same as fuzz.
+- `interval` is the candidate day's own interval, so among equally busy days the earlier ones are more likely.
+- `siblingModifier` is 1e-6 on a day where a sibling is due, rising 0.2, 0.4 … up to 1.0 at ±5 days. With several siblings, their modifiers multiply.
+- The seed is the same as fuzz: the chosen day is the first whose running total of weights exceeds `f · total weight`.
 - `dueCount` is read from the user's current schedule at answer time.
 
 ### 5.7 Building the queue
@@ -528,7 +530,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention` |
 | `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldNorm` (indexed, for duplicates), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
 | `CardTags` | `(CardId, Tag)` |
-| `Prompts` | `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `ContentHash`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
+| `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `ContentHash`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
 | `ReviewEvents` | `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson`. Index `(PromptId, AnsweredAt)`. |
 | `Media` | `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath` |
 | `AuditEntries` | `UserId`, `ActorType`, `ActorId`, `ActorName`, `Action`, `EntityType`, `EntityId`, `DiffJson`, `At` |
@@ -596,6 +598,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-25 | PA-223: the fuzz fraction comes from SHA-256 of the prompt id and `reps`, because its output is the same on every .NET version. Prompt ids are GUIDs. In the load balancer, `interval` is the candidate day's interval, the modifiers of several siblings multiply, and the 90-day limit applies before fuzz, as in Anki. | §5.5, §5.6, §9.3 |
 | 2026-12-25 | PA-539, ADR-0007 (accepted): modules react to each other's changes through integration events on a Service Bus queue (Basic, Entra only). A message wakes the API through a KEDA scale rule, and an explicit HTTP rule keeps requests waking it. The namespace's SAS keys are accepted in Terraform state, because the provider always stores them and they don't work with SAS off. This supersedes ADR-0001's and ADR-0002's "no outbox" points. | §9.1, §9.4 |
 | 2026-12-25 | PA-222: a preset needs at least one learning step, while relearning steps may be empty. Elapsed study days alone decide between the short-term and the normal FSRS formulas, so a learning prompt answered on a later study day uses the normal ones. Added rules for shortened steps and for day starts on clock-change days. `scheduledDays` is 0 outside Review. | §5.1, §5.2, §5.3 |
 | 2026-12-25 | PA-538: the Static Web App's deployment token is accepted in Terraform state, because `azurerm_static_web_app` always exports it. The state is in platform's private storage account, and the token only allows deploying to this site. | §9.4 |
