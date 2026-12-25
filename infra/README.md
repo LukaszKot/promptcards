@@ -20,6 +20,8 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `TFSTATE_RESOURCE_GROUP` | Secret | `tfstate_resource_group_name` |
 | `TFSTATE_STORAGE_ACCOUNT` | Secret | `tfstate_storage_account_name` |
 | `CONTAINER_APPS_ENVIRONMENT_ID` | Secret | `container_apps_environment_id` (platform `infra/main`, not bootstrap) |
+| `SQL_SERVER_FQDN` | Secret | `sql_server_fqdn` (platform `infra/main`) |
+| `SQL_DATABASE_NAME` | Variable | `promptcards_database_name` (platform `infra/main`), `sqldb-promptcards` |
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["promptcards"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["promptcards"].tfstate_container_name` |
 
@@ -50,4 +52,23 @@ az identity show -g rg-promptcards -n id-promptcards-jobs --query clientId -o ts
 
 Both jobs run the Jobs image under the `id-promptcards-jobs` identity. The API runs under `id-promptcards-api`.
 
-Terraform sets only the first image (`:latest`) and then ignores it. On every merge to `main`, the `deploy` job in `.github/workflows/ci.yml` points the app and both jobs at the new `sha-<short>` image. Images are public GHCR packages, so no registry credentials are needed.
+Terraform sets only the first image (`:latest`) and then ignores it. On every merge to `main`, the `deploy` job in `.github/workflows/ci.yml` rolls out the new `sha-<short>` images in this order:
+
+1. It points `caj-promptcards-migrate` at the new Jobs image, starts it and waits for the execution to finish. If the execution fails, or doesn't finish in 32 minutes, the step fails, and the API keeps its old revision.
+2. It points `ca-promptcards-api` at the new API image.
+3. It points `caj-promptcards-nightly` at the new Jobs image.
+
+Images are public GHCR packages, so no registry credentials are needed.
+
+## Database
+
+PromptCards' database is `sqldb-promptcards` on platform's shared SQL server (platform ADR-0005). Platform creates the database and its users (PA-259). This repo owns everything inside it.
+
+- **Connection.** The API and both jobs get `ConnectionStrings__PromptCards` from Terraform. It uses `Authentication=Active Directory Managed Identity`, with `User Id` set to the app's identity client ID, so there's no password. `Connect Timeout=60` covers a paused database resuming. EF Core also retries transient errors.
+- **Roles.**
+  - `id-promptcards-jobs` is `db_owner`, granted by platform's users script (PA-266), because the migrate job runs as it. The nightly job runs as the same identity.
+  - `id-promptcards-api` gets `db_datareader` and `db_datawriter` from Learning's first migration. It can't change the schema.
+  - Local and test databases have no `id-promptcards-api` user, so the migration skips the grant there.
+- **Migrations.** `PromptCards.Jobs migrate` applies every module's migrations. Each module has its own schema and history table (`learning.__EFMigrationsHistory`). The API never migrates.
+- **Backward compatibility.** The old API revision runs against the new schema until the rollout ends, and for good if the rollout fails. Add first and remove in a later release.
+- **Infra changes.** Terraform and CI both start on a merge to `main`. If a deploy needs something Terraform adds in the same merge, such as a new environment variable, it can run first and fail. Re-run the `deploy` job once the Terraform apply has finished.
