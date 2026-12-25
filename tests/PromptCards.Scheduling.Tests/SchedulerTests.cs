@@ -112,7 +112,7 @@ public class SchedulerTests
     [Theory]
     [InlineData(10, 15)]
     [InlineData(2880, 4320)]
-    [InlineData(4320, 5760)]
+    [InlineData(5760, 7200)]
     public void Hard_on_a_single_step_waits_half_longer_up_to_a_day(int stepMinutes, int expectedMinutes)
     {
         var calendar = new StudyCalendar(TimeZoneInfo.Utc, 12);
