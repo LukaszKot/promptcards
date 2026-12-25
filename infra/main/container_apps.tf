@@ -8,6 +8,8 @@
 locals {
   # Apps and jobs must be in the environment's region (West Europe).
   container_apps_location = "westeurope"
+
+  sql_connection_string = "Server=tcp:${var.sql_server_fqdn},1433;Database=${var.sql_database_name};Authentication=Active Directory Managed Identity;Encrypt=True;Connect Timeout=60"
 }
 
 resource "azurerm_user_assigned_identity" "api" {
@@ -57,6 +59,11 @@ resource "azurerm_container_app" "api" {
       image  = "ghcr.io/lukaszkot/promptcards-api:latest"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__PromptCards"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.api.client_id}"
+      }
     }
   }
 
@@ -91,6 +98,11 @@ resource "azurerm_container_app_job" "nightly" {
       args   = ["nightly"]
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__PromptCards"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.jobs.client_id}"
+      }
     }
   }
 
@@ -123,6 +135,11 @@ resource "azurerm_container_app_job" "migrate" {
       args   = ["migrate"]
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__PromptCards"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.jobs.client_id}"
+      }
     }
   }
 

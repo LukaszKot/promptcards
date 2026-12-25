@@ -12,9 +12,19 @@ variable "sql_server_fqdn" {
   description = "The shared SQL server's FQDN, from platform's sql_server_fqdn output. Set from the SQL_SERVER_FQDN GitHub Actions secret."
   type        = string
   sensitive   = true
+
+  validation {
+    condition     = length(var.sql_server_fqdn) > 0
+    error_message = "Set the SQL_SERVER_FQDN GitHub Actions secret."
+  }
 }
 
 variable "sql_database_name" {
   description = "PromptCards' database on the shared server, from platform's promptcards_database_name output. Set from the SQL_DATABASE_NAME GitHub Actions variable."
   type        = string
+
+  validation {
+    condition     = length(var.sql_database_name) > 0
+    error_message = "Set the SQL_DATABASE_NAME GitHub Actions variable."
+  }
 }
