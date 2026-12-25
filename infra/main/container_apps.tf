@@ -77,7 +77,7 @@ resource "azurerm_container_app" "api" {
 
       env {
         name  = "ServiceBus__ClientId"
-        value = azurerm_user_assigned_identity.api.client_id
+        value = sensitive(azurerm_user_assigned_identity.api.client_id)
       }
     }
 

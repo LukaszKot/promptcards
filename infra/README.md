@@ -78,10 +78,11 @@ The provider stores the site's deployment token (`api_key`) in Terraform state. 
 
 `service_bus.tf` creates the namespace `sb-promptcards-<random suffix>` on the Basic tier and one queue, `integration-events`, for module integration events (ADR-0007). Nothing reads or writes the queue until PA-540.
 
-- **Access.** SAS is off (`local_auth_enabled = false`), so there are no usable keys or connection strings. `id-promptcards-api` has three roles on the queue:
+- **Access.** SAS is off (`local_auth_enabled = false`), so no key or connection string works. The provider still stores the namespace's generated keys in Terraform state, an accepted exception (spec §9.4). Never output them. `id-promptcards-api` has three roles on the queue:
   - Azure Service Bus Data Sender, to publish;
   - Azure Service Bus Data Receiver, to consume;
   - Azure Service Bus Data Owner, because the KEDA scale rule reads the queue's message count, and that needs Manage rights.
+- **Public logs.** The API identity's client and principal IDs are wrapped in `sensitive()`, so the plan doesn't print them.
 - **Resource provider.** The subscription must have `Microsoft.ServiceBus` registered. CI's identity is scoped to `rg-promptcards` and can't register it. Check with `az provider show -n Microsoft.ServiceBus --query registrationState`.
 - **Messages keep the API running.** A message in the queue wakes the API within about 30 seconds and keeps a replica running until the message is completed or dead-lettered. Remove a stuck message in the portal: open the namespace, then **Service Bus Explorer**, then **Receive** in receive-and-delete mode. That needs a data role on the queue for your own account.
 - **Cost.** Basic has no base fee and costs $0.05 per million operations. PromptCards' traffic is well under that.

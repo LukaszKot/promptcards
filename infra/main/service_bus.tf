@@ -27,6 +27,6 @@ resource "azurerm_role_assignment" "api_integration_events" {
 
   scope                = azurerm_servicebus_queue.integration_events.id
   role_definition_name = each.value
-  principal_id         = azurerm_user_assigned_identity.api.principal_id
+  principal_id         = sensitive(azurerm_user_assigned_identity.api.principal_id)
   principal_type       = "ServicePrincipal"
 }

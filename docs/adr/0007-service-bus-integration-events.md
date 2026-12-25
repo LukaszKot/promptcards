@@ -33,7 +33,7 @@ This supersedes the two points above in ADR-0001 and ADR-0002. The rest of both 
 
 ### Access is Entra only
 
-- `local_auth_enabled = false`, so the namespace accepts no SAS keys or connection strings.
+- `local_auth_enabled = false`, so the namespace accepts no SAS keys or connection strings. Azure still generates the keys, and the azurerm provider stores them in Terraform state, which is in platform's private storage account. This is an accepted exception to "no secrets in state" (spec §9.4), because the keys don't work while SAS is off.
 - `id-promptcards-api` has three roles, each scoped to the queue:
   - **Azure Service Bus Data Sender**, for the outbox publisher;
   - **Azure Service Bus Data Receiver**, for the consumer;
@@ -86,7 +86,7 @@ That's well under a million operations a month, so the expected cost is **at mos
 
 ### Positive
 - Modules react to each other's events without references beyond `Contracts`. Delivery survives crashes and a scaled-to-zero API.
-- There are no keys to store or rotate.
+- There are no working keys to protect or rotate.
 - Idle cost stays at zero.
 
 ### Negative
