@@ -152,7 +152,7 @@ The scheduler is a pure, deterministic .NET library, `PromptCards.Scheduling`. I
 | `state` | `New`, `Learning`, `Review` or `Relearning` |
 | `step` | Index into the learning or relearning steps (Learning/Relearning only) |
 | `dueAt` | UTC instant. Intraday learning is due at an exact time. Review and interday learning are due at the user's day start of the due day. |
-| `scheduledDays` | Last interval in days (Review) |
+| `scheduledDays` | Last interval in days (Review). 0 in every other state. |
 | `stability` (S), `difficulty` (D) | FSRS memory state. Null while New. |
 | `lastReviewedAt` | UTC instant of the last answer |
 | `reps`, `lapses` | Counters within the current content version |
@@ -161,7 +161,8 @@ The scheduler is a pure, deterministic .NET library, `PromptCards.Scheduling`. I
 
 **Day model:**
 - The *study day* starts at the user's day-start hour (default 04:00) in the user's time zone.
-- `dayNumber = floor((local time − dayStartHour) / 1 day)`. Elapsed days for FSRS are differences of day numbers, as in Anki.
+- `dayNumber = floor((local time − dayStartHour) / 1 day)`. Elapsed days for FSRS are differences of day numbers, as in Anki, and never less than 0.
+- **Clock changes:** if the day-start hour is skipped, the study day starts when the clock jumps. If it occurs twice, the study day starts at the first one.
 - **Learn-ahead limit:** 20 minutes.
 - **Young/mature boundary:** an interval of 21 days.
 
@@ -174,8 +175,8 @@ This is a reduced set of Anki's options. Defaults follow Anki.
 | New prompts per day | 20 |
 | Maximum reviews per day | 200 |
 | New prompts ignore review limit | off |
-| Learning steps | `1m 10m` |
-| Relearning steps | `10m` |
+| Learning steps | `1m 10m` (at least one step) |
+| Relearning steps | `10m` (may be empty) |
 | Desired retention | 0.90 (allowed 0.70–0.97) |
 | Maximum interval | 36,500 days |
 | Leech threshold | 8 lapses (0 disables). Action: tag `leech` + suspend, or tag only (default: suspend). |
@@ -202,7 +203,8 @@ This is Anki's step machine. The ratings are Again (1), Hard (2), Good (3) and E
 - **Interday learning:** a step delay that crosses the next day start makes the prompt due at the start of that day.
 - **Lapse:** Again on a Review prompt sets `lapses += 1` and moves it to Relearning step 0. When relearning finishes, the interval comes from FSRS's post-lapse stability, with a minimum of 1 day. With no relearning steps, the prompt goes straight back to Review.
 - **Leech check:** on each lapse, the prompt is a leech when `lapses ≥ threshold` and `(lapses − threshold) % ceil(threshold/2) == 0`.
-- **Same-day answers** (Learning or Relearning, or a second answer on the same study day) update S and D with the FSRS-6 short-term formula. Their delay still comes from the steps.
+- **Same-day answers** (0 elapsed study days) update S and D with the FSRS-6 short-term formula. Later answers use the normal formulas (§5.4), in Learning and Relearning too. In both cases, the delay in Learning and Relearning still comes from the steps.
+- **Shortened steps:** if the preset now has fewer steps than the prompt's `step`, the prompt counts as being on the last step. A Relearning prompt whose preset no longer has relearning steps goes to Review on any answer.
 
 ### 5.4 FSRS-6
 
@@ -590,6 +592,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-25 | PA-222: a preset needs at least one learning step, while relearning steps may be empty. Elapsed study days alone decide between the short-term and the normal FSRS formulas, so a learning prompt answered on a later study day uses the normal ones. Added rules for shortened steps and for day starts on clock-change days. `scheduledDays` is 0 outside Review. | §5.1, §5.2, §5.3 |
 | 2026-12-25 | PA-538: the Static Web App's deployment token is accepted in Terraform state, because `azurerm_static_web_app` always exports it. The state is in platform's private storage account, and the token only allows deploying to this site. | §9.4 |
 | 2026-12-25 | PA-220: difficulty mean reversion uses the unclamped `D0(4)`, as in the reference; the spec clamped it. The maximum interval is a strict limit, so Hard, Good and Easy can tie at it, although `ts-fsrs` goes 1–2 days over. | §5.4 |
 | 2026-12-25 | PA-218: the API and Jobs connect with their managed identities. The migrate job runs every module's migrations, and CI rolls out the API only after it succeeds. Learning's first migration grants the API identity `db_datareader` and `db_datawriter`. Platform grants the Jobs identity `db_owner`. Migrations stay backward compatible with the running API. | §9.3, §9.4 |
