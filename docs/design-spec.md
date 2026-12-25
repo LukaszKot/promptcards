@@ -531,6 +531,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 
 - **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. Soft-deleted rows are filtered by default.
 - **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, audit entry). Optimistic concurrency uses `RowVersion`.
+- **Schemas and roles:** each module's DbContext uses its own schema and keeps its migrations history there (`learning.__EFMigrationsHistory`). The Jobs identity `id-promptcards-jobs` is `db_owner`, granted by platform, because it runs the migrations. Learning's first migration adds the API identity `id-promptcards-api` to `db_datareader` and `db_datawriter`, so the API can't change the schema.
 
 ### 9.4 Non-functional requirements
 
@@ -542,7 +543,7 @@ These follow the portfolio platform conventions in `../platform` and the TaskHiv
 | Infrastructure as code | Terraform in `infra/main` only. It runs only in GitHub Actions with OIDC: plan on PRs, apply on merge to `main`. There's no bootstrap in this repo: the resource group, the Terraform state container (in platform's state account) and the CI identity come from platform's bootstrap (platform ADR-0007). Identifiers live in GitHub Actions secrets, because the repo's logs are public. See `infra/README.md`. |
 | Region | EU: Poland Central, with West Europe where a service isn't available there |
 | Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations: API, web SPA and iOS public client. MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
-| Database | A free-tier Azure SQL serverless database on the shared platform server (platform ADR-0005), with `freeLimitExhaustionBehavior = BillOverUsage`, so overage is billed and the database stays online. Entra managed identity only. Migrations run as a manually triggered Container Apps Job. The estimated load is about 23 of the 27.8 free vCore-hours a month ([ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md)). Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
+| Database | A free-tier Azure SQL serverless database on the shared platform server (platform ADR-0005), with `freeLimitExhaustionBehavior = BillOverUsage`, so overage is billed and the database stays online. Entra managed identity only (`Authentication=Active Directory Managed Identity`, connection string `ConnectionStrings__PromptCards`). Migrations run as a manually triggered Container Apps Job, which CI starts and waits for before it rolls out the API. If the job fails, the old revision keeps running, so migrations must stay backward compatible with it. The estimated load is about 23 of the 27.8 free vCore-hours a month ([ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md)). Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
 | Media | Blob Storage (private), with short-lived signed URLs (24 h in packs). Soft delete 7 days. |
 | Secrets | Key Vault with RBAC, read through managed identity. No secrets in repos or Terraform state. |
 | .NET on Container Apps | Configure ASP.NET Core Data Protection to persist keys (Blob + Key Vault), as platform ADR-0004 requires |
@@ -589,6 +590,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-25 | PA-218: the API and Jobs connect with their managed identities. The migrate job runs every module's migrations, and CI rolls out the API only after it succeeds. Learning's first migration grants the API identity `db_datareader` and `db_datawriter`. Platform grants the Jobs identity `db_owner`. Migrations stay backward compatible with the running API. | §9.3, §9.4 |
 | 2026-12-24 | ADR-0005 (accepted): FSRS-6 and Anki's step, fuzz and load-balancer rules are written in C#. Conformance vectors come from `ts-fsrs` 5.4.2, and S and D match to 4 decimal places or 1e-6 relative, whichever is looser, because rounding alone breaks a strict 4 decimals at high stability. Corrected the post-lapse stability cap from `S` to `S / e^(w17·w18)`, as in the reference. | §5.4 |
 | 2026-11-30 | PromptCards has no `infra/bootstrap`. Its resource group, state container and OIDC identity come from platform's bootstrap (platform ADR-0007, PA-262), and this repo keeps only `infra/main`. CI identifiers are GitHub Actions secrets, not variables, so they're masked in public logs. | §9.4 |
 | 2026-11-29 | ADR-0002 (accepted): the backend is split into modules (Learning, Stats, Media, Identity) instead of one layered set. Stats reads Learning synchronously through `Learning.Contracts`. | §9.1 |

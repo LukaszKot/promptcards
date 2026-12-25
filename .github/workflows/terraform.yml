@@ -33,6 +33,8 @@ env:
   ARM_USE_OIDC: true
   TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
   TF_VAR_container_apps_environment_id: ${{ secrets.CONTAINER_APPS_ENVIRONMENT_ID }}
+  TF_VAR_sql_server_fqdn: ${{ secrets.SQL_SERVER_FQDN }}
+  TF_VAR_sql_database_name: ${{ vars.SQL_DATABASE_NAME }}
 
 jobs:
   terraform:
