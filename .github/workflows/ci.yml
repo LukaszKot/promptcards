@@ -104,7 +104,7 @@ jobs:
           echo "Started $execution"
           for _ in $(seq 1 192); do
             status="$(az containerapp job execution show -g "$RG" -n caj-promptcards-migrate \
-              --job-execution-name "$execution" --query properties.status -o tsv)"
+              --job-execution-name "$execution" --query properties.status -o tsv || true)"
             case "$status" in
               Succeeded) echo "Migrations applied."; exit 0 ;;
               Failed|Stopped|Degraded) echo "::error::Migration execution $execution ended as $status."; exit 1 ;;
