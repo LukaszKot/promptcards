@@ -1,7 +1,7 @@
 # ADR-0007: Service Bus queue for module integration events
 
 **Date**: 2026-12-25
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-539
 
