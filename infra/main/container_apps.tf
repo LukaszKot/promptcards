@@ -64,12 +64,44 @@ resource "azurerm_container_app" "api" {
         name  = "ConnectionStrings__PromptCards"
         value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.api.client_id}"
       }
+
+      env {
+        name  = "ServiceBus__FullyQualifiedNamespace"
+        value = "${azurerm_servicebus_namespace.promptcards.name}.servicebus.windows.net"
+      }
+
+      env {
+        name  = "ServiceBus__QueueName"
+        value = azurerm_servicebus_queue.integration_events.name
+      }
+
+      env {
+        name  = "ServiceBus__ClientId"
+        value = azurerm_user_assigned_identity.api.client_id
+      }
+    }
+
+    http_scale_rule {
+      name                = "http"
+      concurrent_requests = "10"
+    }
+
+    custom_scale_rule {
+      name             = "integration-events"
+      custom_rule_type = "azure-servicebus"
+      identity_id      = azurerm_user_assigned_identity.api.id
+      metadata = {
+        namespace = azurerm_servicebus_namespace.promptcards.name
+        queueName = azurerm_servicebus_queue.integration_events.name
+      }
     }
   }
 
   lifecycle {
     ignore_changes = [template[0].container[0].image]
   }
+
+  depends_on = [azurerm_role_assignment.api_integration_events]
 }
 
 # Purges Trash and old audit entries (PA-237). The schedule is UTC.

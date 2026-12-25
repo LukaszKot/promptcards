@@ -488,6 +488,7 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
                                   ├─ PromptCards.Scheduling (pure FSRS-6 + steps + fuzz + load balancer)
                                   └─ EF Core ─► Azure SQL (serverless)
                                      Blob Storage (media)  ◄─ signed URLs
+                                     Service Bus queue (integration events between modules; a message wakes the API)
  MCP clients ── sign in via ──► platform MCP OAuth façade ──► shared Entra External ID tenant
  PromptCards Jobs (Container Apps Jobs): nightly purge of Trash > 30 days and audit > 1 year, (later) FSRS optimiser; manual EF Core migrations
 ```
@@ -497,6 +498,8 @@ The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). E
 - **Stats**: the statistics in §8.2 except Card info. It reads Learning through queries in `Learning.Contracts`.
 - **Media**: media records, Blob Storage and signed URLs
 - **Identity**: users and registered MCP clients
+
+When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset.
 
 The shared projects are `PromptCards.SharedKernel` and `PromptCards.Scheduling` (no dependencies). The hosts are `PromptCards.Api` and `PromptCards.Jobs`.
 
@@ -541,11 +544,12 @@ These follow the portfolio platform conventions in `../platform` and the TaskHiv
 
 | Area | Requirement |
 |---|---|
-| Hosting | Azure, same subscription as the other portfolio apps. Own repo, own resource group `rg-promptcards`, own Terraform. The API and Jobs run as container apps in the shared Container Apps environment (platform ADR-0004, proposed). The API scales to zero (`minReplicas = 0`). Images are kept in GHCR. See [ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md). |
+| Hosting | Azure, same subscription as the other portfolio apps. Own repo, own resource group `rg-promptcards`, own Terraform. The API and Jobs run as container apps in the shared Container Apps environment (platform ADR-0004, proposed). The API scales to zero (`minReplicas = 0`, `maxReplicas = 1`) and is woken by an HTTP request or a message in the integration events queue. Images are kept in GHCR. See [ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md). |
 | Infrastructure as code | Terraform in `infra/main` only. It runs only in GitHub Actions with OIDC: plan on PRs, apply on merge to `main`. There's no bootstrap in this repo: the resource group, the Terraform state container (in platform's state account) and the CI identity come from platform's bootstrap (platform ADR-0007). Identifiers live in GitHub Actions secrets, because the repo's logs are public. See `infra/README.md`. |
 | Region | EU: Poland Central, with West Europe where a service isn't available there |
 | Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations: API, web SPA and iOS public client. MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
 | Database | A free-tier Azure SQL serverless database on the shared platform server (platform ADR-0005), with `freeLimitExhaustionBehavior = BillOverUsage`, so overage is billed and the database stays online. Entra managed identity only (`Authentication=Active Directory Managed Identity`, connection string `ConnectionStrings__PromptCards`). Migrations run as a manually triggered Container Apps Job, which CI starts and waits for before it rolls out the API. If the job fails, the old revision keeps running, so migrations must stay backward compatible with it. The estimated load is about 23 of the 27.8 free vCore-hours a month ([ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md)). Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
+| Messaging | One Azure Service Bus namespace (Basic) in `rg-promptcards` with one queue, `integration-events`. Entra managed identity only: SAS is off, and the API's identity has its roles on the queue alone. Expected cost is at most $0.05 a month. See [ADR-0007](adr/0007-service-bus-integration-events.md). |
 | Media | Blob Storage (private), with short-lived signed URLs (24 h in packs). Soft delete 7 days. |
 | Secrets | Key Vault with RBAC, read through managed identity. No secrets in repos or Terraform state, except the Static Web App's deployment token, which the azurerm provider always stores in state. |
 | .NET on Container Apps | Configure ASP.NET Core Data Protection to persist keys (Blob + Key Vault), as platform ADR-0004 requires |
@@ -592,6 +596,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-25 | PA-539, ADR-0007 (proposed): modules react to each other's changes through integration events on a Service Bus queue (Basic, Entra only). A message wakes the API through a KEDA scale rule, and an explicit HTTP rule keeps requests waking it. This supersedes ADR-0001's and ADR-0002's "no outbox" points. | §9.1, §9.4 |
 | 2026-12-25 | PA-222: a preset needs at least one learning step, while relearning steps may be empty. Elapsed study days alone decide between the short-term and the normal FSRS formulas, so a learning prompt answered on a later study day uses the normal ones. Added rules for shortened steps and for day starts on clock-change days. `scheduledDays` is 0 outside Review. | §5.1, §5.2, §5.3 |
 | 2026-12-25 | PA-538: the Static Web App's deployment token is accepted in Terraform state, because `azurerm_static_web_app` always exports it. The state is in platform's private storage account, and the token only allows deploying to this site. | §9.4 |
 | 2026-12-25 | PA-220: difficulty mean reversion uses the unclamped `D0(4)`, as in the reference; the spec clamped it. The maximum interval is a strict limit, so Hard, Good and Easy can tie at it, although `ts-fsrs` goes 1–2 days over. | §5.4 |
