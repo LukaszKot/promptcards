@@ -19,5 +19,6 @@
     <Project Path="tests/PromptCards.Api.Tests/PromptCards.Api.Tests.csproj" />
     <Project Path="tests/PromptCards.Architecture.Tests/PromptCards.Architecture.Tests.csproj" />
     <Project Path="tests/PromptCards.IntegrationTests/PromptCards.IntegrationTests.csproj" />
+    <Project Path="tests/PromptCards.Scheduling.Tests/PromptCards.Scheduling.Tests.csproj" />
   </Folder>
 </Solution>
