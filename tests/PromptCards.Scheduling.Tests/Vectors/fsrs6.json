@@ -1,0 +1,4884 @@
+{
+  "generator": "ts-fsrs v5.4.2 using FSRS-6.0",
+  "sequences": [
+    {
+      "name": "first Again, then Good on time",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.88678762,
+          "difficulty": 6.40211507,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 6.26916146,
+          "difficulty": 6.39094132,
+          "interval": 6
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 3,
+          "stability": 17.37918903,
+          "difficulty": 6.37977875,
+          "interval": 17
+        },
+        {
+          "elapsedDays": 17,
+          "rating": 3,
+          "stability": 43.84207821,
+          "difficulty": 6.36862734,
+          "interval": 44
+        },
+        {
+          "elapsedDays": 44,
+          "rating": 3,
+          "stability": 102.26404281,
+          "difficulty": 6.35748708,
+          "interval": 102
+        },
+        {
+          "elapsedDays": 102,
+          "rating": 3,
+          "stability": 220.36468691,
+          "difficulty": 6.34635796,
+          "interval": 220
+        }
+      ]
+    },
+    {
+      "name": "first Hard, then Good on time",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.2931,
+          "difficulty": 5.11217071,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 4.54602939,
+          "difficulty": 5.10228691,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 5,
+          "rating": 3,
+          "stability": 16.55126423,
+          "difficulty": 5.09241299,
+          "interval": 17
+        },
+        {
+          "elapsedDays": 17,
+          "rating": 3,
+          "stability": 50.19161109,
+          "difficulty": 5.08254895,
+          "interval": 50
+        },
+        {
+          "elapsedDays": 50,
+          "rating": 3,
+          "stability": 133.30130121,
+          "difficulty": 5.07269477,
+          "interval": 133
+        },
+        {
+          "elapsedDays": 133,
+          "rating": 3,
+          "stability": 321.40201746,
+          "difficulty": 5.06285044,
+          "interval": 321
+        },
+        {
+          "elapsedDays": 321,
+          "rating": 3,
+          "stability": 714.01307206,
+          "difficulty": 5.05301596,
+          "interval": 714
+        }
+      ]
+    },
+    {
+      "name": "first Good, then Good on time",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.96433194,
+          "difficulty": 2.11121424,
+          "interval": 11
+        },
+        {
+          "elapsedDays": 11,
+          "rating": 3,
+          "stability": 46.28021494,
+          "difficulty": 2.1043314,
+          "interval": 46
+        },
+        {
+          "elapsedDays": 46,
+          "rating": 3,
+          "stability": 162.86219887,
+          "difficulty": 2.09745544,
+          "interval": 163
+        },
+        {
+          "elapsedDays": 163,
+          "rating": 3,
+          "stability": 497.44720499,
+          "difficulty": 2.09058635,
+          "interval": 497
+        },
+        {
+          "elapsedDays": 497,
+          "rating": 3,
+          "stability": 1345.52877622,
+          "difficulty": 2.08372413,
+          "interval": 1346
+        },
+        {
+          "elapsedDays": 1346,
+          "rating": 3,
+          "stability": 3292.27963756,
+          "difficulty": 2.07686878,
+          "interval": 3292
+        }
+      ]
+    },
+    {
+      "name": "first Easy, then Good on time",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 3,
+          "stability": 38.90515015,
+          "difficulty": 1,
+          "interval": 39
+        },
+        {
+          "elapsedDays": 39,
+          "rating": 3,
+          "stability": 153.00007099,
+          "difficulty": 1,
+          "interval": 153
+        },
+        {
+          "elapsedDays": 153,
+          "rating": 3,
+          "stability": 509.55023336,
+          "difficulty": 1,
+          "interval": 510
+        },
+        {
+          "elapsedDays": 510,
+          "rating": 3,
+          "stability": 1481.94423104,
+          "difficulty": 1,
+          "interval": 1482
+        },
+        {
+          "elapsedDays": 1482,
+          "rating": 3,
+          "stability": 3847.76446552,
+          "difficulty": 1,
+          "interval": 3848
+        },
+        {
+          "elapsedDays": 3848,
+          "rating": 3,
+          "stability": 9087.75539671,
+          "difficulty": 1,
+          "interval": 9088
+        }
+      ]
+    },
+    {
+      "name": "always Hard on time",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.2931,
+          "difficulty": 5.11217071,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 3.24941173,
+          "difficulty": 6.74045952,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 6.72834639,
+          "difficulty": 7.8213935,
+          "interval": 7
+        },
+        {
+          "elapsedDays": 7,
+          "rating": 2,
+          "stability": 11.91643241,
+          "difficulty": 8.53896785,
+          "interval": 12
+        },
+        {
+          "elapsedDays": 12,
+          "rating": 2,
+          "stability": 18.23628861,
+          "difficulty": 9.01532714,
+          "interval": 18
+        },
+        {
+          "elapsedDays": 18,
+          "rating": 2,
+          "stability": 25.39873386,
+          "difficulty": 9.33155664,
+          "interval": 25
+        },
+        {
+          "elapsedDays": 25,
+          "rating": 2,
+          "stability": 33.31870285,
+          "difficulty": 9.54148452,
+          "interval": 33
+        },
+        {
+          "elapsedDays": 33,
+          "rating": 2,
+          "stability": 42.03826798,
+          "difficulty": 9.68084443,
+          "interval": 42
+        },
+        {
+          "elapsedDays": 42,
+          "rating": 2,
+          "stability": 51.67036967,
+          "difficulty": 9.77335803,
+          "interval": 52
+        },
+        {
+          "elapsedDays": 52,
+          "rating": 2,
+          "stability": 62.36259164,
+          "difficulty": 9.83477287,
+          "interval": 62
+        }
+      ]
+    },
+    {
+      "name": "always Easy on time",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 4,
+          "stability": 65.62422648,
+          "difficulty": 1,
+          "interval": 66
+        },
+        {
+          "elapsedDays": 66,
+          "rating": 4,
+          "stability": 396.77501923,
+          "difficulty": 1,
+          "interval": 397
+        },
+        {
+          "elapsedDays": 397,
+          "rating": 4,
+          "stability": 1874.91696522,
+          "difficulty": 1,
+          "interval": 1875
+        },
+        {
+          "elapsedDays": 1875,
+          "rating": 4,
+          "stability": 7265.43276492,
+          "difficulty": 1,
+          "interval": 7265
+        },
+        {
+          "elapsedDays": 7265,
+          "rating": 4,
+          "stability": 23932.92272654,
+          "difficulty": 1,
+          "interval": 23933
+        },
+        {
+          "elapsedDays": 23933,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36502
+        },
+        {
+          "elapsedDays": 36502,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36502
+        }
+      ]
+    },
+    {
+      "name": "repeated lapses",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.96433194,
+          "difficulty": 2.11121424,
+          "interval": 11
+        },
+        {
+          "elapsedDays": 11,
+          "rating": 1,
+          "stability": 1.5383372,
+          "difficulty": 7.39223814,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 4.87625996,
+          "difficulty": 7.38007427,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 5,
+          "rating": 1,
+          "stability": 0.92005909,
+          "difficulty": 9.12407659,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 0.28849343,
+          "difficulty": 9.6973183,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 0.81904639,
+          "difficulty": 9.68284935,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 1.88142761,
+          "difficulty": 9.66839487,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 1,
+          "stability": 0.49161515,
+          "difficulty": 9.87623201,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 4,
+          "stability": 1.49003085,
+          "difficulty": 9.82010288,
+          "interval": 3
+        }
+      ]
+    },
+    {
+      "name": "lapse at high stability",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 4,
+          "stability": 65.62422648,
+          "difficulty": 1,
+          "interval": 66
+        },
+        {
+          "elapsedDays": 66,
+          "rating": 4,
+          "stability": 396.77501923,
+          "difficulty": 1,
+          "interval": 397
+        },
+        {
+          "elapsedDays": 397,
+          "rating": 4,
+          "stability": 1874.91696522,
+          "difficulty": 1,
+          "interval": 1875
+        },
+        {
+          "elapsedDays": 1875,
+          "rating": 1,
+          "stability": 10.938927,
+          "difficulty": 7.02698957,
+          "interval": 11
+        },
+        {
+          "elapsedDays": 11,
+          "rating": 3,
+          "stability": 26.71965501,
+          "difficulty": 7.01519095,
+          "interval": 27
+        },
+        {
+          "elapsedDays": 27,
+          "rating": 3,
+          "stability": 60.15170194,
+          "difficulty": 7.00340413,
+          "interval": 60
+        }
+      ]
+    },
+    {
+      "name": "same-day Again",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.77508398,
+          "difficulty": 7.39450274,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 3.63910595,
+          "difficulty": 7.38233661,
+          "interval": 4
+        }
+      ]
+    },
+    {
+      "name": "same-day Hard",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 2.3065,
+          "difficulty": 4.75285849,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 8.39604452,
+          "difficulty": 4.743334,
+          "interval": 8
+        }
+      ]
+    },
+    {
+      "name": "same-day Good",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "interval": 11
+        }
+      ]
+    },
+    {
+      "name": "same-day Easy",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 3.94605407,
+          "difficulty": 1,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 13.98453617,
+          "difficulty": 1,
+          "interval": 14
+        }
+      ]
+    },
+    {
+      "name": "same-day answers at high stability",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 30,
+          "rating": 4,
+          "stability": 136.32049901,
+          "difficulty": 1,
+          "interval": 136
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 136.32049901,
+          "difficulty": 4.01060897,
+          "interval": 136
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 136.32049901,
+          "difficulty": 4.00182673,
+          "interval": 137
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 178.31954717,
+          "difficulty": 1.9827451,
+          "interval": 178
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 45.01400993,
+          "difficulty": 7.3500112,
+          "interval": 45
+        }
+      ]
+    },
+    {
+      "name": "lapse cap for a weak, long-overdue prompt",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 212,
+          "rating": 1,
+          "stability": 0.20176634,
+          "difficulty": 8.80630447,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 212,
+          "rating": 1,
+          "stability": 0.18976221,
+          "difficulty": 9.59286876,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 0.68203576,
+          "difficulty": 9.57850426,
+          "interval": 2
+        }
+      ]
+    },
+    {
+      "name": "lapse cap after years",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 3650,
+          "rating": 1,
+          "stability": 0.20176634,
+          "difficulty": 8.80630447,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 0.67447869,
+          "difficulty": 9.19279765,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "long overdue Hard",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3650,
+          "rating": 2,
+          "stability": 52.16927063,
+          "difficulty": 4.75285849,
+          "interval": 52
+        },
+        {
+          "elapsedDays": 3650,
+          "rating": 2,
+          "stability": 359.17453138,
+          "difficulty": 6.50193132,
+          "interval": 359
+        }
+      ]
+    },
+    {
+      "name": "long overdue Good",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3650,
+          "rating": 3,
+          "stability": 85.21765834,
+          "difficulty": 2.11121424,
+          "interval": 85
+        },
+        {
+          "elapsedDays": 3650,
+          "rating": 3,
+          "stability": 1070.47233959,
+          "difficulty": 2.1043314,
+          "interval": 1070
+        }
+      ]
+    },
+    {
+      "name": "long overdue Easy",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3650,
+          "rating": 4,
+          "stability": 157.59080845,
+          "difficulty": 1,
+          "interval": 158
+        },
+        {
+          "elapsedDays": 3650,
+          "rating": 4,
+          "stability": 3131.08514372,
+          "difficulty": 1,
+          "interval": 3131
+        }
+      ]
+    },
+    {
+      "name": "answered early",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 13.48506225,
+          "difficulty": 1,
+          "interval": 13
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 16.42663196,
+          "difficulty": 4.01060897,
+          "interval": 16
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 4,
+          "stability": 22.66193914,
+          "difficulty": 1.99446196,
+          "interval": 23
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 1.86472082,
+          "difficulty": 7.35386245,
+          "interval": 2
+        }
+      ]
+    },
+    {
+      "name": "minimum stability",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.08335672,
+          "difficulty": 8.80630447,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.03485141,
+          "difficulty": 9.59286876,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.01543192,
+          "difficulty": 9.85140709,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.00720941,
+          "difficulty": 9.93638689,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.00354101,
+          "difficulty": 9.96431917,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.00182252,
+          "difficulty": 9.97350032,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.001,
+          "difficulty": 9.97651811,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.001,
+          "difficulty": 9.97751004,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.001,
+          "difficulty": 9.97783607,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.001,
+          "difficulty": 9.97794323,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.001,
+          "difficulty": 9.97797846,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 0.01535671,
+          "difficulty": 9.96322885,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 0.11061826,
+          "difficulty": 9.94849399,
+          "interval": 2
+        }
+      ]
+    },
+    {
+      "name": "maximum stability",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 4,
+          "stability": 562.74819142,
+          "difficulty": 1,
+          "interval": 563
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 4,
+          "stability": 11503.62389939,
+          "difficulty": 1,
+          "interval": 11504
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36502
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36502
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36502
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 3,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 2,
+          "stability": 36500,
+          "difficulty": 4.01060897,
+          "interval": 36500
+        },
+        {
+          "elapsedDays": 36500,
+          "rating": 1,
+          "stability": 23.81891179,
+          "difficulty": 8.01655626,
+          "interval": 24
+        }
+      ]
+    },
+    {
+      "name": "retention 0.70",
+      "desiredRetention": 0.7,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 21,
+          "rating": 3,
+          "stability": 33.34024519,
+          "difficulty": 2.11121424,
+          "interval": 310
+        },
+        {
+          "elapsedDays": 310,
+          "rating": 2,
+          "stability": 207.69255751,
+          "difficulty": 4.74828477,
+          "interval": 1929
+        },
+        {
+          "elapsedDays": 1929,
+          "rating": 3,
+          "stability": 1143.83507219,
+          "difficulty": 4.73876485,
+          "interval": 10624
+        },
+        {
+          "elapsedDays": 10624,
+          "rating": 4,
+          "stability": 8422.03045596,
+          "difficulty": 2.96593361,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 36501,
+          "rating": 1,
+          "stability": 19.65411362,
+          "difficulty": 7.67317858,
+          "interval": 183
+        },
+        {
+          "elapsedDays": 183,
+          "rating": 3,
+          "stability": 89.54064943,
+          "difficulty": 7.66073377,
+          "interval": 832
+        }
+      ]
+    },
+    {
+      "name": "retention 0.97",
+      "desiredRetention": 0.97,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 12.61482014,
+          "difficulty": 4.74828477,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 3,
+          "stability": 21.23240512,
+          "difficulty": 4.73876485,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 5,
+          "rating": 4,
+          "stability": 45.95922237,
+          "difficulty": 2.96593361,
+          "interval": 10
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 1,
+          "stability": 2.55045865,
+          "difficulty": 7.67317858,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 4.42479338,
+          "difficulty": 7.66073377,
+          "interval": 2
+        }
+      ]
+    },
+    {
+      "name": "maximum interval 10",
+      "desiredRetention": 0.9,
+      "maximumInterval": 10,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.96433194,
+          "difficulty": 2.11121424,
+          "interval": 10
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 3,
+          "stability": 43.93167,
+          "difficulty": 2.1043314,
+          "interval": 11
+        },
+        {
+          "elapsedDays": 11,
+          "rating": 4,
+          "stability": 111.97106748,
+          "difficulty": 1,
+          "interval": 12
+        },
+        {
+          "elapsedDays": 12,
+          "rating": 2,
+          "stability": 136.39731206,
+          "difficulty": 4.01060897,
+          "interval": 10
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 3,
+          "stability": 159.6570164,
+          "difficulty": 4.00182673,
+          "interval": 11
+        },
+        {
+          "elapsedDays": 11,
+          "rating": 4,
+          "stability": 206.49320709,
+          "difficulty": 1.9827451,
+          "interval": 12
+        }
+      ]
+    },
+    {
+      "name": "maximum interval 1",
+      "desiredRetention": 0.9,
+      "maximumInterval": 1,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 23.81924148,
+          "difficulty": 1,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 31.65374731,
+          "difficulty": 4.01060897,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 2.05978664,
+          "difficulty": 8.01655626,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "random 1",
+      "desiredRetention": 0.8,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 240,
+          "rating": 3,
+          "stability": 60.43249027,
+          "difficulty": 2.11121424,
+          "interval": 200
+        },
+        {
+          "elapsedDays": 223,
+          "rating": 4,
+          "stability": 661.90249664,
+          "difficulty": 1,
+          "interval": 2195
+        },
+        {
+          "elapsedDays": 3281,
+          "rating": 3,
+          "stability": 3713.12084416,
+          "difficulty": 1,
+          "interval": 12313
+        },
+        {
+          "elapsedDays": 7867,
+          "rating": 3,
+          "stability": 12003.31549667,
+          "difficulty": 1,
+          "interval": 36500
+        },
+        {
+          "elapsedDays": 23889,
+          "rating": 3,
+          "stability": 33244.28494991,
+          "difficulty": 1,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 33244.28494991,
+          "difficulty": 1,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 28685,
+          "rating": 3,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 6491.89721189,
+          "difficulty": 7.02698957,
+          "interval": 21527
+        },
+        {
+          "elapsedDays": 27957,
+          "rating": 3,
+          "stability": 14112.0646319,
+          "difficulty": 7.01519095,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 42273,
+          "rating": 2,
+          "stability": 21440.49199687,
+          "difficulty": 8.00377303,
+          "interval": 36500
+        },
+        {
+          "elapsedDays": 25288,
+          "rating": 3,
+          "stability": 28817.27698816,
+          "difficulty": 7.99099763,
+          "interval": 36501
+        }
+      ]
+    },
+    {
+      "name": "random 2",
+      "desiredRetention": 0.9,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 9.23487052,
+          "difficulty": 4.75285849,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 3,
+          "stability": 28.57152913,
+          "difficulty": 4.743334,
+          "interval": 29
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 28.57152913,
+          "difficulty": 4.73381904,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 28,
+          "rating": 3,
+          "stability": 82.95789674,
+          "difficulty": 4.72431359,
+          "interval": 83
+        },
+        {
+          "elapsedDays": 53,
+          "rating": 3,
+          "stability": 178.94425878,
+          "difficulty": 4.71481765,
+          "interval": 179
+        },
+        {
+          "elapsedDays": 263,
+          "rating": 3,
+          "stability": 511.00836518,
+          "difficulty": 4.7053312,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 2030,
+          "rating": 1,
+          "stability": 8.01858814,
+          "difficulty": 8.24490674,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 2.48248084,
+          "difficulty": 9.40834115,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.83019489,
+          "difficulty": 9.79075413,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 4,
+          "stability": 2.02028091,
+          "difficulty": 9.70606228,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 4,
+          "stability": 5.09174852,
+          "difficulty": 9.59307036,
+          "interval": 5
+        }
+      ]
+    },
+    {
+      "name": "random 3",
+      "desiredRetention": 0.95,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 1,
+          "stability": 1.40759529,
+          "difficulty": 7.38997579,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.48863616,
+          "difficulty": 9.12733116,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.3756782,
+          "difficulty": 9.1134322,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 4.58227513,
+          "difficulty": 8.80241092,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 6.42620081,
+          "difficulty": 9.19021293,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 8.23127898,
+          "difficulty": 9.17625109,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 4,
+          "stability": 16.66815273,
+          "difficulty": 8.88622096,
+          "interval": 7
+        },
+        {
+          "elapsedDays": 9,
+          "rating": 3,
+          "stability": 24.09055668,
+          "difficulty": 8.87256311,
+          "interval": 10
+        },
+        {
+          "elapsedDays": 12,
+          "rating": 1,
+          "stability": 1.90770999,
+          "difficulty": 9.61464753,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "random 4",
+      "desiredRetention": 0.97,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 8.2956,
+          "difficulty": 4.01060897,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 10.47694882,
+          "difficulty": 6.0091915,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 19.51786212,
+          "difficulty": 4.66087764,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 3,
+          "stability": 35.30525441,
+          "difficulty": 4.65144513,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 4,
+          "stability": 80.46295969,
+          "difficulty": 2.8494357,
+          "interval": 18
+        },
+        {
+          "elapsedDays": 22,
+          "rating": 3,
+          "stability": 140.07260298,
+          "difficulty": 2.84181463,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 355,
+          "rating": 4,
+          "stability": 1053.73796509,
+          "difficulty": 1,
+          "interval": 235
+        },
+        {
+          "elapsedDays": 303,
+          "rating": 3,
+          "stability": 1706.11383137,
+          "difficulty": 1,
+          "interval": 380
+        },
+        {
+          "elapsedDays": 390,
+          "rating": 2,
+          "stability": 2183.81370545,
+          "difficulty": 4.01060897,
+          "interval": 486
+        },
+        {
+          "elapsedDays": 248,
+          "rating": 2,
+          "stability": 2398.27298939,
+          "difficulty": 6.0091915,
+          "interval": 534
+        },
+        {
+          "elapsedDays": 675,
+          "rating": 3,
+          "stability": 3032.31379467,
+          "difficulty": 5.99841068,
+          "interval": 676
+        }
+      ]
+    },
+    {
+      "name": "random 5",
+      "desiredRetention": 0.7,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 12,
+          "rating": 2,
+          "stability": 17.20418566,
+          "difficulty": 4.75285849,
+          "interval": 160
+        },
+        {
+          "elapsedDays": 153,
+          "rating": 3,
+          "stability": 132.6937427,
+          "difficulty": 4.743334,
+          "interval": 1232
+        },
+        {
+          "elapsedDays": 1577,
+          "rating": 4,
+          "stability": 1449.55636002,
+          "difficulty": 2.97202955,
+          "interval": 13463
+        },
+        {
+          "elapsedDays": 6918,
+          "rating": 3,
+          "stability": 6077.40888018,
+          "difficulty": 2.96428589,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 50975,
+          "rating": 3,
+          "stability": 25395.86454713,
+          "difficulty": 2.95654997,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 44658,
+          "rating": 2,
+          "stability": 36500,
+          "difficulty": 5.30945801,
+          "interval": 36500
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 36500,
+          "difficulty": 6.87142802,
+          "interval": 36500
+        },
+        {
+          "elapsedDays": 28201,
+          "rating": 3,
+          "stability": 36500,
+          "difficulty": 6.85978496,
+          "interval": 36501
+        },
+        {
+          "elapsedDays": 54446,
+          "rating": 1,
+          "stability": 24.20427662,
+          "difficulty": 8.95306104,
+          "interval": 225
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 24.20427662,
+          "difficulty": 9.2902215,
+          "interval": 225
+        },
+        {
+          "elapsedDays": 204,
+          "rating": 3,
+          "stability": 65.38205622,
+          "difficulty": 9.27615965,
+          "interval": 607
+        }
+      ]
+    },
+    {
+      "name": "random 6",
+      "desiredRetention": 0.8,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 3,
+          "stability": 22.76818035,
+          "difficulty": 2.11121424,
+          "interval": 75
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 6.58102833,
+          "difficulty": 7.39223814,
+          "interval": 22
+        },
+        {
+          "elapsedDays": 310,
+          "rating": 4,
+          "stability": 97.10782833,
+          "difficulty": 6.50607402,
+          "interval": 322
+        },
+        {
+          "elapsedDays": 1810,
+          "rating": 2,
+          "stability": 366.69489717,
+          "difficulty": 7.66579748,
+          "interval": 365
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 366.69489717,
+          "difficulty": 7.65336005,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 470,
+          "rating": 1,
+          "stability": 5.9245151,
+          "difficulty": 9.21390378,
+          "interval": 20
+        },
+        {
+          "elapsedDays": 18,
+          "rating": 3,
+          "stability": 14.36245541,
+          "difficulty": 9.19991825,
+          "interval": 48
+        },
+        {
+          "elapsedDays": 440,
+          "rating": 1,
+          "stability": 2.67910573,
+          "difficulty": 9.72224693,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 13,
+          "rating": 4,
+          "stability": 10.00919676,
+          "difficulty": 9.61466317,
+          "interval": 33
+        },
+        {
+          "elapsedDays": 365,
+          "rating": 4,
+          "stability": 56.49916668,
+          "difficulty": 9.47112993,
+          "interval": 187
+        },
+        {
+          "elapsedDays": 1135,
+          "rating": 3,
+          "stability": 155.72589491,
+          "difficulty": 9.45688717,
+          "interval": 366
+        }
+      ]
+    },
+    {
+      "name": "random 7",
+      "desiredRetention": 0.9,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 4,
+          "stability": 3.34870974,
+          "difficulty": 5.20002037,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 9.14465517,
+          "difficulty": 5.19004872,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 7,
+          "rating": 3,
+          "stability": 25.40525771,
+          "difficulty": 5.18008704,
+          "interval": 25
+        },
+        {
+          "elapsedDays": 25,
+          "rating": 1,
+          "stability": 2.15395918,
+          "difficulty": 8.40095576,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 1,
+          "stability": 0.5367039,
+          "difficulty": 9.4596334,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.28251601,
+          "difficulty": 9.44540214,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 210,
+          "rating": 2,
+          "stability": 5.33119671,
+          "difficulty": 9.61706047,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 1.69541992,
+          "difficulty": 9.85935874,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 1,
+          "stability": 0.46153056,
+          "difficulty": 9.93900054,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 0.51025025,
+          "difficulty": 9.92428991,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 1.91249245,
+          "difficulty": 9.8842195,
+          "interval": 3
+        }
+      ]
+    },
+    {
+      "name": "random 8",
+      "desiredRetention": 0.95,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 1.21921728,
+          "difficulty": 7.60420977,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 3.08630622,
+          "difficulty": 7.59183393,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 3.08630622,
+          "difficulty": 7.57947047,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 3.08630622,
+          "difficulty": 7.56711937,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 5.01081752,
+          "difficulty": 7.55478062,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 11.4902681,
+          "difficulty": 6.72293062,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 3.47406611,
+          "difficulty": 8.90807795,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 4.64095866,
+          "difficulty": 8.89439824,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 4.64095866,
+          "difficulty": 8.88073221,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 3,
+          "stability": 7.59967305,
+          "difficulty": 8.86707985,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 8.86866787,
+          "difficulty": 9.23314318,
+          "interval": 4
+        }
+      ]
+    },
+    {
+      "name": "random 9",
+      "desiredRetention": 0.97,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 0.10088579,
+          "difficulty": 8.80630447,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 0.68320684,
+          "difficulty": 8.79272653,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 1,
+          "stability": 0.25976456,
+          "difficulty": 9.58840579,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 0.8146092,
+          "difficulty": 9.57404575,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 1.5052794,
+          "difficulty": 9.70246009,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 2.22935359,
+          "difficulty": 9.687986,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 4,
+          "stability": 5.39864252,
+          "difficulty": 9.56895383,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 1,
+          "stability": 0.90394261,
+          "difficulty": 9.84354642,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 1,
+          "stability": 0.60418045,
+          "difficulty": 9.93380315,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 0.92265531,
+          "difficulty": 9.94128382,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 0.28752999,
+          "difficulty": 9.96592876,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "random 10",
+      "desiredRetention": 0.7,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 20,
+          "rating": 3,
+          "stability": 32.78537805,
+          "difficulty": 2.11121424,
+          "interval": 305
+        },
+        {
+          "elapsedDays": 178,
+          "rating": 3,
+          "stability": 263.50289045,
+          "difficulty": 2.1043314,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 2030,
+          "rating": 1,
+          "stability": 7.51739869,
+          "difficulty": 7.38997579,
+          "interval": 70
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 11.89910364,
+          "difficulty": 6.5030557,
+          "interval": 111
+        },
+        {
+          "elapsedDays": 105,
+          "rating": 3,
+          "stability": 72.86445682,
+          "difficulty": 6.49178101,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 479,
+          "rating": 4,
+          "stability": 535.05531434,
+          "difficulty": 5.30472608,
+          "interval": 367
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 639.67880175,
+          "difficulty": 3.72101271,
+          "interval": 367
+        },
+        {
+          "elapsedDays": 375,
+          "rating": 3,
+          "stability": 1210.3589722,
+          "difficulty": 3.71252007,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 308,
+          "rating": 3,
+          "stability": 1689.13247645,
+          "difficulty": 3.70403592,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 200,
+          "rating": 3,
+          "stability": 2001.75144825,
+          "difficulty": 3.69556025,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2001.75144825,
+          "difficulty": 3.68709306,
+          "interval": 366
+        }
+      ]
+    },
+    {
+      "name": "random 11",
+      "desiredRetention": 0.8,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 11,
+          "rating": 3,
+          "stability": 26.13257878,
+          "difficulty": 2.11121424,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 26.13257878,
+          "difficulty": 2.1043314,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 29,
+          "rating": 3,
+          "stability": 104.40013079,
+          "difficulty": 2.09745544,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 29,
+          "rating": 3,
+          "stability": 186.43342029,
+          "difficulty": 2.09058635,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 20,
+          "rating": 3,
+          "stability": 241.82978035,
+          "difficulty": 2.08372413,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 28,
+          "rating": 1,
+          "stability": 4.71707284,
+          "difficulty": 7.38320232,
+          "interval": 16
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 3,
+          "stability": 16.29038898,
+          "difficulty": 7.37104749,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 28,
+          "rating": 3,
+          "stability": 45.03154282,
+          "difficulty": 7.35890481,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 39,
+          "rating": 3,
+          "stability": 87.23040904,
+          "difficulty": 7.34677427,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 23,
+          "rating": 2,
+          "stability": 103.87196376,
+          "difficulty": 8.22389349,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 44,
+          "rating": 1,
+          "stability": 3.40637509,
+          "difficulty": 9.40143424,
+          "interval": 11
+        }
+      ]
+    },
+    {
+      "name": "random 12",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.2931,
+          "difficulty": 5.11217071,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 3,
+          "stability": 26.83346731,
+          "difficulty": 5.10228691,
+          "interval": 27
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 7.67268735,
+          "difficulty": 8.37538339,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 3,
+          "stability": 15.63215171,
+          "difficulty": 8.36223638,
+          "interval": 16
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 15.63215171,
+          "difficulty": 8.34910251,
+          "interval": 17
+        },
+        {
+          "elapsedDays": 17,
+          "rating": 4,
+          "stability": 43.69842987,
+          "difficulty": 7.78267787,
+          "interval": 44
+        },
+        {
+          "elapsedDays": 45,
+          "rating": 3,
+          "stability": 84.92116894,
+          "difficulty": 7.77012356,
+          "interval": 85
+        },
+        {
+          "elapsedDays": 625,
+          "rating": 3,
+          "stability": 295.08823834,
+          "difficulty": 7.75758181,
+          "interval": 295
+        },
+        {
+          "elapsedDays": 411,
+          "rating": 2,
+          "stability": 445.99682179,
+          "difficulty": 8.49660668,
+          "interval": 446
+        },
+        {
+          "elapsedDays": 328,
+          "rating": 3,
+          "stability": 619.45021522,
+          "difficulty": 8.48333844,
+          "interval": 619
+        },
+        {
+          "elapsedDays": 343,
+          "rating": 1,
+          "stability": 6.4009547,
+          "difficulty": 9.48671202,
+          "interval": 6
+        },
+        {
+          "elapsedDays": 5,
+          "rating": 2,
+          "stability": 8.32221105,
+          "difficulty": 9.64448388,
+          "interval": 8
+        }
+      ]
+    },
+    {
+      "name": "random 13",
+      "desiredRetention": 0.95,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.77508398,
+          "difficulty": 7.39450274,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.27983836,
+          "difficulty": 9.12881914,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 0.12210711,
+          "difficulty": 9.69887715,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 4,
+          "stability": 0.82906422,
+          "difficulty": 9.5834843,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 0.82906422,
+          "difficulty": 9.70872584,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.50745322,
+          "difficulty": 9.69424548,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 1.54170951,
+          "difficulty": 9.6797796,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 2.76362103,
+          "difficulty": 9.66532819,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 2.76362103,
+          "difficulty": 9.76305762,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 3.45940139,
+          "difficulty": 9.74852293,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 3.45940139,
+          "difficulty": 9.81828617,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "random 14",
+      "desiredRetention": 0.97,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 11.9910269,
+          "difficulty": 2.1043314,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 215,
+          "rating": 4,
+          "stability": 299.46853874,
+          "difficulty": 1,
+          "interval": 67
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 299.46853874,
+          "difficulty": 1,
+          "interval": 68
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 299.46853874,
+          "difficulty": 1,
+          "interval": 68
+        },
+        {
+          "elapsedDays": 63,
+          "rating": 1,
+          "stability": 5.41305362,
+          "difficulty": 7.02698957,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.75535448,
+          "difficulty": 6.01877639,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 3,
+          "stability": 17.67450639,
+          "difficulty": 6.00798598,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 220,
+          "rating": 3,
+          "stability": 123.84977334,
+          "difficulty": 5.99720636,
+          "interval": 28
+        },
+        {
+          "elapsedDays": 340,
+          "rating": 3,
+          "stability": 405.92497879,
+          "difficulty": 5.98643752,
+          "interval": 90
+        },
+        {
+          "elapsedDays": 50,
+          "rating": 2,
+          "stability": 446.79352875,
+          "difficulty": 7.32083857,
+          "interval": 100
+        }
+      ]
+    },
+    {
+      "name": "random 15",
+      "desiredRetention": 0.7,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.2931,
+          "difficulty": 5.11217071,
+          "interval": 12
+        },
+        {
+          "elapsedDays": 9,
+          "rating": 3,
+          "stability": 12.75079797,
+          "difficulty": 5.10228691,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 355,
+          "rating": 3,
+          "stability": 133.68808488,
+          "difficulty": 5.09241299,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 133.68808488,
+          "difficulty": 6.72734342,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 24,
+          "rating": 3,
+          "stability": 166.29762234,
+          "difficulty": 6.71584445,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 23,
+          "rating": 1,
+          "stability": 3.87278812,
+          "difficulty": 8.90574877,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 3.87278812,
+          "difficulty": 9.25881341,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 350,
+          "rating": 4,
+          "stability": 35.91280876,
+          "difficulty": 8.99637176,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 18,
+          "rating": 4,
+          "stability": 59.42764904,
+          "difficulty": 8.64623434,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 59.42764904,
+          "difficulty": 8.63281647,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 59.42764904,
+          "difficulty": 8.61941202,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 59.42764904,
+          "difficulty": 8.60602098,
+          "interval": 31
+        }
+      ]
+    },
+    {
+      "name": "random 16",
+      "desiredRetention": 0.8,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 7,
+          "rating": 3,
+          "stability": 21.41139201,
+          "difficulty": 2.11121424,
+          "interval": 71
+        },
+        {
+          "elapsedDays": 555,
+          "rating": 1,
+          "stability": 3.44468517,
+          "difficulty": 7.39223814,
+          "interval": 11
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 3.44468517,
+          "difficulty": 7.38007427,
+          "interval": 12
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 4,
+          "stability": 18.27529199,
+          "difficulty": 6.48984555,
+          "interval": 61
+        },
+        {
+          "elapsedDays": 66,
+          "rating": 2,
+          "stability": 54.06102053,
+          "difficulty": 7.65502428,
+          "interval": 179
+        },
+        {
+          "elapsedDays": 164,
+          "rating": 3,
+          "stability": 153.74723879,
+          "difficulty": 7.64259763,
+          "interval": 510
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 153.74723879,
+          "difficulty": 7.6301834,
+          "interval": 511
+        },
+        {
+          "elapsedDays": 589,
+          "rating": 3,
+          "stability": 423.77843261,
+          "difficulty": 7.61778159,
+          "interval": 1405
+        },
+        {
+          "elapsedDays": 1407,
+          "rating": 3,
+          "stability": 1011.26136978,
+          "difficulty": 7.60539218,
+          "interval": 3353
+        },
+        {
+          "elapsedDays": 2231,
+          "rating": 3,
+          "stability": 1985.8294022,
+          "difficulty": 7.59301516,
+          "interval": 6585
+        },
+        {
+          "elapsedDays": 33125,
+          "rating": 1,
+          "stability": 14.98880569,
+          "difficulty": 9.19406882,
+          "interval": 50
+        }
+      ]
+    },
+    {
+      "name": "random 17",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 1,
+          "stability": 0.60770166,
+          "difficulty": 7.39223814,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 2.4017249,
+          "difficulty": 7.38007427,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 5.94352198,
+          "difficulty": 7.36792257,
+          "interval": 6
+        },
+        {
+          "elapsedDays": 7,
+          "rating": 1,
+          "stability": 1.04798513,
+          "difficulty": 9.12008241,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 1.66038925,
+          "difficulty": 9.40109806,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 3.15748433,
+          "difficulty": 9.38692533,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 4.76534671,
+          "difficulty": 9.37276677,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 225,
+          "rating": 1,
+          "stability": 1.5834956,
+          "difficulty": 9.77906107,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 2.26601225,
+          "difficulty": 9.83855882,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.26601225,
+          "difficulty": 9.82394863,
+          "interval": 3
+        }
+      ]
+    },
+    {
+      "name": "random 18",
+      "desiredRetention": 0.95,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 10.97104786,
+          "difficulty": 4.74371562,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 3,
+          "stability": 22.14675644,
+          "difficulty": 4.73420027,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 2,
+          "stability": 36.62723536,
+          "difficulty": 6.48954512,
+          "interval": 15
+        },
+        {
+          "elapsedDays": 275,
+          "rating": 1,
+          "stability": 3.3432709,
+          "difficulty": 8.83136572,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 3,
+          "stability": 20.82106516,
+          "difficulty": 8.81776272,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 20.82106516,
+          "difficulty": 8.80417333,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 13,
+          "rating": 3,
+          "stability": 31.24338473,
+          "difficulty": 8.79059753,
+          "interval": 13
+        },
+        {
+          "elapsedDays": 9,
+          "rating": 1,
+          "stability": 2.06093798,
+          "difficulty": 9.587706,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 2.53971905,
+          "difficulty": 9.7115284,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "random 19",
+      "desiredRetention": 0.97,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.88678762,
+          "difficulty": 6.40211507,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 4.52234725,
+          "difficulty": 7.59678469,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 6.39076942,
+          "difficulty": 7.58441627,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 9.79822341,
+          "difficulty": 7.57206022,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 9.79822341,
+          "difficulty": 7.55971653,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 1,
+          "stability": 1.23795262,
+          "difficulty": 9.18312379,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 2.23821792,
+          "difficulty": 9.16916904,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.75362697,
+          "difficulty": 9.71213988,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.42007727,
+          "difficulty": 9.69765611,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 4,
+          "stability": 4.28414058,
+          "difficulty": 9.58185524,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 6.95285403,
+          "difficulty": 9.42735912,
+          "interval": 3
+        }
+      ]
+    },
+    {
+      "name": "random 20",
+      "desiredRetention": 0.7,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 19,
+          "rating": 3,
+          "stability": 32.20335568,
+          "difficulty": 2.11121424,
+          "interval": 299
+        },
+        {
+          "elapsedDays": 406,
+          "rating": 1,
+          "stability": 3.68648904,
+          "difficulty": 7.39223814,
+          "interval": 34
+        },
+        {
+          "elapsedDays": 370,
+          "rating": 3,
+          "stability": 38.36247321,
+          "difficulty": 7.38007427,
+          "interval": 356
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 38.36247321,
+          "difficulty": 8.24599958,
+          "interval": 356
+        },
+        {
+          "elapsedDays": 255,
+          "rating": 2,
+          "stability": 91.72029654,
+          "difficulty": 8.82084115,
+          "interval": 852
+        },
+        {
+          "elapsedDays": 4460,
+          "rating": 2,
+          "stability": 250.59946631,
+          "difficulty": 9.20244777,
+          "interval": 2328
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 250.59946631,
+          "difficulty": 9.45577603,
+          "interval": 2328
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 250.59946631,
+          "difficulty": 9.62394714,
+          "interval": 2328
+        },
+        {
+          "elapsedDays": 3300,
+          "rating": 2,
+          "stability": 414.03607789,
+          "difficulty": 9.73558696,
+          "interval": 3846
+        },
+        {
+          "elapsedDays": 19430,
+          "rating": 4,
+          "stability": 1414.3599049,
+          "difficulty": 9.63246081,
+          "interval": 13136
+        },
+        {
+          "elapsedDays": 9084,
+          "rating": 4,
+          "stability": 3059.00300021,
+          "difficulty": 9.49487471,
+          "interval": 28412
+        }
+      ]
+    },
+    {
+      "name": "random 21",
+      "desiredRetention": 0.8,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 2,
+          "stability": 14.61215456,
+          "difficulty": 4.75285849,
+          "interval": 48
+        },
+        {
+          "elapsedDays": 440,
+          "rating": 4,
+          "stability": 288.81144272,
+          "difficulty": 2.98473668,
+          "interval": 958
+        },
+        {
+          "elapsedDays": 1223,
+          "rating": 2,
+          "stability": 974.19667128,
+          "difficulty": 5.32816967,
+          "interval": 3230
+        },
+        {
+          "elapsedDays": 3596,
+          "rating": 1,
+          "stability": 9.66718101,
+          "difficulty": 8.44962951,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 9.66718101,
+          "difficulty": 8.95602019,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 34,
+          "rating": 4,
+          "stability": 38.98440389,
+          "difficulty": 8.59239915,
+          "interval": 129
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 38.98440389,
+          "difficulty": 8.57903512,
+          "interval": 130
+        },
+        {
+          "elapsedDays": 136,
+          "rating": 3,
+          "stability": 98.01120281,
+          "difficulty": 8.56568445,
+          "interval": 325
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 98.01120281,
+          "difficulty": 8.55234713,
+          "interval": 326
+        },
+        {
+          "elapsedDays": 456,
+          "rating": 3,
+          "stability": 245.73257437,
+          "difficulty": 8.53902315,
+          "interval": 815
+        },
+        {
+          "elapsedDays": 557,
+          "rating": 3,
+          "stability": 466.46366313,
+          "difficulty": 8.5257125,
+          "interval": 1547
+        }
+      ]
+    },
+    {
+      "name": "random 22",
+      "desiredRetention": 0.9,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 7.51332013,
+          "difficulty": 4.75285849,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 9,
+          "rating": 4,
+          "stability": 45.91683352,
+          "difficulty": 2.98473668,
+          "interval": 46
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 45.91683352,
+          "difficulty": 2.97698031,
+          "interval": 47
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 12.67336138,
+          "difficulty": 7.67680955,
+          "interval": 13
+        },
+        {
+          "elapsedDays": 9,
+          "rating": 1,
+          "stability": 1.47271838,
+          "difficulty": 9.22161147,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 2.46390835,
+          "difficulty": 9.20761823,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 3,
+          "stability": 5.30161996,
+          "difficulty": 9.19363898,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 5,
+          "rating": 1,
+          "stability": 0.94403144,
+          "difficulty": 9.72018299,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.33644183,
+          "difficulty": 9.89325443,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 0.80976883,
+          "difficulty": 9.87858954,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 1.16281515,
+          "difficulty": 9.90463045,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "random 23",
+      "desiredRetention": 0.95,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.88678762,
+          "difficulty": 6.40211507,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 5.34570569,
+          "difficulty": 7.59678469,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 5.34570569,
+          "difficulty": 7.58441627,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 8.77175564,
+          "difficulty": 7.57206022,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 4,
+          "stability": 20.26751715,
+          "difficulty": 6.74598426,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 20.26751715,
+          "difficulty": 6.73446665,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 13,
+          "rating": 3,
+          "stability": 40.48774478,
+          "difficulty": 6.72296055,
+          "interval": 16
+        },
+        {
+          "elapsedDays": 12,
+          "rating": 2,
+          "stability": 51.88435655,
+          "difficulty": 7.80977687,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 14,
+          "rating": 1,
+          "stability": 2.54886297,
+          "difficulty": 9.26531692,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 3.52619443,
+          "difficulty": 9.25127997,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 4,
+          "stability": 8.01022847,
+          "difficulty": 8.986321,
+          "interval": 4
+        }
+      ]
+    },
+    {
+      "name": "random 24",
+      "desiredRetention": 0.97,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.2931,
+          "difficulty": 5.11217071,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.2931,
+          "difficulty": 6.74045952,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 1.33589976,
+          "difficulty": 6.72894743,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 4.30577142,
+          "difficulty": 7.81375124,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 6.06105926,
+          "difficulty": 7.80116586,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 1,
+          "stability": 0.94186042,
+          "difficulty": 9.26248653,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 3,
+          "stability": 7.01830229,
+          "difficulty": 9.24845241,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 10.27732847,
+          "difficulty": 8.98254859,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 3,
+          "stability": 15.31817341,
+          "difficulty": 8.96879441,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 3,
+          "stability": 18.07840949,
+          "difficulty": 8.95505398,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 7,
+          "rating": 1,
+          "stability": 1.64448893,
+          "difficulty": 9.64176172,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 1.67225796,
+          "difficulty": 9.62734833,
+          "interval": 2
+        }
+      ]
+    },
+    {
+      "name": "random 25",
+      "desiredRetention": 0.7,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 16,
+          "rating": 3,
+          "stability": 30.26540971,
+          "difficulty": 2.11121424,
+          "interval": 281
+        },
+        {
+          "elapsedDays": 268,
+          "rating": 1,
+          "stability": 3.39393583,
+          "difficulty": 7.39223814,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 24,
+          "rating": 2,
+          "stability": 12.89022547,
+          "difficulty": 8.25407453,
+          "interval": 120
+        },
+        {
+          "elapsedDays": 81,
+          "rating": 1,
+          "stability": 2.00075753,
+          "difficulty": 9.41135454,
+          "interval": 19
+        },
+        {
+          "elapsedDays": 14,
+          "rating": 3,
+          "stability": 6.45814539,
+          "difficulty": 9.39717155,
+          "interval": 60
+        },
+        {
+          "elapsedDays": 85,
+          "rating": 3,
+          "stability": 21.46187317,
+          "difficulty": 9.38300275,
+          "interval": 199
+        },
+        {
+          "elapsedDays": 1195,
+          "rating": 4,
+          "stability": 134.1237156,
+          "difficulty": 9.16205939,
+          "interval": 1246
+        },
+        {
+          "elapsedDays": 6430,
+          "rating": 3,
+          "stability": 439.00969283,
+          "difficulty": 9.1481257,
+          "interval": 4077
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 104.4424266,
+          "difficulty": 9.70522307,
+          "interval": 970
+        },
+        {
+          "elapsedDays": 594,
+          "rating": 2,
+          "stability": 158.60062015,
+          "difficulty": 9.7895417,
+          "interval": 1473
+        },
+        {
+          "elapsedDays": 870,
+          "rating": 2,
+          "stability": 229.209597,
+          "difficulty": 9.84551634,
+          "interval": 2129
+        }
+      ]
+    },
+    {
+      "name": "random 26",
+      "desiredRetention": 0.8,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 13,
+          "rating": 3,
+          "stability": 27.97619012,
+          "difficulty": 2.1043314,
+          "interval": 93
+        },
+        {
+          "elapsedDays": 126,
+          "rating": 3,
+          "stability": 214.01761527,
+          "difficulty": 2.09745544,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 214.01761527,
+          "difficulty": 4.73915103,
+          "interval": 365
+        },
+        {
+          "elapsedDays": 496,
+          "rating": 4,
+          "stability": 1163.31695606,
+          "difficulty": 2.96644882,
+          "interval": 367
+        },
+        {
+          "elapsedDays": 417,
+          "rating": 1,
+          "stability": 8.073054,
+          "difficulty": 7.67334792,
+          "interval": 27
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 8.073054,
+          "difficulty": 7.66090294,
+          "interval": 28
+        },
+        {
+          "elapsedDays": 32,
+          "rating": 3,
+          "stability": 31.41030479,
+          "difficulty": 7.64847041,
+          "interval": 104
+        },
+        {
+          "elapsedDays": 79,
+          "rating": 4,
+          "stability": 138.92833251,
+          "difficulty": 6.84792717,
+          "interval": 365
+        },
+        {
+          "elapsedDays": 411,
+          "rating": 3,
+          "stability": 407.07710493,
+          "difficulty": 6.83630761,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 407.07710493,
+          "difficulty": 6.82469967,
+          "interval": 366
+        }
+      ]
+    },
+    {
+      "name": "random 27",
+      "desiredRetention": 0.9,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.77508398,
+          "difficulty": 7.39450274,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 2.64949777,
+          "difficulty": 7.38233661,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 1,
+          "stability": 0.63644173,
+          "difficulty": 9.12482021,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.57755973,
+          "difficulty": 9.11092376,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 2.21305665,
+          "difficulty": 9.39501813,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 3.77117109,
+          "difficulty": 9.38085148,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 4,
+          "stability": 8.92103121,
+          "difficulty": 9.15918927,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 12,
+          "rating": 3,
+          "stability": 16.45987003,
+          "difficulty": 9.14525845,
+          "interval": 16
+        },
+        {
+          "elapsedDays": 11,
+          "rating": 1,
+          "stability": 1.642012,
+          "difficulty": 9.70428064,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.56426382,
+          "difficulty": 9.88802743,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 1.1086527,
+          "difficulty": 9.87336777,
+          "interval": 2
+        }
+      ]
+    },
+    {
+      "name": "random 28",
+      "desiredRetention": 0.95,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 12.61482014,
+          "difficulty": 4.74828477,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 7,
+          "rating": 4,
+          "stability": 45.93589589,
+          "difficulty": 2.97863464,
+          "interval": 18
+        },
+        {
+          "elapsedDays": 290,
+          "rating": 3,
+          "stability": 339.93364784,
+          "difficulty": 2.97088437,
+          "interval": 137
+        },
+        {
+          "elapsedDays": 194,
+          "rating": 1,
+          "stability": 5.62205054,
+          "difficulty": 7.67480586,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 9.07075802,
+          "difficulty": 6.8830627,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 220,
+          "rating": 2,
+          "stability": 45.93343992,
+          "difficulty": 7.91606014,
+          "interval": 18
+        },
+        {
+          "elapsedDays": 14,
+          "rating": 1,
+          "stability": 2.44117568,
+          "difficulty": 9.30025151,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 3.39935182,
+          "difficulty": 9.28617963,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 4,
+          "stability": 7.778573,
+          "difficulty": 9.0328825,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 7.778573,
+          "difficulty": 9.01907799,
+          "interval": 4
+        }
+      ]
+    },
+    {
+      "name": "random 29",
+      "desiredRetention": 0.97,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.2931,
+          "difficulty": 5.11217071,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 3.24941173,
+          "difficulty": 6.74045952,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 4.68264235,
+          "difficulty": 7.8213935,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 4.68264235,
+          "difficulty": 8.53896785,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 4.68264235,
+          "difficulty": 8.52565725,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 3,
+          "stability": 8.13861456,
+          "difficulty": 8.51235996,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.58955622,
+          "difficulty": 8.49907597,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 4,
+          "stability": 18.96303931,
+          "difficulty": 7.98276547,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 21.38273135,
+          "difficulty": 8.64609408,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 21.38273135,
+          "difficulty": 9.08644252,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 1,
+          "stability": 1.70830329,
+          "difficulty": 9.68494824,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 1.70830329,
+          "difficulty": 9.77608232,
+          "interval": 1
+        }
+      ]
+    },
+    {
+      "name": "random 30",
+      "desiredRetention": 0.7,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 77
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 78
+        },
+        {
+          "elapsedDays": 107,
+          "rating": 1,
+          "stability": 2.04268778,
+          "difficulty": 7.02698957,
+          "interval": 19
+        },
+        {
+          "elapsedDays": 295,
+          "rating": 3,
+          "stability": 26.8927753,
+          "difficulty": 7.01519095,
+          "interval": 250
+        },
+        {
+          "elapsedDays": 233,
+          "rating": 3,
+          "stability": 132.75497637,
+          "difficulty": 7.00340413,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 473,
+          "rating": 4,
+          "stability": 644.85184392,
+          "difficulty": 5.9873098,
+          "interval": 367
+        },
+        {
+          "elapsedDays": 362,
+          "rating": 3,
+          "stability": 1027.01643796,
+          "difficulty": 5.97655086,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 297,
+          "rating": 3,
+          "stability": 1349.40482626,
+          "difficulty": 5.96580268,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 1517.99663444,
+          "difficulty": 4.6029903,
+          "interval": 367
+        },
+        {
+          "elapsedDays": 295,
+          "rating": 4,
+          "stability": 2262.94694558,
+          "difficulty": 2.78478953,
+          "interval": 367
+        },
+        {
+          "elapsedDays": 2035,
+          "rating": 3,
+          "stability": 4824.15897758,
+          "difficulty": 2.77723311,
+          "interval": 366
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 4824.15897758,
+          "difficulty": 2.76968425,
+          "interval": 366
+        }
+      ]
+    },
+    {
+      "name": "random 31",
+      "desiredRetention": 0.8,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 5,
+          "rating": 3,
+          "stability": 18.18015363,
+          "difficulty": 2.1043314,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 36,
+          "rating": 4,
+          "stability": 175.80268553,
+          "difficulty": 1,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 34,
+          "rating": 2,
+          "stability": 237.5492174,
+          "difficulty": 4.01060897,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 16,
+          "rating": 3,
+          "stability": 271.57600106,
+          "difficulty": 4.00182673,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 42,
+          "rating": 3,
+          "stability": 355.56181589,
+          "difficulty": 3.99305327,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 355,
+          "rating": 2,
+          "stability": 658.62469461,
+          "difficulty": 5.9975372,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 39,
+          "rating": 3,
+          "stability": 708.90827488,
+          "difficulty": 5.98676803,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 35,
+          "rating": 4,
+          "stability": 792.97524811,
+          "difficulty": 4.6309613,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 181.45376701,
+          "difficulty": 8.22046186,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 23,
+          "rating": 1,
+          "stability": 3.93441362,
+          "difficulty": 9.40030629,
+          "interval": 13
+        }
+      ]
+    },
+    {
+      "name": "random 32",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 210,
+          "rating": 2,
+          "stability": 36.42761686,
+          "difficulty": 4.75285849,
+          "interval": 36
+        },
+        {
+          "elapsedDays": 18,
+          "rating": 3,
+          "stability": 75.58186837,
+          "difficulty": 4.743334,
+          "interval": 76
+        },
+        {
+          "elapsedDays": 104,
+          "rating": 3,
+          "stability": 229.95130539,
+          "difficulty": 4.73381904,
+          "interval": 230
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 229.95130539,
+          "difficulty": 6.48929205,
+          "interval": 230
+        },
+        {
+          "elapsedDays": 235,
+          "rating": 2,
+          "stability": 367.90028127,
+          "difficulty": 7.65465683,
+          "interval": 368
+        },
+        {
+          "elapsedDays": 285,
+          "rating": 2,
+          "stability": 491.41916041,
+          "difficulty": 8.42828028,
+          "interval": 491
+        },
+        {
+          "elapsedDays": 430,
+          "rating": 3,
+          "stability": 711.51020387,
+          "difficulty": 8.41508037,
+          "interval": 712
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 711.51020387,
+          "difficulty": 8.40189366,
+          "interval": 713
+        },
+        {
+          "elapsedDays": 3765,
+          "rating": 4,
+          "stability": 2334.73322556,
+          "difficulty": 7.85310936,
+          "interval": 2335
+        },
+        {
+          "elapsedDays": 2269,
+          "rating": 2,
+          "stability": 2975.41007382,
+          "difficulty": 8.56002232,
+          "interval": 2975
+        },
+        {
+          "elapsedDays": 3925,
+          "rating": 4,
+          "stability": 5316.01994496,
+          "difficulty": 8.06407725,
+          "interval": 5316
+        }
+      ]
+    },
+    {
+      "name": "random 33",
+      "desiredRetention": 0.95,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 3,
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 3,
+          "stability": 33.24337092,
+          "difficulty": 2.09745544,
+          "interval": 13
+        },
+        {
+          "elapsedDays": 9,
+          "rating": 2,
+          "stability": 51.82429686,
+          "difficulty": 4.73915103,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 305,
+          "rating": 3,
+          "stability": 298.21569657,
+          "difficulty": 4.72964025,
+          "interval": 120
+        },
+        {
+          "elapsedDays": 75,
+          "rating": 3,
+          "stability": 425.05559422,
+          "difficulty": 4.72013898,
+          "interval": 171
+        },
+        {
+          "elapsedDays": 229,
+          "rating": 1,
+          "stability": 5.85670852,
+          "difficulty": 8.24977395,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 2,
+          "stability": 7.51186065,
+          "difficulty": 8.82334675,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 3,
+          "stability": 11.40151246,
+          "difficulty": 8.80975177,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 3,
+          "stability": 16.89039257,
+          "difficulty": 8.79617039,
+          "interval": 7
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 4,
+          "stability": 27.22091838,
+          "difficulty": 8.379135,
+          "interval": 11
+        }
+      ]
+    },
+    {
+      "name": "random 34",
+      "desiredRetention": 0.97,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 0.57129918,
+          "difficulty": 7.39450274,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 2.34116883,
+          "difficulty": 7.38233661,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 2,
+          "stability": 5.16996828,
+          "difficulty": 8.24750143,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 5.16996828,
+          "difficulty": 8.82183815,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 1.6474719,
+          "difficulty": 9.59797458,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 3,
+          "stability": 8.79815408,
+          "difficulty": 9.58360497,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 9.52833928,
+          "difficulty": 9.56924973,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 9.52833928,
+          "difficulty": 9.69927627,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 14.84874642,
+          "difficulty": 9.58401678,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 3,
+          "stability": 16.77773458,
+          "difficulty": 9.56966113,
+          "interval": 5
+        },
+        {
+          "elapsedDays": 6,
+          "rating": 3,
+          "stability": 20.35824335,
+          "difficulty": 9.55531984,
+          "interval": 5
+        }
+      ]
+    },
+    {
+      "name": "random 35",
+      "desiredRetention": 0.7,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 210,
+          "rating": 3,
+          "stability": 5.80227664,
+          "difficulty": 6.40211507,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 27,
+          "rating": 3,
+          "stability": 32.11344907,
+          "difficulty": 6.39094132,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 355,
+          "rating": 3,
+          "stability": 187.02512154,
+          "difficulty": 6.37977875,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 42,
+          "rating": 2,
+          "stability": 221.4366678,
+          "difficulty": 7.5819568,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 221.4366678,
+          "difficulty": 7.56960321,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 39,
+          "rating": 3,
+          "stability": 260.60962441,
+          "difficulty": 7.55726198,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 34,
+          "rating": 2,
+          "stability": 281.08664031,
+          "difficulty": 8.36362504,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 44,
+          "rating": 1,
+          "stability": 4.59930563,
+          "difficulty": 9.44736304,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 350,
+          "rating": 3,
+          "stability": 21.64087911,
+          "difficulty": 9.43314405,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 23,
+          "rating": 1,
+          "stability": 1.95065454,
+          "difficulty": 9.79890668,
+          "interval": 18
+        },
+        {
+          "elapsedDays": 12,
+          "rating": 4,
+          "stability": 7.81356385,
+          "difficulty": 9.71693904,
+          "interval": 32
+        }
+      ]
+    },
+    {
+      "name": "random 36",
+      "desiredRetention": 0.8,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 8.2956,
+          "difficulty": 1,
+          "interval": 28
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 8.2956,
+          "difficulty": 4.01060897,
+          "interval": 28
+        },
+        {
+          "elapsedDays": 340,
+          "rating": 3,
+          "stability": 118.35727915,
+          "difficulty": 4.00182673,
+          "interval": 392
+        },
+        {
+          "elapsedDays": 2160,
+          "rating": 3,
+          "stability": 936.51374739,
+          "difficulty": 3.99305327,
+          "interval": 3105
+        },
+        {
+          "elapsedDays": 3168,
+          "rating": 3,
+          "stability": 3315.82839964,
+          "difficulty": 3.98428859,
+          "interval": 10995
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 3315.82839964,
+          "difficulty": 3.97553267,
+          "interval": 10996
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 3515.83917102,
+          "difficulty": 1.9476648,
+          "interval": 11658
+        },
+        {
+          "elapsedDays": 58490,
+          "rating": 4,
+          "stability": 36070.57596707,
+          "difficulty": 1,
+          "interval": 36502
+        },
+        {
+          "elapsedDays": 53166,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36502
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 4,
+          "stability": 36500,
+          "difficulty": 1,
+          "interval": 36502
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 2,
+          "stability": 36500,
+          "difficulty": 4.01060897,
+          "interval": 36500
+        },
+        {
+          "elapsedDays": 182700,
+          "rating": 2,
+          "stability": 36500,
+          "difficulty": 6.0091915,
+          "interval": 36500
+        }
+      ]
+    },
+    {
+      "name": "random 37",
+      "desiredRetention": 0.9,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 0.57129918,
+          "difficulty": 7.39450274,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 0.62280075,
+          "difficulty": 7.38233661,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 2,
+          "rating": 4,
+          "stability": 5.6632325,
+          "difficulty": 6.49286386,
+          "interval": 6
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 3,
+          "stability": 13.62025622,
+          "difficulty": 6.48159937,
+          "interval": 14
+        },
+        {
+          "elapsedDays": 270,
+          "rating": 3,
+          "stability": 102.88348396,
+          "difficulty": 6.47034614,
+          "interval": 103
+        },
+        {
+          "elapsedDays": 715,
+          "rating": 4,
+          "stability": 736.04707004,
+          "difficulty": 5.27612867,
+          "interval": 736
+        },
+        {
+          "elapsedDays": 921,
+          "rating": 2,
+          "stability": 1267.27769649,
+          "difficulty": 6.84930244,
+          "interval": 1267
+        },
+        {
+          "elapsedDays": 831,
+          "rating": 1,
+          "stability": 8.25173865,
+          "difficulty": 8.94961551,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 3,
+          "stability": 15.58653419,
+          "difficulty": 8.93589426,
+          "interval": 16
+        },
+        {
+          "elapsedDays": 16,
+          "rating": 2,
+          "stability": 22.30753013,
+          "difficulty": 9.27882539,
+          "interval": 22
+        },
+        {
+          "elapsedDays": 310,
+          "rating": 3,
+          "stability": 68.37642583,
+          "difficulty": 9.26477493,
+          "interval": 68
+        }
+      ]
+    },
+    {
+      "name": "random 38",
+      "desiredRetention": 0.95,
+      "maximumInterval": 365,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 1,
+          "stability": 0.57129918,
+          "difficulty": 7.39450274,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 2,
+          "stability": 1.63569879,
+          "difficulty": 8.25557787,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 4,
+          "stability": 4.51556535,
+          "difficulty": 7.65790166,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 1,
+          "stability": 0.83863761,
+          "difficulty": 9.21539657,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 3,
+          "stability": 6.60097222,
+          "difficulty": 9.20140954,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 4,
+          "rating": 1,
+          "stability": 1.02237785,
+          "difficulty": 9.72273711,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 3,
+          "stability": 5.74704678,
+          "difficulty": 9.70824274,
+          "interval": 3
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 3,
+          "stability": 7.56409588,
+          "difficulty": 9.69376287,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 3,
+          "rating": 3,
+          "stability": 9.40294312,
+          "difficulty": 9.67929748,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 220,
+          "rating": 3,
+          "stability": 29.46845177,
+          "difficulty": 9.66484655,
+          "interval": 12
+        },
+        {
+          "elapsedDays": 13,
+          "rating": 4,
+          "stability": 41.42625599,
+          "difficulty": 9.53808225,
+          "interval": 17
+        }
+      ]
+    },
+    {
+      "name": "random 39",
+      "desiredRetention": 0.97,
+      "maximumInterval": 30,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 1,
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 0.24668919,
+          "difficulty": 6.40211507,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 1,
+          "rating": 3,
+          "stability": 2.02147724,
+          "difficulty": 6.39094132,
+          "interval": 2
+        },
+        {
+          "elapsedDays": 210,
+          "rating": 2,
+          "stability": 18.26848401,
+          "difficulty": 7.58936704,
+          "interval": 4
+        },
+        {
+          "elapsedDays": 220,
+          "rating": 3,
+          "stability": 92.01873852,
+          "difficulty": 7.57700604,
+          "interval": 20
+        },
+        {
+          "elapsedDays": 21,
+          "rating": 3,
+          "stability": 115.83606256,
+          "difficulty": 7.5646574,
+          "interval": 26
+        },
+        {
+          "elapsedDays": 26,
+          "rating": 2,
+          "stability": 132.99217426,
+          "difficulty": 8.36853446,
+          "interval": 30
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 132.99217426,
+          "difficulty": 8.35539429,
+          "interval": 31
+        },
+        {
+          "elapsedDays": 355,
+          "rating": 1,
+          "stability": 4.59622025,
+          "difficulty": 9.44465765,
+          "interval": 1
+        },
+        {
+          "elapsedDays": 205,
+          "rating": 4,
+          "stability": 33.18269813,
+          "difficulty": 9.24431648,
+          "interval": 7
+        },
+        {
+          "elapsedDays": 10,
+          "rating": 3,
+          "stability": 39.86994793,
+          "difficulty": 9.23030053,
+          "interval": 9
+        },
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 39.86994793,
+          "difficulty": 9.2162986,
+          "interval": 10
+        }
+      ]
+    },
+    {
+      "name": "random 40",
+      "desiredRetention": 0.7,
+      "maximumInterval": 36500,
+      "answers": [
+        {
+          "elapsedDays": 0,
+          "rating": 3,
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "interval": 21
+        },
+        {
+          "elapsedDays": 18,
+          "rating": 1,
+          "stability": 0.8344757,
+          "difficulty": 7.39450274,
+          "interval": 8
+        },
+        {
+          "elapsedDays": 5,
+          "rating": 3,
+          "stability": 5.41442069,
+          "difficulty": 7.38233661,
+          "interval": 50
+        },
+        {
+          "elapsedDays": 29,
+          "rating": 1,
+          "stability": 1.24046916,
+          "difficulty": 9.12482021,
+          "interval": 12
+        },
+        {
+          "elapsedDays": 8,
+          "rating": 3,
+          "stability": 4.65800241,
+          "difficulty": 9.11092376,
+          "interval": 43
+        },
+        {
+          "elapsedDays": 39,
+          "rating": 1,
+          "stability": 1.205544,
+          "difficulty": 9.69299506,
+          "interval": 11
+        },
+        {
+          "elapsedDays": 255,
+          "rating": 3,
+          "stability": 6.79661282,
+          "difficulty": 9.67853043,
+          "interval": 63
+        },
+        {
+          "elapsedDays": 75,
+          "rating": 3,
+          "stability": 18.96470846,
+          "difficulty": 9.66408027,
+          "interval": 176
+        },
+        {
+          "elapsedDays": 196,
+          "rating": 3,
+          "stability": 47.24234271,
+          "difficulty": 9.64964456,
+          "interval": 439
+        },
+        {
+          "elapsedDays": 238,
+          "rating": 1,
+          "stability": 3.39554864,
+          "difficulty": 9.87006891,
+          "interval": 32
+        },
+        {
+          "elapsedDays": 39,
+          "rating": 4,
+          "stability": 14.47482354,
+          "difficulty": 9.81188036,
+          "interval": 134
+        },
+        {
+          "elapsedDays": 870,
+          "rating": 3,
+          "stability": 46.81815958,
+          "difficulty": 9.79729685,
+          "interval": 435
+        }
+      ]
+    }
+  ]
+}
