@@ -36,6 +36,8 @@ The state key is `main.tfstate`, set in the workflow.
 | `api_identity_client_id`, `jobs_identity_client_id` | Client IDs of the API and Jobs managed identities. Sensitive. `platform` creates database users from them (PA-259). |
 | `api_identity_principal_id`, `jobs_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
 | `web_default_hostname` | The web app's default hostname on Static Web Apps. |
+| `service_bus_namespace` | Name of the Service Bus namespace, `sb-promptcards-<suffix>`. |
+| `service_bus_queue_name` | The integration events queue, `integration-events`. |
 
 Non-sensitive outputs are visible in the merge-to-main run's `Terraform apply` step log. Sensitive ones aren't, because the logs are public. To read an identity's client ID, use the portal or:
 
@@ -53,6 +55,11 @@ az identity show -g rg-promptcards -n id-promptcards-jobs --query clientId -o ts
 
 Both jobs run the Jobs image under the `id-promptcards-jobs` identity. The API runs under `id-promptcards-api`.
 
+The API gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-promptcards-api`. It has two scale rules (ADR-0007):
+
+- `http`: 10 concurrent requests. Container Apps drops its default HTTP rule once an app has any rule, so this one is explicit;
+- `integration-events`: KEDA `azure-servicebus` on the queue, authenticated as `id-promptcards-api`.
+
 Terraform sets only the first image (`:latest`) and then ignores it. On every merge to `main`, the `deploy` job in `.github/workflows/ci.yml` rolls out the new `sha-<short>` images in this order:
 
 1. It points `caj-promptcards-migrate` at the new Jobs image, starts it and waits for the execution to finish. If the execution fails, or doesn't finish in 32 minutes, the step fails, and the API keeps its old revision.
@@ -66,6 +73,19 @@ Images are public GHCR packages, so no registry credentials are needed.
 `static_web_app.tf` creates `stapp-promptcards`, the React SPA's host, on the Free plan (ADR-0001). It's in West Europe because Static Web Apps isn't offered in Poland Central. It has no repository link, and nothing is deployed to it until PA-228.
 
 The provider stores the site's deployment token (`api_key`) in Terraform state. This is an accepted exception to "no secrets in state" (spec §9.4). Never output the token.
+
+## Service Bus
+
+`service_bus.tf` creates the namespace `sb-promptcards-<random suffix>` on the Basic tier and one queue, `integration-events`, for module integration events (ADR-0007). Nothing reads or writes the queue until PA-540.
+
+- **Access.** SAS is off (`local_auth_enabled = false`), so no key or connection string works. The provider still stores the namespace's generated keys in Terraform state, an accepted exception (spec §9.4). Never output them. `id-promptcards-api` has three roles on the queue:
+  - Azure Service Bus Data Sender, to publish;
+  - Azure Service Bus Data Receiver, to consume;
+  - Azure Service Bus Data Owner, because the KEDA scale rule reads the queue's message count, and that needs Manage rights.
+- **Public logs.** The API identity's client and principal IDs are wrapped in `sensitive()`, so the plan doesn't print them.
+- **Resource provider.** The subscription must have `Microsoft.ServiceBus` registered. CI's identity is scoped to `rg-promptcards` and can't register it. Check with `az provider show -n Microsoft.ServiceBus --query registrationState`.
+- **Messages keep the API running.** A message in the queue wakes the API within about 30 seconds and keeps a replica running until the message is completed or dead-lettered. Remove a stuck message in the portal: open the namespace, then **Service Bus Explorer**, then **Receive** in receive-and-delete mode. That needs a data role on the queue for your own account.
+- **Cost.** Basic has no base fee and costs $0.05 per million operations. PromptCards' traffic is well under that.
 
 ## Database
 
