@@ -35,6 +35,7 @@ The state key is `main.tfstate`, set in the workflow.
 | `api_fqdn` | The API's public hostname. |
 | `api_identity_client_id`, `jobs_identity_client_id` | Client IDs of the API and Jobs managed identities. Sensitive. `platform` creates database users from them (PA-259). |
 | `api_identity_principal_id`, `jobs_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
+| `web_default_hostname` | The web app's default hostname on Static Web Apps. |
 
 Non-sensitive outputs are visible in the merge-to-main run's `Terraform apply` step log. Sensitive ones aren't, because the logs are public. To read an identity's client ID, use the portal or:
 
@@ -59,6 +60,12 @@ Terraform sets only the first image (`:latest`) and then ignores it. On every me
 3. It points `caj-promptcards-nightly` at the new Jobs image.
 
 Images are public GHCR packages, so no registry credentials are needed.
+
+## Static Web App
+
+`static_web_app.tf` creates `stapp-promptcards`, the React SPA's host, on the Free plan (ADR-0001). It's in West Europe because Static Web Apps isn't offered in Poland Central. It has no repository link, and nothing is deployed to it until PA-228.
+
+The provider stores the site's deployment token (`api_key`) in Terraform state. This is an accepted exception to "no secrets in state" (spec §9.4). Never output the token.
 
 ## Database
 
