@@ -28,3 +28,8 @@ output "jobs_identity_principal_id" {
   value     = azurerm_user_assigned_identity.jobs.principal_id
   sensitive = true
 }
+
+output "web_default_hostname" {
+  description = "The web app's default hostname on Static Web Apps."
+  value       = azurerm_static_web_app.web.default_host_name
+}
