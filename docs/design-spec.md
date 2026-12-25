@@ -213,9 +213,9 @@ factor   = 0.9^(−1/w20) − 1
 R(t,S)   = (1 + factor·t/S)^(−w20)
 I(r,S)   = S/factor · (r^(−1/w20) − 1)                         # interval for desired retention r
 S0(G)    = w[G−1]
-D0(G)    = clamp(w4 − e^(w5·(G−1)) + 1, 1, 10)
+D0(G)    = w4 − e^(w5·(G−1)) + 1                               # clamped to [1, 10] as a first answer's difficulty
 D'       = D + (−w6·(G−3))·(10−D)/9
-D_next   = clamp(w7·D0(4) + (1−w7)·D', 1, 10)
+D_next   = clamp(w7·D0(4) + (1−w7)·D', 1, 10)                  # D0(4) is not clamped here
 S_recall = S·(1 + e^w8·(11−D)·S^(−w9)·(e^(w10·(1−R)) − 1)·m),   m = w15 (Hard), 1 (Good), w16 (Easy)
 S_lapse  = min(S / e^(w17·w18), w11·D^(−w12)·((S+1)^w13 − 1)·e^(w14·(1−R)))
 S_short  = S·e^(w17·(G−3+w18))·S^(−w19)                         # same-day answers; for G ≥ 2 result ≥ S
@@ -227,10 +227,10 @@ Default w = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.872
 
 **Review intervals:**
 1. Compute `iv(G) = round(I(desiredRetention, S_next(G)))`, clamped to `[1, maxInterval]`.
-2. Enforce ordering: `hard ≤ good`, `good ≥ hard + 1`, `easy ≥ good + 1`.
+2. Enforce ordering: `hard ≤ good`, `good ≥ hard + 1`, `easy ≥ good + 1`. The maximum interval is a strict limit: an interval that ordering pushes past it is cut back to it, so intervals can tie at the maximum.
 3. Apply fuzz (§5.5), then the load balancer (§5.6).
 
-**Conformance:** the C# implementation must reproduce a set of test vectors generated from the reference implementation, `ts-fsrs` 5.4.2 (FSRS-6). Each vector is a review sequence with the expected S, D and interval. S and D must match to 4 decimal places or a relative error of 1e-6, whichever is looser, and intervals must match exactly. If these formulas and the reference disagree, the reference wins and this section is corrected ([ADR-0005](adr/0005-fsrs-6-in-csharp.md)). No official .NET FSRS library exists, so this suite is the guard against porting errors.
+**Conformance:** the C# implementation must reproduce a set of test vectors generated from the reference implementation, `ts-fsrs` 5.4.2 (FSRS-6). Each vector is a review sequence with the expected S, D and interval. S and D must match to 4 decimal places or a relative error of 1e-6, whichever is looser, and intervals must match exactly. The one exception is the maximum interval: `ts-fsrs` can exceed it by 1–2 days when it enforces ordering, so its intervals are capped at the maximum before comparing. If these formulas and the reference disagree, the reference wins and this section is corrected ([ADR-0005](adr/0005-fsrs-6-in-csharp.md)). No official .NET FSRS library exists, so this suite is the guard against porting errors.
 
 **FSRS-7** exists upstream and is the default in `ts-fsrs` 6.x. PromptCards stays on FSRS-6, matching Anki, until Anki adopts a newer model.
 
@@ -590,6 +590,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-25 | PA-220: difficulty mean reversion uses the unclamped `D0(4)`, as in the reference; the spec clamped it. The maximum interval is a strict limit, so Hard, Good and Easy can tie at it, although `ts-fsrs` goes 1–2 days over. | §5.4 |
 | 2026-12-25 | PA-218: the API and Jobs connect with their managed identities. The migrate job runs every module's migrations, and CI rolls out the API only after it succeeds. Learning's first migration grants the API identity `db_datareader` and `db_datawriter`. Platform grants the Jobs identity `db_owner`. Migrations stay backward compatible with the running API. | §9.3, §9.4 |
 | 2026-12-24 | ADR-0005 (accepted): FSRS-6 and Anki's step, fuzz and load-balancer rules are written in C#. Conformance vectors come from `ts-fsrs` 5.4.2, and S and D match to 4 decimal places or 1e-6 relative, whichever is looser, because rounding alone breaks a strict 4 decimals at high stability. Corrected the post-lapse stability cap from `S` to `S / e^(w17·w18)`, as in the reference. | §5.4 |
 | 2026-11-30 | PromptCards has no `infra/bootstrap`. Its resource group, state container and OIDC identity come from platform's bootstrap (platform ADR-0007, PA-262), and this repo keeps only `infra/main`. CI identifiers are GitHub Actions secrets, not variables, so they're masked in public logs. | §9.4 |
