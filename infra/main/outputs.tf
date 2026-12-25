@@ -33,3 +33,13 @@ output "web_default_hostname" {
   description = "The web app's default hostname on Static Web Apps."
   value       = azurerm_static_web_app.web.default_host_name
 }
+
+output "service_bus_namespace" {
+  description = "The Service Bus namespace's name."
+  value       = azurerm_servicebus_namespace.promptcards.name
+}
+
+output "service_bus_queue_name" {
+  description = "The queue for module integration events."
+  value       = azurerm_servicebus_queue.integration_events.name
+}
