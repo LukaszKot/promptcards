@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Hosting;
 
+using PromptCards.Identity.Infrastructure;
 using PromptCards.Jobs;
 using PromptCards.Learning.Infrastructure;
 
 var builder = Host.CreateApplicationBuilder();
+builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddLearningModule(builder.Configuration);
 
 using var host = builder.Build();

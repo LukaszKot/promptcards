@@ -22,6 +22,10 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `CONTAINER_APPS_ENVIRONMENT_ID` | Secret | `container_apps_environment_id` (platform `infra/main`, not bootstrap) |
 | `SQL_SERVER_FQDN` | Secret | `sql_server_fqdn` (platform `infra/main`) |
 | `SQL_DATABASE_NAME` | Variable | `promptcards_database_name` (platform `infra/main`), `sqldb-promptcards` |
+| `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
+| `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
+| `EXTERNAL_ID_CI_CLIENT_ID` | Secret | None: `promptcards-github-actions-identity`'s client ID, see [External ID tenant](#external-id-tenant) |
+| `EXTERNAL_ID_APPLE_PROVIDER_ID` | Secret | None: the tenant's Apple identity provider ID (PA-175) |
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["promptcards"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["promptcards"].tfstate_container_name` |
 
@@ -38,6 +42,8 @@ The state key is `main.tfstate`, set in the workflow.
 | `web_default_hostname` | The web app's default hostname on Static Web Apps. |
 | `service_bus_namespace` | Name of the Service Bus namespace, `sb-promptcards-<suffix>`. |
 | `service_bus_queue_name` | The integration events queue, `integration-events`. |
+| `web_client_id`, `ios_client_id` | Client IDs of `promptcards-web` and `promptcards-ios`, for PA-226 and PA-227. Sensitive. |
+| `api_scope` | The scope the clients request, `api://<api client ID>/access_as_user`. Sensitive. |
 
 Non-sensitive outputs are visible in the merge-to-main run's `Terraform apply` step log. Sensitive ones aren't, because the logs are public. To read an identity's client ID, use the portal or:
 
@@ -55,7 +61,7 @@ az identity show -g rg-promptcards -n id-promptcards-jobs --query clientId -o ts
 
 Both jobs run the Jobs image under the `id-promptcards-jobs` identity. The API runs under `id-promptcards-api`.
 
-The API gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-promptcards-api`. It has two scale rules (ADR-0007):
+The API gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-promptcards-api`. It also gets `Authentication__Authority` and `Authentication__Audience` (`promptcards-api`'s client ID), so it accepts only tokens issued for it, and the CORS origins: the Static Web App's and `http://localhost:5173`. It has two scale rules (ADR-0007):
 
 - `http`: 10 concurrent requests. Container Apps drops its default HTTP rule once an app has any rule, so this one is explicit;
 - `integration-events`: KEDA `azure-servicebus` on the queue, authenticated as `id-promptcards-api`.
@@ -73,6 +79,46 @@ Images are public GHCR packages, so no registry credentials are needed.
 `static_web_app.tf` creates `stapp-promptcards`, the React SPA's host, on the Free plan (ADR-0001). It's in West Europe because Static Web Apps isn't offered in Poland Central. It has no repository link, and nothing is deployed to it until PA-228.
 
 The provider stores the site's deployment token (`api_key`) in Terraform state. This is an accepted exception to "no secrets in state" (spec §9.4). Never output the token.
+
+## External ID tenant
+
+`identity.tf` registers PromptCards in platform's shared External ID tenant (ADR-0009):
+
+- `promptcards-api`, which exposes the scope `access_as_user`;
+- `promptcards-web`, the SPA, with redirect URIs for the Static Web App and `http://localhost:5173/`;
+- `promptcards-ios`, a public client with `msauth.com.lukaszkot.promptcards://auth`;
+- the user flow `promptcards`: email with password plus Apple, with sign-up off.
+
+Other apps have their own registrations and flows in this tenant. Never change them from here. The Apple provider is configured by hand for the whole tenant (PA-175).
+
+### CI identity
+
+The `azuread` and `msgraph` providers sign in to this tenant as `promptcards-github-actions-identity`, not as the identity that manages Azure. A tenant admin creates it by hand once:
+
+1. Register the app `promptcards-github-actions-identity` (single tenant, no redirect URI, no secret) and create its service principal.
+2. Add two federated credentials, with issuer `https://token.actions.githubusercontent.com` and audience `api://AzureADTokenExchange`. Get `<prefix>` with `gh api repos/LukaszKot/promptcards/actions/oidc/customization/sub --jq .sub_claim_prefix`:
+   - `<prefix>:ref:refs/heads/main`
+   - `<prefix>:pull_request`
+3. Add these Microsoft Graph application permissions, then grant admin consent:
+   - `Application.ReadWrite.OwnedBy`
+   - `Application.Read.All`
+   - `DelegatedPermissionGrant.ReadWrite.All`
+   - `EventListener.ReadWrite.All`
+4. Set the four `EXTERNAL_ID_*` secrets in the table above.
+
+### Letting someone in
+
+Each person uses either Apple or email, not both. Adding an Apple identity to an email account breaks its email sign-in (PA-175).
+
+- **Email.** Create the user in the portal (**Users → New user → Create new external user**) and send them the password to change.
+- **Apple.** The account can't be created up front, because Apple's user ID is only known after the first sign-in:
+  1. Sign in with `az login --tenant <tenant id> --allow-no-subscriptions`, find the `promptcards` flow's ID, and turn sign-up on:
+     ```sh
+     az rest --method PATCH --url "https://graph.microsoft.com/beta/identity/authenticationEventsFlows/<flow id>" \
+       --body '{"@odata.type":"#microsoft.graph.externalUsersSelfServiceSignUpEventsFlow","onInteractiveAuthFlowStart":{"@odata.type":"#microsoft.graph.onInteractiveAuthFlowStartExternalUsersSelfServiceSignUp","isSignUpAllowed":true}}'
+     ```
+  2. The person signs in to PromptCards with Apple once.
+  3. Run the same call with `"isSignUpAllowed":false`.
 
 ## Service Bus
 

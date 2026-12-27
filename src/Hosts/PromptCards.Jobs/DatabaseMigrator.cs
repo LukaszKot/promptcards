@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
+using PromptCards.Identity.Infrastructure.Persistence;
 using PromptCards.Learning.Infrastructure.Persistence;
 
 namespace PromptCards.Jobs;
@@ -12,5 +13,6 @@ public static class DatabaseMigrator
         await using var scope = services.CreateAsyncScope();
 
         await scope.ServiceProvider.GetRequiredService<LearningDbContext>().Database.MigrateAsync(cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Database.MigrateAsync(cancellationToken);
     }
 }

@@ -43,3 +43,21 @@ output "service_bus_queue_name" {
   description = "The queue for module integration events."
   value       = azurerm_servicebus_queue.integration_events.name
 }
+
+output "web_client_id" {
+  description = "Client ID of promptcards-web, for PA-226."
+  value       = azuread_application.web.client_id
+  sensitive   = true
+}
+
+output "ios_client_id" {
+  description = "Client ID of promptcards-ios, for PA-227."
+  value       = azuread_application.ios.client_id
+  sensitive   = true
+}
+
+output "api_scope" {
+  description = "The scope the clients request, api://<api client ID>/access_as_user."
+  value       = "${azuread_application_identifier_uri.api.identifier_uri}/access_as_user"
+  sensitive   = true
+}

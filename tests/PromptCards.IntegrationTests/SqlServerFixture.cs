@@ -10,7 +10,7 @@ namespace PromptCards.IntegrationTests;
 
 public sealed class SqlServerFixture : IAsyncLifetime
 {
-    private const string SqlServerAlias = "sql";
+    public const string SqlServerAlias = "sql";
 
     private readonly INetwork network;
     private readonly MsSqlContainer sqlServer;
@@ -26,6 +26,8 @@ public sealed class SqlServerFixture : IAsyncLifetime
     }
 
     public INetwork Network => network;
+
+    public MsSqlContainer Container => sqlServer;
 
     public IFutureDockerImage JobsImage { get; private set; } = null!;
 

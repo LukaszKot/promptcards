@@ -9,6 +9,7 @@ using DotNet.Testcontainers.Images;
 
 using Microsoft.Data.SqlClient;
 
+using Testcontainers.MsSql;
 using Testcontainers.ServiceBus;
 
 namespace PromptCards.IntegrationTests;
@@ -43,7 +44,7 @@ public sealed class ApiFixture : IAsyncLifetime
         _serviceBus = new ServiceBusBuilder("mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1")
             .WithAcceptLicenseAgreement(true)
             .WithConfig(Path.Combine(AppContext.BaseDirectory, "servicebus-config.json"))
-            .WithNetwork(_sqlServer.Network)
+            .WithMsSqlContainer(_sqlServer.Network, _sqlServer.Container, SqlServerFixture.SqlServerAlias, MsSqlBuilder.DefaultPassword)
             .WithNetworkAliases(ServiceBusAlias)
             .Build();
         _issuer = new ContainerBuilder("ghcr.io/navikt/mock-oauth2-server:8.0.1")
