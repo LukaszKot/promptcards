@@ -14,6 +14,7 @@
     <ProjectReference Include="../../src/BuildingBlocks/PromptCards.Messaging/PromptCards.Messaging.csproj" />
     <ProjectReference Include="../../src/BuildingBlocks/PromptCards.Scheduling/PromptCards.Scheduling.csproj" />
     <ProjectReference Include="../../src/BuildingBlocks/PromptCards.SharedKernel/PromptCards.SharedKernel.csproj" />
+    <ProjectReference Include="../../src/Modules/Identity/PromptCards.Identity.Infrastructure/PromptCards.Identity.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/Learning/PromptCards.Learning.Infrastructure/PromptCards.Learning.Infrastructure.csproj" />
   </ItemGroup>
 

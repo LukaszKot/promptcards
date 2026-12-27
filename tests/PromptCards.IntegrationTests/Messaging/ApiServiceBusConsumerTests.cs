@@ -4,7 +4,8 @@ using PromptCards.Messaging.Tests.TestModules;
 
 namespace PromptCards.IntegrationTests.Messaging;
 
-public class ApiServiceBusConsumerTests(ApiFixture fixture) : IClassFixture<ApiFixture>
+[Collection(ApiCollection.Name)]
+public class ApiServiceBusConsumerTests(ApiFixture fixture)
 {
     [Fact]
     public async Task The_API_consumes_its_queue()

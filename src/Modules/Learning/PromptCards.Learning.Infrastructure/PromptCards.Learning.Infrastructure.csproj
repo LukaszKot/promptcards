@@ -6,6 +6,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/PromptCards.Messaging/PromptCards.Messaging.csproj" />
     <ProjectReference Include="../PromptCards.Learning.Application/PromptCards.Learning.Application.csproj" />
   </ItemGroup>
 

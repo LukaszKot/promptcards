@@ -10,6 +10,12 @@
     <Project Path="src/Hosts/PromptCards.Jobs/PromptCards.Jobs.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/PromptCards.Identity.Application/PromptCards.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/PromptCards.Identity.Contracts/PromptCards.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/PromptCards.Identity.Domain/PromptCards.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/PromptCards.Identity.Infrastructure/PromptCards.Identity.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Learning/">
     <Project Path="src/Modules/Learning/PromptCards.Learning.Application/PromptCards.Learning.Application.csproj" />
     <Project Path="src/Modules/Learning/PromptCards.Learning.Contracts/PromptCards.Learning.Contracts.csproj" />
