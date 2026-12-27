@@ -1,7 +1,7 @@
 # ADR-0009: App registrations, users and `UserId` isolation
 
 **Date**: 2026-12-27
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-221
 
