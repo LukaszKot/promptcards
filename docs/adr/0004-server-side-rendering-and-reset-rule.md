@@ -1,7 +1,7 @@
 # ADR-0004: Server-side Markdown rendering and the content-hash reset rule
 
 **Date**: 2026-12-27
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-212
 
