@@ -57,7 +57,7 @@ User 1─* AuditEntry (every content change, with its actor: UI, or MCP client n
 | Deck | Name, parent, preset, description, created, deleted | Names are unique among siblings. Deleting a deck moves it and its cards to Trash (§4.5). |
 | Preset | Name, options (§5.2), FSRS parameters, desired retention | The Default preset can't be deleted. Deleting a preset moves its decks to Default. |
 | Card | Deck, type, fields, tags, source (UI or MCP client), created, updated, deleted | Types are fixed (§4.1). |
-| Prompt | Card, ordinal, content hash, content version, scheduling state (§5.1), flag, suspended, buried-until | The prompts of one card are *siblings*. |
+| Prompt | Card, ordinal, content version, scheduling state (§5.1), flag, suspended, buried-until | The prompts of one card are *siblings*. |
 | ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Undo is the only removal (§6.4). |
 | Media | SHA-256, MIME type, size, blob path | Deduplicated per user by hash. Referenced from Markdown by `media:<id>` URL. |
 | Tag | Name (hierarchical via `::`) | Belongs to a card. Special tag: `leech`. |
@@ -103,8 +103,9 @@ Users can't define their own fields or templates.
 
 - Fields hold **Markdown**: CommonMark + GFM tables, task lists and strikethrough.
 - Math uses `$…$` and `$$…$$` (KaTeX). Fenced code blocks get syntax highlighting.
-- Images use `![alt](media:<id>)`. Raw HTML is stripped.
-- **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4).
+- Images use `![alt](media:<id>)`. Images from any other URL are removed.
+- Raw HTML is never interpreted. It is shown as the text the author typed, so `List<int>` stays readable.
+- **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4). See [ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md).
 - **Limits:** 64 KB per field. Images up to 5 MB each. 1 GB of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
 - **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. The editor warns; MCP skips duplicates unless told otherwise (§7.3).
 
@@ -118,8 +119,8 @@ Users can't define their own fields or templates.
 
 The rule applies to every edit, whether it comes from MCP, web or iOS.
 
-1. After a card is saved, the server re-renders every prompt and computes `contentHash = SHA-256(normalised question HTML + "\u001F" + normalised answer HTML)`. Normalisation collapses whitespace.
-2. **Each prompt whose hash changed is reset:**
+1. When a card is saved, the server renders every prompt from both the old and the new content, and computes `contentHash = SHA-256(normalised question HTML + "\u001F" + normalised answer HTML)` for each. Normalisation collapses whitespace, except inside code blocks. Both renders use the current renderer and the hashes aren't stored, so a renderer upgrade never resets a prompt ([ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md)).
+2. **Each prompt whose old and new hashes differ is reset:**
    - its content version increases by 1;
    - its state becomes **New**, with stability, difficulty, reps, lapses, step and due cleared;
    - it moves to the **front** of the new queue, so it is relearned soon: its position becomes one less than the lowest current new position. It still counts against the new-prompts-per-day limit;
@@ -541,7 +542,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention` |
 | `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldNorm` (indexed, for duplicates), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
 | `CardTags` | `(CardId, Tag)` |
-| `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `ContentHash`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
+| `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
 | `ReviewEvents` | `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson`. Index `(PromptId, AnsweredAt)`. |
 | `Media` | `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath` |
 | `AuditEntries` | `UserId`, `ActorType`, `ActorId`, `ActorName`, `Action`, `EntityType`, `EntityId`, `DiffJson`, `At` |
@@ -611,6 +612,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-27 | PA-212, ADR-0004 (accepted): the reset rule compares the old and new content rendered with the current renderer, so the content hash is no longer stored and renderer upgrades never reset a prompt. Whitespace inside code blocks counts as content. Raw HTML is shown as text instead of being stripped. Images load only from `media:` URLs. | §2, §4.2, §4.4, §9.3 |
 | 2026-12-27 | PA-224: the queue gathers interday learning before reviews, as Anki's source does; the spec had it the other way round. A prompt in intraday learning buries its siblings. Added how done counts roll up, the random order that is stable within a day, which preset sets the mixes, and that the counts are what is in the queue. | §5.7 |
 | 2026-12-27 | PA-540, ADR-0008 (accepted): `PromptCards.Messaging` holds the outbox, publisher, consumer and inbox. The publisher runs at start-up and after a save, and repeats only while something fails, so it never keeps an idle database awake. Events carry the user they belong to, and handlers run under that user. | §9.1, §9.3 |
 | 2026-12-25 | PA-223: the fuzz fraction comes from SHA-256 of the prompt id and `reps`, because its output is the same on every .NET version. Prompt ids are GUIDs. In the load balancer, `interval` is the candidate day's interval, the modifiers of several siblings multiply, and the 90-day limit applies before fuzz, as in Anki. | §5.5, §5.6, §9.3 |
