@@ -621,6 +621,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-27 | PA-265, ADR-0006 (proposed): five test layers. Unit tests sit next to the code they test, and one integration tests project calls the API image over HTTP. `PromptCards.Api.Tests` is folded into the other layers. Everything runs on every relevant PR except iOS E2E, because GitHub's macOS runners can't run the Docker stack. | §9.1, §9.4 |
 | 2026-12-27 | PA-221, ADR-0010 (accepted): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
 | 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §9.2, §9.3, §9.4 |
 | 2026-12-27 | PA-211, ADR-0003 (accepted): packs for later days assume nothing has been studied, and each adds its own day's batch. Past depth 3, a prompt leaves the session until the client gets fresh outcomes. A replay rewrites the stored states, but never what happened. An undo goes through the outbox once the answer has been sent, so a lost response can't bring the answer back. | §2, §6.1, §6.2, §6.4 |
