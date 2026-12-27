@@ -1,12 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Identity.Domain;
+using PromptCards.SharedKernel.Persistence;
 
 namespace PromptCards.Identity.Application;
 
-public interface IIdentityDbContext
+public interface IIdentityDbContext : IUnitOfWork
 {
     DbSet<User> Users { get; }
-
-    Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

@@ -52,7 +52,7 @@ Tempo solved the same problems in its ADR-0009 (registrations) and ADR-0012 (acc
 `/api/*` endpoints are ASP.NET Core controllers, all mapped with the authorization policy. `UserFilter`, a global MVC action filter, runs on every one of them after authorization:
 
 1. It sets `UserContext` from the validated token's `oid`. A route, query string or body never sets the user.
-2. It adds the user if they don't exist. The user row and its outbox row commit together (ADR-0008).
+2. It sends `ProvisionUserCommand` (ADR-0010), which adds the user if they don't exist. The user row and its outbox row commit together (ADR-0008).
 3. If a concurrent first request won the race, the duplicate key counts as success.
 
 `User.Create` raises `UserCreated`, which becomes the integration event `identity.user-created`. Learning handles it by adding a "Default" preset and a "Default" deck. It does nothing if the user already has a preset, on top of the inbox check.
@@ -76,7 +76,6 @@ Terraform prints resource IDs, so the registrations' client IDs and object IDs c
 | Area | Tempo | PromptCards | Why |
 | --- | --- | --- | --- |
 | Email | Stored, from an optional claim | Not stored | Spec §2 doesn't list it |
-| Request handling | Controllers call commands through Mediator | Controllers call a plain service | Nothing here needs more |
 | Time zone | Not on the account | On the user, changeable from the first day | Study days depend on it (spec §5.1) |
 | CI identity in the tenant | Created by hand | Created by platform's bootstrap | Its permissions are reviewed as code |
 | Client ID outputs | Not sensitive | Sensitive | Identifiers are Secrets in this repo |

@@ -1,7 +1,10 @@
 using System.Security.Claims;
 
+using Mediator;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using PromptCards.Api;
 using PromptCards.Api.Filters;
 using PromptCards.Identity.Infrastructure;
 using PromptCards.Learning.Infrastructure;
@@ -13,6 +16,11 @@ const string ApiScope = "access_as_user";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers(options => options.Filters.Add<UserFilter>());
+builder.Services.AddMediator((MediatorOptions options) =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
+});
 builder.Services.AddHealthChecks();
 builder.Services.AddPromptCardsMessaging(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);

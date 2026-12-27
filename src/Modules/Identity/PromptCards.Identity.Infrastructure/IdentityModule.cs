@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using PromptCards.Identity.Application;
 using PromptCards.Identity.Infrastructure.Persistence;
 using PromptCards.Messaging;
+using PromptCards.SharedKernel.Persistence;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Identity.Infrastructure;
@@ -25,7 +26,7 @@ public static class IdentityModule
                     .EnableRetryOnFailure())
             .UseOutbox<IdentityDbContext>(provider));
         services.AddScoped<IIdentityDbContext>(provider => provider.GetRequiredService<IdentityDbContext>());
-        services.AddScoped<UserService>();
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<IdentityDbContext>());
 
         return services;
     }

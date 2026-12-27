@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Identity.Application;
+using PromptCards.Identity.Application.Commands;
 using PromptCards.Identity.Contracts;
 using PromptCards.Jobs;
 using PromptCards.Messaging.Dispatch;
@@ -53,8 +54,9 @@ public sealed class IsolationFixture : IAsyncLifetime
         {
             await AsUserAsync(user, async services =>
             {
-                await services.GetRequiredService<UserService>().ProvisionAsync(null, CancellationToken.None);
-                return true;
+                await ActivatorUtilities.CreateInstance<ProvisionUserHandler>(services)
+                    .Handle(new ProvisionUserCommand(null), CancellationToken.None);
+                return await services.GetRequiredService<IIdentityDbContext>().SaveChangesAsync();
             });
             Assert.Equal(DispatchOutcome.Completed, await DispatchUserCreatedAsync(user, Guid.NewGuid()));
         }

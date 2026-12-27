@@ -491,8 +491,8 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
  React web (SWA) ──┐
  Swift iOS app ────┼── HTTPS ──► PromptCards API (.NET 11, container app, scale to zero)
  MCP clients ──────┘              ├─ REST /api/*          (clients)
- (Claude, …)                      ├─ MCP  /mcp            (AI clients; layer over the same application services)
-                                  ├─ Application services (cards, decks, study, stats; permissions checked here once)
+ (Claude, …)                      ├─ MCP  /mcp            (AI clients; layer over the same commands and queries)
+                                  ├─ Commands and queries (cards, decks, study, stats; permissions checked here once)
                                   ├─ PromptCards.Scheduling (pure FSRS-6 + steps + fuzz + load balancer)
                                   └─ EF Core ─► Azure SQL (serverless)
                                      Blob Storage (media)  ◄─ signed URLs
@@ -506,6 +506,8 @@ The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). E
 - **Stats**: the statistics in §8.2 except Card info. It reads Learning through queries in `Learning.Contracts`.
 - **Media**: media records, Blob Storage and signed URLs
 - **Identity**: users and registered MCP clients
+
+Use cases are commands and queries sent through Mediator. Their messages are in `Contracts` and their handlers in `Application`, and a pipeline behavior in the API saves after each successful command ([ADR-0010](adr/0010-commands-and-queries-through-mediator.md)).
 
 When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset.
 
@@ -613,6 +615,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-27 | PA-221, ADR-0010 (proposed): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
 | 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §9.2, §9.3, §9.4 |
 | 2026-12-27 | PA-212, ADR-0004 (accepted): the reset rule compares the old and new content rendered with the current renderer, so the content hash is no longer stored and renderer upgrades never reset a prompt. Whitespace inside code blocks counts as content. Raw HTML is shown as text instead of being stripped. Images load only from `media:` URLs. | §2, §4.2, §4.4, §9.3 |
 | 2026-12-27 | PA-224: the queue gathers interday learning before reviews, as Anki's source does; the spec had it the other way round. A prompt in intraday learning buries its siblings. Added how done counts roll up, the random order that is stable within a day, which preset sets the mixes, and that the counts are what is in the queue. | §5.7 |
