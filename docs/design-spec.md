@@ -58,7 +58,7 @@ User 1─* AuditEntry (every content change, with its actor: UI, or MCP client n
 | Preset | Name, options (§5.2), FSRS parameters, desired retention | The Default preset can't be deleted. Deleting a preset moves its decks to Default. |
 | Card | Deck, type, fields, tags, source (UI or MCP client), created, updated, deleted | Types are fixed (§4.1). |
 | Prompt | Card, ordinal, content version, scheduling state (§5.1), flag, suspended, buried-until | The prompts of one card are *siblings*. |
-| ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Undo is the only removal (§6.4). |
+| ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Undo is the only removal (§6.4). What happened never changes, but a replay can rewrite the states before and after (§6.2). |
 | Media | SHA-256, MIME type, size, blob path | Deduplicated per user by hash. Referenced from Markdown by `media:<id>` URL. |
 | Tag | Name (hierarchical via `::`) | Belongs to a card. Special tag: `leech`. |
 | AuditEntry | Actor (user, or MCP client id and name), action, entity, before/after diff, time | Shown in the Activity screen. Kept for 1 year. |
@@ -301,7 +301,7 @@ Each action below writes a `manual` review event.
 
 ### 6.1 Study packs
 
-Every study session, online or offline, works from a **study pack**. A pack is a server-built snapshot that contains **every outcome already computed**, so clients never need the scheduler.
+Every study session, online or offline, works from a **study pack**. A pack is a server-built snapshot that contains **every outcome already computed**, so clients never need the scheduler ([ADR-0003](adr/0003-centralised-scheduler-and-study-packs.md)).
 
 ```
 GET /api/study/pack?deckId=…            →
@@ -323,9 +323,11 @@ Outcome = {
 }
 ```
 
-- **Outcome tree:** an outcome that keeps the prompt in intraday learning (Again, Hard, or Good before the last step) carries the next level of outcomes, down to **depth 3**. Deeper than that, the client shows the buttons without interval labels and still records the answer.
-- **Pack size:** at most today's limits, roughly 220 items plus their outcome trees. For a typical deck this is under 2 MB without images. Images are downloaded separately and cached.
+- **Outcome tree:** an outcome that keeps the prompt in intraday learning (Again, Hard, or Good before the last step) carries the next level of outcomes, down to **depth 3**, so three answers in a row have labels. Deeper than that, the client shows the buttons without interval labels and still records the answer. The prompt then leaves the session until the client gets fresh outcomes from the server.
+- **Pack size:** a pack for today holds at most today's limits, roughly 220 items plus their outcome trees. For a typical deck this is under 2 MB without images. Images are downloaded separately and cached.
 - **"Download for offline"** on iOS also fetches packs for the next N days. The default is 3 and the maximum is 7. Each day's pack is computed for that day, so labels stay correct when the user studies on that day.
+  - A later day's pack assumes nothing has been studied since it was built. It holds everything in the earlier days' packs, plus its own day's batch of reviews and new prompts. The daily limits apply to each batch, so after a skipped day a pack can exceed them.
+  - The client skips prompts it has answered since the pack was built. They come back after the next sync.
 
 ### 6.2 Answer events
 
@@ -338,11 +340,14 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
 - **Online:** the client posts each answer straight away. The response carries fresh outcomes for that prompt, so labels are always exact.
 - **Offline:** answers wait in a local outbox (IndexedDB on web, SQLite on iOS) and are posted in order when the connection returns.
 - **Idempotent:** a repeated `clientEventId` is a no-op.
-- **Stale:** if the content version changed meanwhile (the card was edited and reset, for example by MCP), the answer is saved as a `stale` event and not applied. If the prompt is in Trash, the answer is dropped.
+- **Stale:** if the content version changed meanwhile (the card was edited and reset, for example by MCP), the answer is saved as a `stale` event and not applied. If the prompt is in Trash or no longer exists, the answer is dropped (`deleted`).
 - **The server is authoritative.** It re-runs the scheduler with the real `answeredAt`. Its result wins, even when it differs slightly from the label the user saw offline. This can happen on a different day, or when load balancing changed.
 - **Ordering and clock skew:**
   - `answeredAt` is clamped to no later than the receive time.
   - An event older than the prompt's latest applied event (two devices studied the same prompt offline) is inserted in time order. The prompt's state is then recomputed from that point forward, using the stored events. Both reviews are kept, as in Anki.
+  - The replay rewrites the stored states before and after each later event. Ratings, times, durations and content versions never change.
+  - Manual events are replayed by their recorded effect, so a random due date isn't drawn again.
+  - The replay uses the current preset and due counts.
 - **Daily limits:** limits are enforced when packs are built. Offline answers are always accepted, even if they push past a limit.
 
 ### 6.3 Study screen
@@ -359,8 +364,9 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
 
 ### 6.4 Undo
 
-- **Not yet uploaded:** the answer is removed from the outbox and the item goes back to the front of the queue.
-- **Already applied:** `POST /api/study/answers/{clientEventId}/undo` is allowed only if this is the prompt's latest event. The server deletes the event and restores the stored state from before it.
+- **Never sent:** the answer is removed from the outbox.
+- **Sent, even if no response came back:** the undo is added to the outbox after the answer, and sent as `POST /api/study/answers/{clientEventId}/undo`. It is allowed only if this is the prompt's latest event. The server deletes the event and restores the stored state from before it. Undoing an event the server doesn't have succeeds and does nothing.
+- In both cases, the item goes back to the front of the queue.
 - Undo works across several steps, back to the start of the session.
 
 ---
@@ -617,6 +623,7 @@ Newest first.
 |---|---|---|
 | 2026-12-27 | PA-221, ADR-0010 (proposed): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
 | 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §9.2, §9.3, §9.4 |
+| 2026-12-27 | PA-211, ADR-0003 (accepted): packs for later days assume nothing has been studied, and each adds its own day's batch. Past depth 3, a prompt leaves the session until the client gets fresh outcomes. A replay rewrites the stored states, but never what happened. An undo goes through the outbox once the answer has been sent, so a lost response can't bring the answer back. | §2, §6.1, §6.2, §6.4 |
 | 2026-12-27 | PA-212, ADR-0004 (accepted): the reset rule compares the old and new content rendered with the current renderer, so the content hash is no longer stored and renderer upgrades never reset a prompt. Whitespace inside code blocks counts as content. Raw HTML is shown as text instead of being stripped. Images load only from `media:` URLs. | §2, §4.2, §4.4, §9.3 |
 | 2026-12-27 | PA-224: the queue gathers interday learning before reviews, as Anki's source does; the spec had it the other way round. A prompt in intraday learning buries its siblings. Added how done counts roll up, the random order that is stable within a day, which preset sets the mixes, and that the counts are what is in the queue. | §5.7 |
 | 2026-12-27 | PA-540, ADR-0008 (accepted): `PromptCards.Messaging` holds the outbox, publisher, consumer and inbox. The publisher runs at start-up and after a save, and repeats only while something fails, so it never keeps an idle database awake. Events carry the user they belong to, and handlers run under that user. | §9.1, §9.3 |
