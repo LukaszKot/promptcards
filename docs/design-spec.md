@@ -503,7 +503,13 @@ The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). E
 
 When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset.
 
-The shared projects are `PromptCards.SharedKernel` and `PromptCards.Scheduling` (no dependencies). The hosts are `PromptCards.Api` and `PromptCards.Jobs`.
+`PromptCards.Messaging` carries the events ([ADR-0008](adr/0008-outbox-publisher-and-consumer.md)):
+- **Outbox:** a module's domain events are mapped to integration events and saved in its outbox table with the change that raised them.
+- **Publisher:** the API sends unsent rows when it starts and right after a save. It retries every 30 seconds while sending fails, and doesn't poll the database otherwise.
+- **Consumer:** the API reads the queue and passes each message to every handler registered for its type. The message is completed only when all of them have succeeded.
+- **Inbox:** each consuming module records the messages it has handled, so a redelivered message has no second effect.
+
+The shared projects are `PromptCards.SharedKernel`, `PromptCards.Scheduling` (no dependencies) and `PromptCards.Messaging` (depends only on SharedKernel; used only by the modules' `Infrastructure` and the API). The hosts are `PromptCards.Api` and `PromptCards.Jobs`.
 
 ### 9.2 REST API outline
 
@@ -535,9 +541,11 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | `Media` | `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath` |
 | `AuditEntries` | `UserId`, `ActorType`, `ActorId`, `ActorName`, `Action`, `EntityType`, `EntityId`, `DiffJson`, `At` |
 | `McpClients` | Registered OAuth clients per user, last used, revoked |
+| `OutboxMessages` | One per publishing module, in its schema. `Id` (UUIDv7, the message ID), `Type`, `Payload` (JSON), `UserId`, `OccurredAt`, `SentAt`, `Attempts` |
+| `InboxMessages` | One per consuming module, in its schema. `(MessageId, Handler)`, `ProcessedAt` |
 
 - **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. Soft-deleted rows are filtered by default.
-- **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, audit entry). Optimistic concurrency uses `RowVersion`.
+- **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, audit entry). An integration event's outbox row commits with the change that raised it, and a handler's changes commit with its inbox row. Optimistic concurrency uses `RowVersion`.
 - **Schemas and roles:** each module's DbContext uses its own schema and keeps its migrations history there (`learning.__EFMigrationsHistory`). The Jobs identity `id-promptcards-jobs` is `db_owner`, granted by platform, because it runs the migrations. Learning's first migration adds the API identity `id-promptcards-api` to `db_datareader` and `db_datawriter`, so the API can't change the schema.
 
 ### 9.4 Non-functional requirements
@@ -598,6 +606,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-27 | PA-540, ADR-0008 (accepted): `PromptCards.Messaging` holds the outbox, publisher, consumer and inbox. The publisher runs at start-up and after a save, and repeats only while something fails, so it never keeps an idle database awake. Events carry the user they belong to, and handlers run under that user. | §9.1, §9.3 |
 | 2026-12-25 | PA-223: the fuzz fraction comes from SHA-256 of the prompt id and `reps`, because its output is the same on every .NET version. Prompt ids are GUIDs. In the load balancer, `interval` is the candidate day's interval, the modifiers of several siblings multiply, and the 90-day limit applies before fuzz, as in Anki. | §5.5, §5.6, §9.3 |
 | 2026-12-25 | PA-539, ADR-0007 (accepted): modules react to each other's changes through integration events on a Service Bus queue (Basic, Entra only). A message wakes the API through a KEDA scale rule, and an explicit HTTP rule keeps requests waking it. The namespace's SAS keys are accepted in Terraform state, because the provider always stores them and they don't work with SAS off. This supersedes ADR-0001's and ADR-0002's "no outbox" points. | §9.1, §9.4 |
 | 2026-12-25 | PA-222: a preset needs at least one learning step, while relearning steps may be empty. Elapsed study days alone decide between the short-term and the normal FSRS formulas, so a learning prompt answered on a later study day uses the normal ones. Added rules for shortened steps and for day starts on clock-change days. `scheduledDays` is 0 outside Review. | §5.1, §5.2, §5.3 |
