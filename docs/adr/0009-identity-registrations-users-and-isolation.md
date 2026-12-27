@@ -20,7 +20,7 @@ Tempo solved the same problems in its ADR-0009 (registrations) and ADR-0012 (acc
 
 ### Registrations are Terraform in `infra/main`
 
-`identity.tf` holds three applications, their service principals and the user flow. The `azuread` and `msgraph` providers sign in to the External ID tenant with OIDC as `promptcards-github-actions-identity`, which is created there by hand once (`infra/README.md`).
+`identity.tf` holds three applications, their service principals and the user flow. The `azuread` and `msgraph` providers sign in to the External ID tenant with OIDC as `promptcards-github-actions-identity`. Platform's bootstrap creates that identity (platform ADR-0008, PA-547), because this repo's Terraform can't create the identity it signs in with.
 
 | App | Type | Redirect URIs | Notes |
 | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ Terraform prints resource IDs, so the registrations' client IDs and object IDs c
 | Email | Stored, from an optional claim | Not stored | Spec §2 doesn't list it |
 | Endpoints | Controllers and Mediator | Minimal API and a plain service | Nothing here needs more |
 | Time zone | Not on the account | On the user, changeable from the first day | Study days depend on it (spec §5.1) |
+| CI identity in the tenant | Created by hand | Created by platform's bootstrap | Its permissions are reviewed as code |
 | Client ID outputs | Not sensitive | Sensitive | Identifiers are Secrets in this repo |
 
 ## Alternatives Considered

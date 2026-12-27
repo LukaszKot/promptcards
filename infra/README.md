@@ -24,7 +24,7 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `SQL_DATABASE_NAME` | Variable | `promptcards_database_name` (platform `infra/main`), `sqldb-promptcards` |
 | `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
 | `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
-| `EXTERNAL_ID_CI_CLIENT_ID` | Secret | None: `promptcards-github-actions-identity`'s client ID, see [External ID tenant](#external-id-tenant) |
+| `EXTERNAL_ID_CI_CLIENT_ID` | Secret | `apps["promptcards"].external_id_ci_client_id` |
 | `EXTERNAL_ID_APPLE_PROVIDER_ID` | Secret | None: the tenant's Apple identity provider ID (PA-175) |
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["promptcards"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["promptcards"].tfstate_container_name` |
@@ -93,18 +93,7 @@ Other apps have their own registrations and flows in this tenant. Never change t
 
 ### CI identity
 
-The `azuread` and `msgraph` providers sign in to this tenant as `promptcards-github-actions-identity`, not as the identity that manages Azure. A tenant admin creates it by hand once:
-
-1. Register the app `promptcards-github-actions-identity` (single tenant, no redirect URI, no secret) and create its service principal.
-2. Add two federated credentials, with issuer `https://token.actions.githubusercontent.com` and audience `api://AzureADTokenExchange`. Get `<prefix>` with `gh api repos/LukaszKot/promptcards/actions/oidc/customization/sub --jq .sub_claim_prefix`:
-   - `<prefix>:ref:refs/heads/main`
-   - `<prefix>:pull_request`
-3. Add these Microsoft Graph application permissions, then grant admin consent:
-   - `Application.ReadWrite.OwnedBy`
-   - `Application.Read.All`
-   - `DelegatedPermissionGrant.ReadWrite.All`
-   - `EventListener.ReadWrite.All`
-4. Set the four `EXTERNAL_ID_*` secrets in the table above.
+The `azuread` and `msgraph` providers sign in to this tenant as `promptcards-github-actions-identity`, not as the identity that manages Azure. Platform's bootstrap creates it, with its federated credentials and Graph permissions (platform ADR-0008, PA-547). It has no client secret.
 
 ### Letting someone in
 
