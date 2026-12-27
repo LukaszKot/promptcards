@@ -1,7 +1,7 @@
 # ADR-0008: Outbox, publisher and in-API consumer for integration events
 
 **Date**: 2026-12-27
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-540
 
