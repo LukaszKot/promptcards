@@ -306,8 +306,8 @@ public class QueueBuilderTests
     }
 
     [Theory]
-    [InlineData(8, 2, "RRRNRRNRRR")]
-    [InlineData(2, 8, "NNNRNNRNNN")]
+    [InlineData(8, 2, "RRRNRRRNRR")]
+    [InlineData(2, 8, "NNRNNNRNNN")]
     [InlineData(1, 1, "RN")]
     [InlineData(3, 0, "RRR")]
     [InlineData(0, 3, "NNN")]

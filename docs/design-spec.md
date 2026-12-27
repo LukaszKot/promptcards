@@ -266,15 +266,20 @@ weight(day) = 1                                                     if nothing i
 The server builds the queue for a selected deck and its subdecks:
 
 1. **Limits:** remaining new = `min(newPerDay − newDoneToday)` along the deck and its studied ancestors. Remaining reviews are computed the same way. Interday learning counts against the review limit. New prompts also count against the review limit unless "ignore review limit" is set.
-2. **Gather:** reviews (due ≤ today) first, then interday learning, then new prompts.
+   - A deck's done counts include its subdecks. New prompts done today use up review slots too, unless "ignore review limit" is set.
+   - Decks above the selected one don't limit it. Intraday learning has no limit.
+2. **Gather:** interday learning first, then reviews (due ≤ today), then new prompts. This is Anki's order: when the review limit is tight, a backlog of reviews can't push out prompts still being learned.
+   - Interday learning and reviews are taken by due day, then in a random order that stays the same all day (seeded as in §5.5, with the day number in place of `reps`). New prompts are taken by position, then ordinal.
    - Suspended prompts, buried prompts and prompts in Trash are skipped.
    - Sibling burying: once a prompt from a card is gathered, its siblings of the buried kinds are buried until tomorrow. Whatever is gathered first wins.
-3. **Order:** interday learning is mixed with reviews, then new prompts are mixed with that. "Mix" interleaves evenly.
-4. **Intraday learning** is a separate list sorted by due time. Its prompts are shown as soon as they are due, ahead of the main queue. When nothing else is left, they are shown up to 20 minutes early.
+   - A prompt in intraday learning also buries its siblings, but is never buried itself.
+   - A prompt left out because of burying doesn't use up a limit, and one left out because of a limit doesn't bury its siblings.
+3. **Order:** interday learning is mixed with reviews, then new prompts are mixed with that. "Mix" interleaves evenly. The selected deck's preset decides both mixes.
+4. **Intraday learning** is a separate list sorted by due time. Its prompts are shown as soon as they are due, ahead of the main queue. When nothing else is left, they are shown up to 20 minutes early. The server returns both lists, and the client applies this rule. A step left unfinished on an earlier day stays in this list.
 5. **Counts shown:**
-   - New = remaining new;
-   - Learning = intraday prompts due within the learn-ahead limit + interday learning;
-   - Review = remaining reviews.
+   - New = new prompts in the main queue;
+   - Learning = intraday prompts due within the learn-ahead limit + interday learning in the main queue;
+   - Review = reviews in the main queue.
 
 ### 5.8 Manual scheduling actions
 
@@ -606,6 +611,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-27 | PA-224: the queue gathers interday learning before reviews, as Anki's source does; the spec had it the other way round. A prompt in intraday learning buries its siblings. Added how done counts roll up, the random order that is stable within a day, which preset sets the mixes, and that the counts are what is in the queue. | §5.7 |
 | 2026-12-27 | PA-540, ADR-0008 (accepted): `PromptCards.Messaging` holds the outbox, publisher, consumer and inbox. The publisher runs at start-up and after a save, and repeats only while something fails, so it never keeps an idle database awake. Events carry the user they belong to, and handlers run under that user. | §9.1, §9.3 |
 | 2026-12-25 | PA-223: the fuzz fraction comes from SHA-256 of the prompt id and `reps`, because its output is the same on every .NET version. Prompt ids are GUIDs. In the load balancer, `interval` is the candidate day's interval, the modifiers of several siblings multiply, and the 90-day limit applies before fuzz, as in Anki. | §5.5, §5.6, §9.3 |
 | 2026-12-25 | PA-539, ADR-0007 (accepted): modules react to each other's changes through integration events on a Service Bus queue (Basic, Entra only). A message wakes the API through a KEDA scale rule, and an explicit HTTP rule keeps requests waking it. The namespace's SAS keys are accepted in Terraform state, because the provider always stores them and they don't work with SAS off. This supersedes ADR-0001's and ADR-0002's "no outbox" points. | §9.1, §9.4 |

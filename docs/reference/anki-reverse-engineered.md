@@ -267,7 +267,7 @@ weight(day) = 1                                   if no reviews due that day
 
 1. Scope = the selected deck + descendants. With *limits start from top*, ancestors' limits apply too.
 2. **Limit tree:** every deck's remaining new and review counts (`limit − done today`) are capped by its ancestors within scope. Interday learning counts against the review limit. New cards also respect the review limit unless *new ignore review limit* is set.
-3. **Gather** reviews first (sorted per *review sort order*), then interday learning, then new (per *gather order*). Siblings are buried as configured, tracked via `seen_note_ids`. A card type gathered earlier wins.
+3. **Gather** intraday learning first, then interday learning, then reviews (both sorted per *review sort order*), then new (per *gather order*). Siblings are buried as configured, tracked via `seen_note_ids`. A card type gathered earlier wins.
 4. **Merge:** interday learning is merged with reviews (before / after / mix), then new is merged with that (before / after / mix). "Mix" uses an even interleaver (`Intersperser`).
 5. **Intraday learning** is a separate deque sorted by due time. It is shown whenever an entry is due (≤ now, or ≤ now + learn-ahead when the main queue is empty), taking priority over the main queue.
 6. **Counts shown:** New · Learn (intraday due ≤ cutoff + all interday) · Review.

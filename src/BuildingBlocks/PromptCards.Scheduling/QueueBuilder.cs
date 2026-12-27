@@ -9,5 +9,105 @@ public static class QueueBuilder
         IEnumerable<QueueDeck> decks,
         IEnumerable<QueueCandidate> candidates,
         DateTimeOffset now,
-        StudyCalendar calendar) => throw new NotImplementedException();
+        StudyCalendar calendar)
+    {
+        var limits = new DeckLimits(studiedDeckId, decks);
+        var today = calendar.StudyDay(now);
+        var available = candidates
+            .Where(c => !c.Suspended && !c.Trashed && !(c.BuriedUntil > now))
+            .Where(c => c.State.State == PromptPhase.New || DueDay(c) <= today)
+            .ToLookup(KindOf);
+
+        var intraday = available[Kind.IntradayLearning]
+            .OrderBy(c => c.State.DueAt)
+            .ThenBy(c => c.PromptId)
+            .ToList();
+        var seenCards = intraday.Select(c => c.CardId).ToHashSet();
+
+        var interday = Gather(
+            InDueOrder(available[Kind.InterdayLearning]),
+            limits.HasRoomForReview, limits.TakeReview, o => o.BuryInterdayLearning);
+        var reviews = Gather(
+            InDueOrder(available[Kind.Review]),
+            limits.HasRoomForReview, limits.TakeReview, o => o.BuryReviews);
+        var news = Gather(
+            available[Kind.New].OrderBy(c => c.NewPosition).ThenBy(c => c.Ordinal).ThenBy(c => c.PromptId),
+            limits.HasRoomForNew, limits.TakeNew, o => o.BuryNew);
+
+        var options = limits.OptionsOf(studiedDeckId);
+        var learnAheadEnd = now + LearnAheadLimit;
+
+        return new(
+            Mix(Mix(reviews, interday, options.InterdayLearningMix), news, options.NewMix),
+            intraday,
+            new(news.Count, interday.Count + intraday.Count(c => c.State.DueAt <= learnAheadEnd), reviews.Count));
+
+        DateOnly DueDay(QueueCandidate candidate) => calendar.StudyDay(candidate.State.DueAt!.Value);
+
+        Kind KindOf(QueueCandidate candidate) => candidate.State.State switch
+        {
+            PromptPhase.New => Kind.New,
+            PromptPhase.Review => Kind.Review,
+            _ when DueDay(candidate) > calendar.StudyDay(candidate.State.LastReviewedAt!.Value) => Kind.InterdayLearning,
+            _ => Kind.IntradayLearning,
+        };
+
+        IEnumerable<QueueCandidate> InDueOrder(IEnumerable<QueueCandidate> due) => due
+            .OrderBy(DueDay)
+            .ThenBy(c => DeterministicFuzz.Fraction(c.PromptId, today.DayNumber));
+
+        List<QueueCandidate> Gather(
+            IEnumerable<QueueCandidate> ordered,
+            Func<Guid, bool> hasRoom,
+            Action<Guid> take,
+            Func<QueueOptions, bool> buriesSiblings)
+        {
+            var gathered = new List<QueueCandidate>();
+            foreach (var candidate in ordered)
+            {
+                var isBuried = seenCards.Contains(candidate.CardId)
+                    && buriesSiblings(limits.OptionsOf(candidate.DeckId));
+                if (isBuried || !hasRoom(candidate.DeckId))
+                {
+                    continue;
+                }
+
+                take(candidate.DeckId);
+                seenCards.Add(candidate.CardId);
+                gathered.Add(candidate);
+            }
+
+            return gathered;
+        }
+    }
+
+    private static List<QueueCandidate> Mix(List<QueueCandidate> main, List<QueueCandidate> added, QueueMix mix) =>
+        mix switch
+        {
+            QueueMix.Before => [.. added, .. main],
+            QueueMix.After => [.. main, .. added],
+            _ => Interleave(main, added),
+        };
+
+    private static List<QueueCandidate> Interleave(List<QueueCandidate> main, List<QueueCandidate> added)
+    {
+        var mixed = new List<QueueCandidate>(main.Count + added.Count);
+        var (m, a) = (0, 0);
+        while (m < main.Count || a < added.Count)
+        {
+            var isMainNext = a == added.Count
+                || (m < main.Count && (m + 1L) * (added.Count + 1) <= (a + 1L) * (main.Count + 1));
+            mixed.Add(isMainNext ? main[m++] : added[a++]);
+        }
+
+        return mixed;
+    }
+
+    private enum Kind
+    {
+        New,
+        IntradayLearning,
+        InterdayLearning,
+        Review,
+    }
 }
