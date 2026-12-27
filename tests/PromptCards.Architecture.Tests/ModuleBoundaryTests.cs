@@ -9,6 +9,7 @@ namespace PromptCards.Architecture.Tests;
 public class ModuleBoundaryTests
 {
     private const string SharedKernel = "PromptCards.SharedKernel";
+    private const string Messaging = "PromptCards.Messaging";
     private const string Scheduling = "PromptCards.Scheduling";
     private static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Contracts"];
 
@@ -43,6 +44,20 @@ public class ModuleBoundaryTests
 
     [Theory]
     [MemberData(nameof(Modules))]
+    public void Application_does_not_depend_on_Messaging(string module) =>
+        AssertNoDependency($"PromptCards.{module}.Application", [Messaging]);
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Contracts_depend_only_on_SharedKernel(string module)
+    {
+        var contracts = $"PromptCards.{module}.Contracts";
+
+        AssertNoDependency(contracts, PromptCardsAssemblies.Except([contracts, SharedKernel]));
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
     public void Modules_reference_each_other_only_through_Contracts(string module)
     {
         var otherModulesInternals = ModuleAssemblies
@@ -57,6 +72,10 @@ public class ModuleBoundaryTests
     [Fact]
     public void SharedKernel_depends_on_no_module() =>
         AssertNoDependency(SharedKernel, PromptCardsAssemblies.Except([SharedKernel]));
+
+    [Fact]
+    public void Messaging_depends_only_on_SharedKernel() =>
+        AssertNoDependency(Messaging, PromptCardsAssemblies.Except([Messaging, SharedKernel]));
 
     // Spec §9.1: Scheduling has no dependencies, so it may reference only the .NET runtime itself.
     [Fact]

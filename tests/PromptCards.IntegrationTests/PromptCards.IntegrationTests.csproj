@@ -8,11 +8,18 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.ServiceBus" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/BuildingBlocks/PromptCards.Messaging/PromptCards.Messaging.csproj" />
     <ProjectReference Include="../../src/Hosts/PromptCards.Jobs/PromptCards.Jobs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../PromptCards.Messaging.Tests/TestModules/*.cs" LinkBase="TestModules" />
+    <None Update="Messaging/servicebus-config.json" Link="servicebus-config.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
