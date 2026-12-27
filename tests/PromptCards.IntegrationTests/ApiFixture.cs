@@ -83,8 +83,9 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
+        var createApiImage = _apiImage.CreateAsync();
         await _sqlServer.InitializeAsync();
-        await Task.WhenAll(_serviceBus.StartAsync(), _issuer.StartAsync(), _apiImage.CreateAsync(), MigrateAsync());
+        await Task.WhenAll(_serviceBus.StartAsync(), _issuer.StartAsync(), createApiImage, MigrateAsync());
 
         _api = new ContainerBuilder(_apiImage)
             .WithNetwork(_sqlServer.Network)
