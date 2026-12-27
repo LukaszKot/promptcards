@@ -1,7 +1,7 @@
 # ADR-0003: Centralised scheduler with precomputed study packs and append-only answer events
 
 **Date**: 2026-12-27
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-211
 
