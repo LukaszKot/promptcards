@@ -76,7 +76,7 @@ The provider stores the site's deployment token (`api_key`) in Terraform state. 
 
 ## Service Bus
 
-`service_bus.tf` creates the namespace `sb-promptcards-<random suffix>` on the Basic tier and one queue, `integration-events`, for module integration events (ADR-0007). Nothing reads or writes the queue until PA-540.
+`service_bus.tf` creates the namespace `sb-promptcards-<random suffix>` on the Basic tier and one queue, `integration-events`, for module integration events (ADR-0007). The API sends to the queue and reads from it (ADR-0008).
 
 - **Access.** SAS is off (`local_auth_enabled = false`), so no key or connection string works. The provider still stores the namespace's generated keys in Terraform state, an accepted exception (spec §9.4). Never output them. `id-promptcards-api` has three roles on the queue:
   - Azure Service Bus Data Sender, to publish;
