@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
-using PromptCards.Api.Users;
+using PromptCards.Api.Filters;
 using PromptCards.Identity.Infrastructure;
 using PromptCards.Learning.Infrastructure;
 using PromptCards.Messaging;
@@ -12,6 +12,7 @@ const string ApiScope = "access_as_user";
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers(options => options.Filters.Add<UserFilter>());
 builder.Services.AddHealthChecks();
 builder.Services.AddPromptCardsMessaging(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
@@ -42,9 +43,6 @@ app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 
-var api = app.MapGroup("/api")
-    .RequireAuthorization(ApiUserPolicy)
-    .AddEndpointFilter<UserEndpointFilter>();
-api.MapMe();
+app.MapControllers().RequireAuthorization(ApiUserPolicy);
 
 app.Run();
