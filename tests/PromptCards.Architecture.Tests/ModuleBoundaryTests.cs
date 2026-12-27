@@ -8,6 +8,7 @@ namespace PromptCards.Architecture.Tests;
 // Every module project must be referenced by this test project so that it lands in the output directory.
 public class ModuleBoundaryTests
 {
+    private const string Api = "PromptCards.Api";
     private const string SharedKernel = "PromptCards.SharedKernel";
     private const string Messaging = "PromptCards.Messaging";
     private const string Scheduling = "PromptCards.Scheduling";
@@ -67,6 +68,25 @@ public class ModuleBoundaryTests
         {
             AssertNoDependency(assembly, otherModulesInternals);
         }
+    }
+
+    [Fact]
+    public void Controllers_reach_modules_only_through_Contracts()
+    {
+        var moduleInternals = ModuleAssemblies
+            .Where(name => !name.EndsWith(".Contracts", StringComparison.Ordinal))
+            .ToArray();
+
+        var result = Types.InAssembly(Assembly.Load(Api))
+            .That()
+            .ResideInNamespace($"{Api}.Controllers")
+            .ShouldNot()
+            .HaveDependencyOnAny(moduleInternals)
+            .GetResult();
+
+        Assert.True(
+            result.IsSuccessful,
+            $"Controllers depend on module internals: {string.Join(", ", result.FailingTypeNames ?? [])}");
     }
 
     [Fact]
