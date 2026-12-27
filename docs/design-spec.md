@@ -621,7 +621,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
-| 2026-12-27 | PA-221, ADR-0010 (proposed): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
+| 2026-12-27 | PA-221, ADR-0010 (accepted): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
 | 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §9.2, §9.3, §9.4 |
 | 2026-12-27 | PA-211, ADR-0003 (accepted): packs for later days assume nothing has been studied, and each adds its own day's batch. Past depth 3, a prompt leaves the session until the client gets fresh outcomes. A replay rewrites the stored states, but never what happened. An undo goes through the outbox once the answer has been sent, so a lost response can't bring the answer back. | §2, §6.1, §6.2, §6.4 |
 | 2026-12-27 | PA-212, ADR-0004 (accepted): the reset rule compares the old and new content rendered with the current renderer, so the content hash is no longer stored and renderer upgrades never reset a prompt. Whitespace inside code blocks counts as content. Raw HTML is shown as text instead of being stripped. Images load only from `media:` URLs. | §2, §4.2, §4.4, §9.3 |

@@ -1,7 +1,7 @@
 # ADR-0010: Commands and queries through Mediator, with a unit of work that saves
 
 **Date**: 2026-12-27
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-221
 
