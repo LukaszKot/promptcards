@@ -18,7 +18,7 @@ public sealed partial class IntegrationEventDispatcher(
         if (handlers.Length == 0)
         {
             LogNoHandler(message.Type, message.MessageId);
-            return DispatchOutcome.Completed;
+            return DispatchOutcome.Unsettled;
         }
 
         if (!Guid.TryParse(message.MessageId, out var messageId))
@@ -90,7 +90,7 @@ public sealed partial class IntegrationEventDispatcher(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No handler is registered for {Type}; message {MessageId} is completed.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No handler is registered for {Type}; message {MessageId} is left in the queue.")]
     private partial void LogNoHandler(string type, string messageId);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Message {MessageId} ({Type}) has an unreadable {Part}; it is dead-lettered.")]

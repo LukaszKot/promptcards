@@ -107,19 +107,20 @@ public class IntegrationEventDispatcherTests
     }
 
     [Fact]
-    public async Task A_type_without_handlers_completes()
+    public async Task A_type_without_handlers_is_left_in_the_queue()
     {
         await using var services = CreateServices(s => s
             .AddJournalHandler<RecordingHandler>());
 
         var outcome = await DispatchAsync(services, Message() with { Type = "test.something-else" });
 
-        Assert.Equal(DispatchOutcome.Completed, outcome);
+        Assert.Equal(DispatchOutcome.Unsettled, outcome);
         Assert.Empty(await HandledAsync(services));
     }
 
     [Theory]
     [InlineData("payload")]
+    [InlineData("missing fields")]
     [InlineData("message ID")]
     [InlineData("user ID")]
     [InlineData("empty user ID")]
@@ -130,6 +131,7 @@ public class IntegrationEventDispatcherTests
         var message = broken switch
         {
             "payload" => Message() with { Payload = "{not json" },
+            "missing fields" => Message() with { Payload = "{}" },
             "message ID" => Message() with { MessageId = "not-a-guid" },
             "user ID" => Message() with { UserId = "not-a-guid" },
             _ => Message() with { UserId = Guid.Empty.ToString() },

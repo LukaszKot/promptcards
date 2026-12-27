@@ -19,14 +19,18 @@ public class ServiceBusConsumerTests(ServiceBusFixture serviceBus) : IClassFixtu
         await sender.SendMessageAsync(
             new ServiceBusMessage("{}") { MessageId = Guid.NewGuid().ToString(), Subject = "test.probe" },
             TestContext.Current.CancellationToken);
-        await using var receiver = client.CreateReceiver(Queue);
-        Assert.NotNull(await receiver.PeekMessageAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .UseSetting("ServiceBus:ConnectionString", serviceBus.ConnectionString)
             .UseSetting("ServiceBus:QueueName", Queue));
         using var api = factory.CreateClient();
 
-        await serviceBus.QueueIsEmptyAsync(Queue);
+        await using var receiver = client.CreateReceiver(Queue);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(60));
+        while (await receiver.PeekMessageAsync(fromSequenceNumber: 0, timeout.Token) is not { DeliveryCount: > 0 })
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(250), timeout.Token);
+        }
     }
 }

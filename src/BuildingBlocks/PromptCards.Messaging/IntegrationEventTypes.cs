@@ -8,7 +8,11 @@ namespace PromptCards.Messaging;
 
 internal static class IntegrationEventTypes
 {
-    public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+    };
 
     private static readonly MethodInfo EventTypeOfMethod =
         typeof(IntegrationEventTypes).GetMethod(nameof(EventTypeOf), BindingFlags.NonPublic | BindingFlags.Static)!;
