@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PromptCards.IntegrationTests.Users;
 using PromptCards.Learning.Domain;
 using PromptCards.Learning.Infrastructure.Persistence;
-using PromptCards.Scheduling;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.IntegrationTests;
@@ -40,9 +39,9 @@ public class LearningUpgradeTests(IsolationFixture fixture)
 
     private static void AssertDefaults(Preset preset)
     {
-        Assert.Equivalent(PresetOptions.CreateDefault(), preset.Options, strict: true);
-        Assert.Equal(Fsrs6.DefaultParameters, preset.FsrsParams);
-        Assert.Equal(Preset.DefaultDesiredRetention, preset.DesiredRetention);
+        Assert.Equal(PresetOptions.CreateDefault(), preset.Options);
+        Assert.Equal(FsrsParameters.Default, preset.FsrsParams);
+        Assert.Equal(DesiredRetention.Default, preset.DesiredRetention);
     }
 
     private static async Task MigrateAsync(IServiceProvider services, string? target)
