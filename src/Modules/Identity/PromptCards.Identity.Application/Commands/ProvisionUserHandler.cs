@@ -3,7 +3,7 @@ using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Identity.Contracts;
-using PromptCards.Identity.Domain;
+using PromptCards.Identity.Domain.Aggregates;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Identity.Application.Commands;

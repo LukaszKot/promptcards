@@ -26,6 +26,15 @@ Spec §9.3 lists the tables, but some of it can't be built as written, and some 
 
 Every row carries `UserId` and the `"User"` filter (ADR-0009), including card tags and review events.
 
+### Domain folders
+
+As in Tempo, TaskHive and Meal Math, each Domain project has a folder and namespace per kind of type, and an architecture test checks it:
+
+- `Aggregates`: what is loaded and saved on its own. Prompts are aggregates of their own, not part of a card, because answering one touches only that prompt.
+- `Entities`: card tags, review events and audit entries.
+- `ValueObjects`: IDs, enums and values with rules.
+- `Events`: domain events.
+
 ### Identifiers
 
 - IDs are version 7 GUIDs created by the application, as `DeckId` and `PresetId` already are. A prompt's ID never changes, because its fuzz is seeded from it (spec §5.5).

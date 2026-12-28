@@ -26,7 +26,7 @@ partial class _20261228111111_AddMcpClients
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("PromptCards.Identity.Domain.McpClient", b =>
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.McpClient", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -57,7 +57,7 @@ partial class _20261228111111_AddMcpClients
                 b.ToTable("McpClients", "identity");
             });
 
-        modelBuilder.Entity("PromptCards.Identity.Domain.User", b =>
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.User", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -112,9 +112,9 @@ partial class _20261228111111_AddMcpClients
                 b.ToTable("OutboxMessages", "identity");
             });
 
-        modelBuilder.Entity("PromptCards.Identity.Domain.McpClient", b =>
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.McpClient", b =>
             {
-                b.HasOne("PromptCards.Identity.Domain.User", null)
+                b.HasOne("PromptCards.Identity.Domain.Aggregates.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)

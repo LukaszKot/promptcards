@@ -1,4 +1,4 @@
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.ValueObjects;
 
 namespace PromptCards.Learning.UnitTests;
 

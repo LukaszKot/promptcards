@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-using PromptCards.Identity.Domain;
+using PromptCards.Identity.Domain.Aggregates;
 using PromptCards.Identity.Infrastructure.Persistence;
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Entities;
+using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Learning.Infrastructure.Persistence;
-using PromptCards.Media.Domain;
+using PromptCards.Media.Domain.Aggregates;
 using PromptCards.Media.Infrastructure.Persistence;
 using PromptCards.Messaging.Dispatch;
 

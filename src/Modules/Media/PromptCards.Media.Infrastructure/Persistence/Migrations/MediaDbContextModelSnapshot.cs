@@ -28,7 +28,7 @@ partial class MediaDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("PromptCards.Media.Domain.MediaFile", b =>
+        modelBuilder.Entity("PromptCards.Media.Domain.Aggregates.MediaFile", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");

@@ -26,7 +26,7 @@ partial class _20261228111111_InitialCreate
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("PromptCards.Media.Domain.MediaFile", b =>
+        modelBuilder.Entity("PromptCards.Media.Domain.Aggregates.MediaFile", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");

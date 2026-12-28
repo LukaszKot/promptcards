@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Entities;
 
 namespace PromptCards.Learning.Application;
 

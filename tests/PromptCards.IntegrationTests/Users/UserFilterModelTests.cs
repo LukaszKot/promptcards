@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Entities;
 using PromptCards.Messaging;
 
 namespace PromptCards.IntegrationTests.Users;

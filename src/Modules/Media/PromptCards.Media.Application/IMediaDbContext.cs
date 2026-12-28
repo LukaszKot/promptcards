@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-using PromptCards.Media.Domain;
+using PromptCards.Media.Domain.Aggregates;
 
 namespace PromptCards.Media.Application;
 

@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 using PromptCards.Learning.Application;
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Entities;
+using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Messaging;
 using PromptCards.SharedKernel.Users;
 
@@ -153,6 +155,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         prompt.HasIndex(p => new { p.CardId, p.Ordinal }).IsUnique();
         prompt.HasQueryFilter("User", p => p.UserId == CurrentUserId);
         prompt.HasQueryFilter("SoftDelete", p => p.Card.DeletedAt == null);
+        prompt.Ignore(p => p.DomainEvents);
     }
 
     private void ConfigureReviewEvent(EntityTypeBuilder<ReviewEvent> reviewEvent)

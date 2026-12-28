@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Identity.Contracts;
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.SharedKernel.Messaging;
 using PromptCards.SharedKernel.Results;
 using PromptCards.SharedKernel.Users;

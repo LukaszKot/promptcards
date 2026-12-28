@@ -1,4 +1,4 @@
-using PromptCards.Identity.Domain;
+using PromptCards.Identity.Domain.ValueObjects;
 
 namespace PromptCards.Identity.UnitTests;
 

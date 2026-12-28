@@ -1,4 +1,5 @@
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Learning.UnitTests;

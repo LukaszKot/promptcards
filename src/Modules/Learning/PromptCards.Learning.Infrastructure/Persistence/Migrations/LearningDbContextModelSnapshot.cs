@@ -29,54 +29,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.AuditEntry", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
-
-                b.Property<string>("Action")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<string>("ActorId")
-                    .HasMaxLength(512)
-                    .HasColumnType("nvarchar(512)");
-
-                b.Property<string>("ActorName")
-                    .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
-
-                b.Property<string>("ActorType")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
-
-                b.Property<DateTimeOffset>("At")
-                    .HasColumnType("datetimeoffset");
-
-                b.Property<string>("DiffJson")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<Guid>("EntityId")
-                    .HasColumnType("uniqueidentifier");
-
-                b.Property<string>("EntityType")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uniqueidentifier");
-
-                b.HasKey("Id");
-
-                b.HasIndex("UserId", "At");
-
-                b.ToTable("AuditEntries", "learning");
-            });
-
-        modelBuilder.Entity("PromptCards.Learning.Domain.Card", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Card", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -118,7 +71,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("UserId")
                     .HasColumnType("uniqueidentifier");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Fields", "PromptCards.Learning.Domain.Card.Fields#CardFields", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Fields", "PromptCards.Learning.Domain.Aggregates.Card.Fields#CardFields", b1 =>
                     {
                         b1.IsRequired();
 
@@ -146,26 +99,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Cards", "learning");
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.CardTag", b =>
-            {
-                b.Property<Guid>("CardId")
-                    .HasColumnType("uniqueidentifier");
-
-                b.Property<string>("Tag")
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
-
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uniqueidentifier");
-
-                b.HasKey("CardId", "Tag");
-
-                b.HasIndex("UserId", "Tag");
-
-                b.ToTable("CardTags", "learning");
-            });
-
-        modelBuilder.Entity("PromptCards.Learning.Domain.Deck", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Deck", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -215,7 +149,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Decks", "learning");
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.Preset", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Preset", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -238,7 +172,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("UserId")
                     .HasColumnType("uniqueidentifier");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Options", "PromptCards.Learning.Domain.Preset.Options#PresetOptions", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Options", "PromptCards.Learning.Domain.Aggregates.Preset.Options#PresetOptions", b1 =>
                     {
                         b1.IsRequired();
 
@@ -292,7 +226,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Presets", "learning");
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.Prompt", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Prompt", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -374,7 +308,73 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Prompts", "learning");
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.ReviewEvent", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Entities.AuditEntry", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("ActorId")
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<string>("ActorName")
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<string>("ActorType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
+                b.Property<DateTimeOffset>("At")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("DiffJson")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid>("EntityId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("EntityType")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "At");
+
+                b.ToTable("AuditEntries", "learning");
+            });
+
+        modelBuilder.Entity("PromptCards.Learning.Domain.Entities.CardTag", b =>
+            {
+                b.Property<Guid>("CardId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Tag")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("CardId", "Tag");
+
+                b.HasIndex("UserId", "Tag");
+
+                b.ToTable("CardTags", "learning");
+            });
+
+        modelBuilder.Entity("PromptCards.Learning.Domain.Entities.ReviewEvent", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -417,7 +417,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("UserId")
                     .HasColumnType("uniqueidentifier");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "StateAfter", "PromptCards.Learning.Domain.ReviewEvent.StateAfter#PromptSnapshot", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "StateAfter", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot", b1 =>
                     {
                         b1.Property<DateTimeOffset?>("BuriedUntil");
 
@@ -452,7 +452,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("nvarchar(max)");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "StateBefore", "PromptCards.Learning.Domain.ReviewEvent.StateBefore#PromptSnapshot", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "StateBefore", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot", b1 =>
                     {
                         b1.Property<DateTimeOffset?>("BuriedUntil");
 
@@ -515,18 +515,43 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("InboxMessages", "learning");
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.Card", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Card", b =>
             {
-                b.HasOne("PromptCards.Learning.Domain.Deck", null)
+                b.HasOne("PromptCards.Learning.Domain.Aggregates.Deck", null)
                     .WithMany()
                     .HasForeignKey("DeckId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.CardTag", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Deck", b =>
             {
-                b.HasOne("PromptCards.Learning.Domain.Card", "Card")
+                b.HasOne("PromptCards.Learning.Domain.Aggregates.Deck", null)
+                    .WithMany()
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("PromptCards.Learning.Domain.Aggregates.Preset", null)
+                    .WithMany()
+                    .HasForeignKey("PresetId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Prompt", b =>
+            {
+                b.HasOne("PromptCards.Learning.Domain.Aggregates.Card", "Card")
+                    .WithMany()
+                    .HasForeignKey("CardId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Card");
+            });
+
+        modelBuilder.Entity("PromptCards.Learning.Domain.Entities.CardTag", b =>
+            {
+                b.HasOne("PromptCards.Learning.Domain.Aggregates.Card", "Card")
                     .WithMany("Tags")
                     .HasForeignKey("CardId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -535,41 +560,16 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Card");
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.Deck", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Entities.ReviewEvent", b =>
             {
-                b.HasOne("PromptCards.Learning.Domain.Deck", null)
-                    .WithMany()
-                    .HasForeignKey("ParentId")
-                    .OnDelete(DeleteBehavior.Restrict);
-
-                b.HasOne("PromptCards.Learning.Domain.Preset", null)
-                    .WithMany()
-                    .HasForeignKey("PresetId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("PromptCards.Learning.Domain.Prompt", b =>
-            {
-                b.HasOne("PromptCards.Learning.Domain.Card", "Card")
-                    .WithMany()
-                    .HasForeignKey("CardId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Card");
-            });
-
-        modelBuilder.Entity("PromptCards.Learning.Domain.ReviewEvent", b =>
-            {
-                b.HasOne("PromptCards.Learning.Domain.Prompt", null)
+                b.HasOne("PromptCards.Learning.Domain.Aggregates.Prompt", null)
                     .WithMany()
                     .HasForeignKey("PromptId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("PromptCards.Learning.Domain.Card", b =>
+        modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Card", b =>
             {
                 b.Navigation("Tags");
             });

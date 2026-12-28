@@ -2,7 +2,9 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Entities;
+using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Learning.Infrastructure.Persistence;
 using PromptCards.Media.Infrastructure.Persistence;
 using PromptCards.Scheduling;

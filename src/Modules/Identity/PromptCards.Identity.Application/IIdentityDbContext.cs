@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-using PromptCards.Identity.Domain;
+using PromptCards.Identity.Domain.Aggregates;
 using PromptCards.SharedKernel.Persistence;
 
 namespace PromptCards.Identity.Application;

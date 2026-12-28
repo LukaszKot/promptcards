@@ -28,7 +28,7 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("PromptCards.Identity.Domain.McpClient", b =>
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.McpClient", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -59,7 +59,7 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("McpClients", "identity");
             });
 
-        modelBuilder.Entity("PromptCards.Identity.Domain.User", b =>
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.User", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -114,9 +114,9 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("OutboxMessages", "identity");
             });
 
-        modelBuilder.Entity("PromptCards.Identity.Domain.McpClient", b =>
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.McpClient", b =>
             {
-                b.HasOne("PromptCards.Identity.Domain.User", null)
+                b.HasOne("PromptCards.Identity.Domain.Aggregates.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)

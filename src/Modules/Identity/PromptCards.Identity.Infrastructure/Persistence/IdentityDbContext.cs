@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Identity.Application;
-using PromptCards.Identity.Domain;
+using PromptCards.Identity.Domain.Aggregates;
+using PromptCards.Identity.Domain.ValueObjects;
 using PromptCards.Messaging;
 using PromptCards.SharedKernel.Users;
 
@@ -45,6 +46,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             client.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
             client.HasIndex(c => new { c.UserId, c.ClientId }).IsUnique();
             client.HasQueryFilter("User", c => c.UserId == CurrentUserId);
+            client.Ignore(c => c.DomainEvents);
         });
         modelBuilder.ApplyOutbox();
     }

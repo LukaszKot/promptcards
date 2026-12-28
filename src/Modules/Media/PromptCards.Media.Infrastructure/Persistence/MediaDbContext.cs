@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Media.Application;
-using PromptCards.Media.Domain;
+using PromptCards.Media.Domain.Aggregates;
+using PromptCards.Media.Domain.ValueObjects;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Media.Infrastructure.Persistence;
@@ -29,6 +30,7 @@ public sealed class MediaDbContext(DbContextOptions<MediaDbContext> options, Use
             media.Property(m => m.BlobPath).HasMaxLength(400);
             media.HasIndex(m => new { m.UserId, m.Sha256 }).IsUnique();
             media.HasQueryFilter("User", m => m.UserId == CurrentUserId);
+            media.Ignore(m => m.DomainEvents);
         });
     }
 }
