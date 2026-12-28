@@ -40,6 +40,16 @@ Images load only from `media:<id>`. Other image URLs are removed, because they w
 
 The HTML is stored on the prompt, and study packs serve it from there. It keeps the `media:<id>` URLs. Signed URLs expire, so they're supplied separately (spec §6.1).
 
+### Cloze deletions *(amendment proposed by PA-229, awaiting sign-off)*
+
+**Clozes are replaced in the Markdown before Markdig runs.** They have to work inside math and code, which a Markdig extension never sees, because those parsers take their content as it is.
+
+- **Markers.** The hidden `[...]` and the revealed text are put between two marker sequences. After sanitising, each pair becomes `<span class="cloze">`. A pair is dropped where a span would break the content: inside math or code, or when its ends are in different elements.
+- **Marker characters.** Each marker is a private-use character between two rare punctuation characters. Markdown treats its edges as punctuation, like the braces the author typed, so emphasis next to a cloze still works and `{{c1::a}}(b)` doesn't become a link.
+- **Several lines.** Revealed text that spans lines gets no markers, because one in front of a code fence would stop it from being a code block.
+- **Divider.** The `<hr class="answer">` between question and answer is added after sanitising, so a `---` typed by the author can't be mistaken for it.
+- **Control characters** that HTML doesn't allow are removed before rendering.
+
 ### One shared bundle
 
 Both clients show the HTML with the same versioned bundle: the card CSS, KaTeX and a highlight.js theme (PA-235). KaTeX and highlight.js run in the client. The server's HTML contains the TeX and code source, so changing the bundle never changes the hash.

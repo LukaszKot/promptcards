@@ -91,12 +91,17 @@ Users can't define their own fields or templates.
 | Basic (optional reverse) | Front, Back, Extra, AddReverse (flag) | 1, or 2 when AddReverse is set |
 | Cloze | Text, Extra | One per distinct `cN` in Text |
 
-- **Rendering:** the question side shows the prompt's source field. The answer side shows the question, a divider, then the answer field and Extra if it isn't empty.
+- **Fields:** Extra is optional. The other fields of a type are required, and a field the type doesn't have is rejected. A blank field counts as missing.
+- **Rendering:** the question side shows the prompt's source field. The answer side shows the question, a divider, then the answer field and Extra if it isn't empty. For Cloze, the answer side shows only the filled-in text and Extra, because repeating the question would show the same sentence twice.
 - **Cloze syntax** (same as Anki): `{{c1::answer}}` and `{{c1::answer::hint}}`.
   - Several deletions can share one number.
   - `{{c1,2::x}}` belongs to prompts 1 and 2.
   - Nesting is allowed only when strictly contained.
   - On prompt *N*, the `cN` deletions are shown as `[...]` (or `[hint]`). Every other cloze shows its plain text.
+  - The hidden text, and the same text on the answer side, is marked so that it stands out. Text inside math or code, or spanning several lines, isn't marked.
+  - Braces inside a deletion are paired before its closing `}}` is looked for, so `{{c1::\frac{a}{b}}}` works. Anki ends it at the first `}}`.
+  - A hint starts at the first `::` that isn't inside braces.
+  - A deletion that is unclosed, empty or numbered outside 1–50 is rejected with a reason, as is a Cloze card without any deletion.
 - **Changing a card's type** is allowed. It is treated as a content edit (§4.4).
 
 ### 4.2 Content format
@@ -106,7 +111,8 @@ Users can't define their own fields or templates.
 - Images use `![alt](media:<id>)`. Images from any other URL are removed.
 - Raw HTML is never interpreted. It is shown as the text the author typed, so `List<int>` stays readable.
 - **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4). See [ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md).
-- **Limits:** 64 KB per field. Images up to 5 MB each. 1 GB of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
+- **Links** keep their target only for `http`, `https` and `mailto`.
+- **Limits:** 64 KB (65,536 bytes of UTF-8) per field. Images up to 5 MB each. 1 GB of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
 - **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. The editor warns; MCP skips duplicates unless told otherwise (§7.3).
 
 ### 4.3 Editing surfaces
@@ -623,6 +629,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-28 | PA-229, ADR-0004 (amended): the answer side of a Cloze card shows only the filled-in text and Extra. Revealed text is marked. Braces inside a deletion are paired, unlike in Anki, so TeX works. Malformed clozes, missing fields and fields of another card type are rejected. Links keep only `http`, `https` and `mailto` targets. | §4.1, §4.2 |
 | 2026-12-28 | PA-219: only the API can reach the Data Protection key ring and its wrapping key, because Jobs doesn't use them. Key authentication is off on the storage account and Application Insights, so their keys are accepted in Terraform state, where the provider always stores them. PA-348 connects the API to Application Insights. | §9.4 |
 | 2026-12-28 | PA-228: CI deploys the web app to Static Web Apps, reading the deployment token at run time. PR previews can't sign in, because their hostnames aren't registered redirect URIs. Only hashed files are cached for long, so a new service worker is found at once. | §8.3 |
 | 2026-12-28 | PA-226, ADR-0012 (accepted): the web app uses Material UI. The OpenAPI document is committed, and CI fails when it or the generated client is out of date. Sign-in is by redirect only, and an expired session returns to the sign-in page. A new version of the PWA waits for the user to reload. ADR-0006 is amended with a Playwright smoke test that fakes Entra and the API. | §8.3 |
