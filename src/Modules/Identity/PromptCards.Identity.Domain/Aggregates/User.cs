@@ -7,10 +7,9 @@ namespace PromptCards.Identity.Domain.Aggregates;
 
 public sealed class User : AggregateRoot<UserId>
 {
-    private User(UserId id, DisplayName? displayName, IanaTimeZone timeZone, DayStartHour dayStartHour)
+    private User(UserId id, IanaTimeZone timeZone, DayStartHour dayStartHour)
         : base(id)
     {
-        DisplayName = displayName;
         TimeZone = timeZone;
         DayStartHour = dayStartHour;
     }
@@ -21,13 +20,15 @@ public sealed class User : AggregateRoot<UserId>
 
     public DayStartHour DayStartHour { get; private set; }
 
-    public static User Create(UserId id, DisplayName? displayName, DateTimeOffset now)
+    public static User Create(UserId id, DateTimeOffset now)
     {
-        var user = new User(id, displayName, IanaTimeZone.Utc, DayStartHour.Default);
+        var user = new User(id, IanaTimeZone.Utc, DayStartHour.Default);
         user.Raise(new UserCreated(id, now));
 
         return user;
     }
+
+    public void ChangeDisplayName(DisplayName displayName) => DisplayName = displayName;
 
     public void ChangeTimeZone(IanaTimeZone timeZone) => TimeZone = timeZone;
 }
