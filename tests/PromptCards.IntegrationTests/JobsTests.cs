@@ -84,7 +84,8 @@ public class JobsTests(SqlServerFixture fixture) : IClassFixture<SqlServerFixtur
 
     private static async Task<bool> HasAppliedMigrationsAsync(string connectionString) =>
         await HasAppliedMigrationsAsync(connectionString, "learning")
-        && await HasAppliedMigrationsAsync(connectionString, "identity");
+        && await HasAppliedMigrationsAsync(connectionString, "identity")
+        && await HasAppliedMigrationsAsync(connectionString, "media");
 
     private static async Task<bool> HasAppliedMigrationsAsync(string connectionString, string schema) =>
         await ScalarAsync(connectionString, $"SELECT COUNT(*) FROM sys.tables WHERE name = N'__EFMigrationsHistory' AND SCHEMA_NAME(schema_id) = N'{schema}'") == 1

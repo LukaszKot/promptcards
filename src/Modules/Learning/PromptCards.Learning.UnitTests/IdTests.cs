@@ -11,6 +11,12 @@ public class IdTests
 
         Assert.Equal(value, DeckId.Create(value).Value.Value);
         Assert.Equal(value, PresetId.Create(value).Value.Value);
+        Assert.Equal(value, CardId.Create(value).Value.Value);
+        Assert.Equal(value, PromptId.Create(value).Value.Value);
+        Assert.Equal(value, ReviewEventId.Create(value).Value.Value);
+        Assert.Equal(value, AuditEntryId.Create(value).Value.Value);
+        Assert.Equal(value, ClientEventId.Create(value).Value.Value);
+        Assert.Equal(value, AuditedEntityId.Create(value).Value.Value);
     }
 
     [Fact]
@@ -18,5 +24,11 @@ public class IdTests
     {
         Assert.True(DeckId.Create(Guid.Empty).IsFailure);
         Assert.True(PresetId.Create(Guid.Empty).IsFailure);
+        Assert.True(CardId.Create(Guid.Empty).IsFailure);
+        Assert.True(PromptId.Create(Guid.Empty).IsFailure);
+        Assert.True(ReviewEventId.Create(Guid.Empty).IsFailure);
+        Assert.True(AuditEntryId.Create(Guid.Empty).IsFailure);
+        Assert.True(ClientEventId.Create(Guid.Empty).IsFailure);
+        Assert.True(AuditedEntityId.Create(Guid.Empty).IsFailure);
     }
 }

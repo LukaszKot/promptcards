@@ -58,7 +58,7 @@ User 1─* AuditEntry (every content change, with its actor: UI, or MCP client n
 | Preset | Name, options (§5.2), FSRS parameters, desired retention | The Default preset can't be deleted. Deleting a preset moves its decks to Default. |
 | Card | Deck, type, fields, tags, source (UI or MCP client), created, updated, deleted | Types are fixed (§4.1). |
 | Prompt | Card, ordinal, content version, scheduling state (§5.1), flag, suspended, buried-until | The prompts of one card are *siblings*. |
-| ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Undo is the only removal (§6.4). What happened never changes, but a replay can rewrite the states before and after (§6.2). |
+| ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Only undo removes a single event (§6.4); otherwise events are deleted only together with their prompt (§4.4, §4.5). What happened never changes, but a replay can rewrite the states before and after (§6.2). |
 | Media | SHA-256, MIME type, size, blob path | Deduplicated per user by hash. Referenced from Markdown by `media:<id>` URL. |
 | Tag | Name (hierarchical via `::`) | Belongs to a card. Special tag: `leech`. |
 | AuditEntry | Actor (user, or MCP client id and name), action, entity, before/after diff, time | Shown in the Activity screen. Kept for 1 year. |
@@ -547,19 +547,19 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | Table | Notes |
 |---|---|
 | `Users` | In the `identity` schema. `Id` is the Entra object id and the `UserId` of every user-owned row. `DisplayName`, `TimeZone` (IANA name), `DayStartHour` |
-| `Decks` | `UserId`, `ParentId`, `Name`, `PresetId`, `DeletedAt` |
-| `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention` |
-| `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldNorm` (indexed, for duplicates), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
-| `CardTags` | `(CardId, Tag)` |
+| `Decks` | `UserId`, `ParentId`, `Name` (unique among siblings outside Trash), `Description`, `PresetId`, `IsDefault` (one per user), `CreatedAt`, `DeletedAt` |
+| `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention`, `IsDefault` (one per user) |
+| `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldHash` (SHA-256 of the normalised first field, for duplicates; index `(UserId, Type, FirstFieldHash)`), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
+| `CardTags` | `(CardId, Tag)`, `UserId` |
 | `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
-| `ReviewEvents` | `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson`. Index `(PromptId, AnsweredAt)`. |
-| `Media` | `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath` |
+| `ReviewEvents` | `UserId`, `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Reason` (such as `content-edit`), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson` (§5.1 state, overrides included; null for stale events). Index `(PromptId, AnsweredAt)`. |
+| `Media` | In the `media` schema. `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath`, `CreatedAt` |
 | `AuditEntries` | `UserId`, `ActorType`, `ActorId`, `ActorName`, `Action`, `EntityType`, `EntityId`, `DiffJson`, `At` |
-| `McpClients` | Registered OAuth clients per user, last used, revoked |
+| `McpClients` | In the `identity` schema. Registered OAuth clients per user: `UserId`, `ClientId` (unique per user), `Name`, `LastUsedAt`, `RevokedAt` |
 | `OutboxMessages` | One per publishing module, in its schema. `Id` (UUIDv7, the message ID), `Type`, `Payload` (JSON), `UserId`, `OccurredAt`, `SentAt`, `Attempts` |
 | `InboxMessages` | One per consuming module, in its schema. `(MessageId, Handler)`, `ProcessedAt` |
 
-- **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. A query that runs without a user throws. Soft-deleted rows are filtered by default.
+- **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. A query that runs without a user throws. Soft-deleted rows are filtered by default, and so are the prompts and tags of a card in Trash. See [ADR-0011](adr/0011-data-model.md).
 - **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, audit entry). An integration event's outbox row commits with the change that raised it, and a handler's changes commit with its inbox row. Optimistic concurrency uses `RowVersion`.
 - **Schemas and roles:** each module's DbContext uses its own schema and keeps its migrations history there (`learning.__EFMigrationsHistory`). The Jobs identity `id-promptcards-jobs` is `db_owner`, granted by platform, because it runs the migrations. Learning's first migration adds the API identity `id-promptcards-api` to `db_datareader` and `db_datawriter`, so the API can't change the schema.
 
@@ -621,6 +621,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-28 | PA-225, ADR-0011 (proposed): the data model. Default decks and presets are marked with `IsDefault`. Duplicates are found by a hash of the first field, because the text is too long to index. Review events carry a reason, and are deleted only by undo or with their prompt. Prompts and tags of a card in Trash are hidden. | §2, §9.3 |
 | 2026-12-27 | PA-265, ADR-0006 (accepted): five test layers. Unit tests sit next to the code they test, and one integration tests project calls the API image over HTTP. `PromptCards.Api.Tests` is folded into the other layers. Everything runs on every relevant PR except iOS E2E, because GitHub's macOS runners can't run the Docker stack. | §9.1, §9.4 |
 | 2026-12-27 | PA-221, ADR-0010 (accepted): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
 | 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The day-start hour is a whole hour from 0 to 23. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §5.1, §9.2, §9.3, §9.4 |

@@ -1,0 +1,77 @@
+using System.Security.Cryptography;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+using PromptCards.Identity.Domain;
+using PromptCards.Identity.Infrastructure.Persistence;
+using PromptCards.Learning.Domain;
+using PromptCards.Learning.Infrastructure.Persistence;
+using PromptCards.Media.Domain;
+using PromptCards.Media.Infrastructure.Persistence;
+using PromptCards.Scheduling;
+using PromptCards.SharedKernel.Users;
+
+namespace PromptCards.IntegrationTests.Users;
+
+public static class TestRows
+{
+    public static readonly DateTimeOffset Now = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+
+    public static async Task<int> AddOneOfEachAsync(IServiceProvider services, UserId user)
+    {
+        var learning = services.GetRequiredService<LearningDbContext>();
+        var card = Card(user, (await learning.Decks.SingleAsync()).Id);
+        var prompt = Prompt.Create(card, 1, "<p>Q</p>", "<p>A</p>", 1);
+        learning.Add(card);
+        learning.Add(prompt);
+        learning.Append(Answer(prompt, Guid.NewGuid()));
+        learning.Add(new AuditEntry(AuditEntryId.New())
+        {
+            UserId = user,
+            ActorType = AuditActorType.User,
+            Action = "create",
+            EntityType = "card",
+            EntityId = AuditedEntityId.Create(card.Id.Value).Value,
+            At = Now,
+        });
+        await learning.SaveChangesAsync();
+
+        var identity = services.GetRequiredService<IdentityDbContext>();
+        identity.Add(McpClient.Create(user, "https://example.com/client", "Client", Now));
+        await identity.SaveChangesAsync();
+
+        var media = services.GetRequiredService<MediaDbContext>();
+        media.Add(Media(user));
+        return await media.SaveChangesAsync();
+    }
+
+    public static Card Card(UserId user, DeckId deck) => Learning.Domain.Card.Create(
+        user, deck, CardType.Basic, new CardFields { Front = "Q", Back = "A" }, ["net::dns"], CardSource.Ui, Now);
+
+    public static MediaFile Media(UserId user) =>
+        MediaFile.Create(user, SHA256.HashData("image"u8), "image/png", 5, "blob", Now);
+
+    public static ReviewEvent Answer(Prompt prompt, Guid clientEventId)
+    {
+        var before = prompt.TakeSnapshot();
+        prompt.Schedule(new PromptState(
+            PromptPhase.Review, null, Now.AddDays(12), 12, new MemoryState(12.5, 4.25), Now, 1, 0));
+        var answer = new ReviewEvent(ReviewEventId.New())
+        {
+            UserId = prompt.UserId,
+            PromptId = prompt.Id,
+            ContentVersion = prompt.ContentVersion,
+            Kind = ReviewKind.Learn,
+            Rating = Rating.Easy,
+            AnsweredAt = Now,
+            ReceivedAt = Now,
+            DurationMs = 1500,
+            DeviceId = "phone",
+            ClientEventId = ClientEventId.Create(clientEventId).Value,
+        };
+        answer.SetStates(before, prompt.TakeSnapshot());
+
+        return answer;
+    }
+}

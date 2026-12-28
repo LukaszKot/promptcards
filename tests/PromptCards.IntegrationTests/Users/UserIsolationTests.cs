@@ -5,17 +5,27 @@ using PromptCards.Identity.Domain;
 using PromptCards.Identity.Infrastructure.Persistence;
 using PromptCards.Learning.Domain;
 using PromptCards.Learning.Infrastructure.Persistence;
+using PromptCards.Media.Domain;
+using PromptCards.Media.Infrastructure.Persistence;
 using PromptCards.Messaging.Dispatch;
 
 namespace PromptCards.IntegrationTests.Users;
 
-public class UserIsolationTests(IsolationFixture fixture) : IClassFixture<IsolationFixture>
+[Collection<IsolationCollection>]
+public class UserIsolationTests(IsolationFixture fixture)
 {
     public static TheoryData<IsolationCase> Cases =>
     [
         new IsolationCase<IdentityDbContext, User>("users", u => u.Id, u => u.DisplayName, row => u => u.Id == row.Id),
         new IsolationCase<LearningDbContext, Preset>("presets", p => p.UserId, p => p.Name, row => p => p.Id == row.Id),
         new IsolationCase<LearningDbContext, Deck>("decks", d => d.UserId, d => d.Name, row => d => d.Id == row.Id),
+        new IsolationCase<LearningDbContext, Card>("cards", c => c.UserId, c => c.Fields.Front, row => c => c.Id == row.Id),
+        new IsolationCase<LearningDbContext, CardTag>("card tags", t => t.UserId, t => t.Tag, row => t => t.CardId == row.CardId && t.Tag == row.Tag),
+        new IsolationCase<LearningDbContext, Prompt>("prompts", p => p.UserId, p => p.QuestionHtml, row => p => p.Id == row.Id),
+        new IsolationCase<LearningDbContext, ReviewEvent>("review events", e => e.UserId, e => e.DeviceId, row => e => e.Id == row.Id),
+        new IsolationCase<LearningDbContext, AuditEntry>("audit entries", e => e.UserId, e => e.Action, row => e => e.Id == row.Id),
+        new IsolationCase<IdentityDbContext, McpClient>("MCP clients", c => c.UserId, c => c.Name, row => c => c.Id == row.Id),
+        new IsolationCase<MediaDbContext, MediaFile>("media", m => m.UserId, m => m.Mime, row => m => m.Id == row.Id),
     ];
 
     [Theory]
@@ -62,6 +72,8 @@ public class UserIsolationTests(IsolationFixture fixture) : IClassFixture<Isolat
         Assert.Equal("Default", deck.Name);
         Assert.Equal("Default", preset.Name);
         Assert.Equal(preset.Id, deck.PresetId);
+        Assert.True(deck.IsDefault);
+        Assert.True(preset.IsDefault);
     }
 
     [Fact]

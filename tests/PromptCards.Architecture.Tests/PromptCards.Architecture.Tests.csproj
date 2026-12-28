@@ -17,6 +17,7 @@
     <ProjectReference Include="../../src/Hosts/PromptCards.Api/PromptCards.Api.csproj" />
     <ProjectReference Include="../../src/Modules/Identity/PromptCards.Identity.Infrastructure/PromptCards.Identity.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/Learning/PromptCards.Learning.Infrastructure/PromptCards.Learning.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Modules/Media/PromptCards.Media.Infrastructure/PromptCards.Media.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
