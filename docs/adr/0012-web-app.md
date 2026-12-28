@@ -1,7 +1,7 @@
 # ADR-0012: Web app tooling, API contract, sign-in and PWA shell
 
 **Date**: 2026-12-28
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-226
 
