@@ -31,6 +31,7 @@ Every row carries `UserId` and the `"User"` filter (ADR-0009), including card ta
 - IDs are version 7 GUIDs created by the application, as `DeckId` and `PresetId` already are. A prompt's ID never changes, because its fuzz is seeded from it (spec §5.5).
 - Version 7 is for consistency only. SQL Server sorts `uniqueidentifier` by its last bytes, which are random in version 7, so it doesn't reduce index fragmentation.
 - An MCP client has its own ID next to its OAuth client ID, because an OAuth client ID can be a URL.
+- IDs that come from outside, `ActorId` and `OAuthClientId`, are value objects too. They refuse empty values and anything over 512 characters, the column's length.
 
 ### Defaults
 

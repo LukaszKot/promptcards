@@ -5,7 +5,7 @@ namespace PromptCards.Identity.Domain;
 
 public sealed class McpClient : Entity<McpClientId>
 {
-    private McpClient(McpClientId id, UserId userId, string clientId, string? name, DateTimeOffset lastUsedAt)
+    private McpClient(McpClientId id, UserId userId, OAuthClientId clientId, string? name, DateTimeOffset lastUsedAt)
         : base(id)
     {
         UserId = userId;
@@ -16,7 +16,7 @@ public sealed class McpClient : Entity<McpClientId>
 
     public UserId UserId { get; private set; }
 
-    public string ClientId { get; private set; }
+    public OAuthClientId ClientId { get; private set; }
 
     public string? Name { get; private set; }
 
@@ -24,6 +24,6 @@ public sealed class McpClient : Entity<McpClientId>
 
     public DateTimeOffset? RevokedAt { get; private set; }
 
-    public static McpClient Create(UserId userId, string clientId, string? name, DateTimeOffset now) =>
+    public static McpClient Create(UserId userId, OAuthClientId clientId, string? name, DateTimeOffset now) =>
         new(McpClientId.New(), userId, clientId, name, now);
 }

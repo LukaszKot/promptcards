@@ -40,7 +40,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             client.HasKey(c => c.Id);
             client.Property(c => c.Id).HasConversion(id => id.Value, value => McpClientId.Create(value).Value).ValueGeneratedNever();
             client.Property(c => c.UserId).HasConversion(id => id.Value, value => new UserId(value));
-            client.Property(c => c.ClientId).HasMaxLength(512);
+            client.Property(c => c.ClientId).HasConversion(id => id.Value, value => OAuthClientId.Create(value).Value).HasMaxLength(OAuthClientId.MaxLength);
             client.Property(c => c.Name).HasMaxLength(256);
             client.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
             client.HasIndex(c => new { c.UserId, c.ClientId }).IsUnique();
