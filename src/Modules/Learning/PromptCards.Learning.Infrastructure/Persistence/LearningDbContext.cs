@@ -67,7 +67,15 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
     private static void ConfigureSnapshot(ComplexPropertyBuilder<PromptSnapshot> snapshot, string column)
     {
         snapshot.ToJson(column);
-        snapshot.ComplexProperty(s => s.Schedule, schedule => schedule.ComplexProperty(s => s.Memory));
+        snapshot.ComplexProperty(s => s.Schedule, schedule =>
+        {
+            schedule.ComplexProperty(s => s.Step);
+            schedule.ComplexProperty(s => s.ScheduledDays);
+            schedule.ComplexProperty(s => s.Memory);
+            schedule.ComplexProperty(s => s.Reps);
+            schedule.ComplexProperty(s => s.Lapses);
+            schedule.ComplexProperty(s => s.NewPosition);
+        });
         snapshot.ComplexProperty(s => s.Overrides, overrides => overrides.Property(o => o.Flag)
             .HasConversion(flag => flag.Value, value => PromptFlag.Create(value).Value));
     }
@@ -170,18 +178,18 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         prompt.ComplexProperty(p => p.Schedule, schedule =>
         {
             schedule.Property(s => s.State).HasColumnName("State");
-            schedule.Property(s => s.Step).HasColumnName("Step");
+            schedule.ComplexProperty(s => s.Step, step => step.Property(v => v.Value).HasColumnName("Step"));
             schedule.Property(s => s.DueAt).HasColumnName("DueAt");
-            schedule.Property(s => s.ScheduledDays).HasColumnName("ScheduledDays");
+            schedule.ComplexProperty(s => s.ScheduledDays, days => days.Property(v => v.Value).HasColumnName("ScheduledDays"));
             schedule.ComplexProperty(s => s.Memory, memory =>
             {
                 memory.Property(m => m.Stability).HasColumnName("Stability");
                 memory.Property(m => m.Difficulty).HasColumnName("Difficulty");
             });
             schedule.Property(s => s.LastReviewedAt).HasColumnName("LastReviewedAt");
-            schedule.Property(s => s.Reps).HasColumnName("Reps");
-            schedule.Property(s => s.Lapses).HasColumnName("Lapses");
-            schedule.Property(s => s.NewPosition).HasColumnName("NewPosition");
+            schedule.ComplexProperty(s => s.Reps, reps => reps.Property(v => v.Value).HasColumnName("Reps"));
+            schedule.ComplexProperty(s => s.Lapses, lapses => lapses.Property(v => v.Value).HasColumnName("Lapses"));
+            schedule.ComplexProperty(s => s.NewPosition, position => position.Property(v => v.Value).HasColumnName("NewPosition"));
         });
         prompt.ComplexProperty(p => p.Overrides, overrides =>
         {

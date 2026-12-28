@@ -299,25 +299,9 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("datetimeoffset")
                             .HasColumnName("DueAt");
 
-                        b1.Property<int>("Lapses")
-                            .HasColumnType("int")
-                            .HasColumnName("Lapses");
-
                         b1.Property<DateTimeOffset?>("LastReviewedAt")
                             .HasColumnType("datetimeoffset")
                             .HasColumnName("LastReviewedAt");
-
-                        b1.Property<int?>("NewPosition")
-                            .HasColumnType("int")
-                            .HasColumnName("NewPosition");
-
-                        b1.Property<int>("Reps")
-                            .HasColumnType("int")
-                            .HasColumnName("Reps");
-
-                        b1.Property<int>("ScheduledDays")
-                            .HasColumnType("int")
-                            .HasColumnName("ScheduledDays");
 
                         b1.Property<string>("State")
                             .IsRequired()
@@ -325,9 +309,14 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("nvarchar(30)")
                             .HasColumnName("State");
 
-                        b1.Property<int?>("Step")
-                            .HasColumnType("int")
-                            .HasColumnName("Step");
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Lapses", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule.Lapses#LapseCount", b2 =>
+                            {
+                                b2.IsRequired();
+
+                                b2.Property<int>("Value")
+                                    .HasColumnType("int")
+                                    .HasColumnName("Lapses");
+                            });
 
                         b1.ComplexProperty(typeof(Dictionary<string, object>), "Memory", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule.Memory#PromptMemory", b2 =>
                             {
@@ -338,6 +327,38 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                                 b2.Property<double>("Stability")
                                     .HasColumnType("float")
                                     .HasColumnName("Stability");
+                            });
+
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "NewPosition", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule.NewPosition#NewPosition", b2 =>
+                            {
+                                b2.Property<int>("Value")
+                                    .HasColumnType("int")
+                                    .HasColumnName("NewPosition");
+                            });
+
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Reps", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule.Reps#ReviewCount", b2 =>
+                            {
+                                b2.IsRequired();
+
+                                b2.Property<int>("Value")
+                                    .HasColumnType("int")
+                                    .HasColumnName("Reps");
+                            });
+
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "ScheduledDays", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule.ScheduledDays#ScheduledDays", b2 =>
+                            {
+                                b2.IsRequired();
+
+                                b2.Property<int>("Value")
+                                    .HasColumnType("int")
+                                    .HasColumnName("ScheduledDays");
+                            });
+
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Step", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule.Step#StepIndex", b2 =>
+                            {
+                                b2.Property<int>("Value")
+                                    .HasColumnType("int")
+                                    .HasColumnName("Step");
                             });
                     });
 
@@ -484,27 +505,48 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
 
                                 b2.Property<DateTimeOffset?>("DueAt");
 
-                                b2.Property<int>("Lapses");
-
                                 b2.Property<DateTimeOffset?>("LastReviewedAt");
-
-                                b2.Property<int?>("NewPosition");
-
-                                b2.Property<int>("Reps");
-
-                                b2.Property<int>("ScheduledDays");
 
                                 b2.Property<string>("State")
                                     .IsRequired()
                                     .HasMaxLength(30);
 
-                                b2.Property<int?>("Step");
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Lapses", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule.Lapses#LapseCount", b3 =>
+                                    {
+                                        b3.IsRequired();
+
+                                        b3.Property<int>("Value");
+                                    });
 
                                 b2.ComplexProperty(typeof(Dictionary<string, object>), "Memory", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule.Memory#PromptMemory", b3 =>
                                     {
                                         b3.Property<double>("Difficulty");
 
                                         b3.Property<double>("Stability");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "NewPosition", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule.NewPosition#NewPosition", b3 =>
+                                    {
+                                        b3.Property<int>("Value");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Reps", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule.Reps#ReviewCount", b3 =>
+                                    {
+                                        b3.IsRequired();
+
+                                        b3.Property<int>("Value");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "ScheduledDays", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule.ScheduledDays#ScheduledDays", b3 =>
+                                    {
+                                        b3.IsRequired();
+
+                                        b3.Property<int>("Value");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Step", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule.Step#StepIndex", b3 =>
+                                    {
+                                        b3.Property<int>("Value");
                                     });
                             });
 
@@ -532,27 +574,48 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
 
                                 b2.Property<DateTimeOffset?>("DueAt");
 
-                                b2.Property<int>("Lapses");
-
                                 b2.Property<DateTimeOffset?>("LastReviewedAt");
-
-                                b2.Property<int?>("NewPosition");
-
-                                b2.Property<int>("Reps");
-
-                                b2.Property<int>("ScheduledDays");
 
                                 b2.Property<string>("State")
                                     .IsRequired()
                                     .HasMaxLength(30);
 
-                                b2.Property<int?>("Step");
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Lapses", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule.Lapses#LapseCount", b3 =>
+                                    {
+                                        b3.IsRequired();
+
+                                        b3.Property<int>("Value");
+                                    });
 
                                 b2.ComplexProperty(typeof(Dictionary<string, object>), "Memory", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule.Memory#PromptMemory", b3 =>
                                     {
                                         b3.Property<double>("Difficulty");
 
                                         b3.Property<double>("Stability");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "NewPosition", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule.NewPosition#NewPosition", b3 =>
+                                    {
+                                        b3.Property<int>("Value");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Reps", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule.Reps#ReviewCount", b3 =>
+                                    {
+                                        b3.IsRequired();
+
+                                        b3.Property<int>("Value");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "ScheduledDays", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule.ScheduledDays#ScheduledDays", b3 =>
+                                    {
+                                        b3.IsRequired();
+
+                                        b3.Property<int>("Value");
+                                    });
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Step", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule.Step#StepIndex", b3 =>
+                                    {
+                                        b3.Property<int>("Value");
                                     });
                             });
 

@@ -31,7 +31,7 @@ public sealed class Prompt : AggregateRoot<PromptId>
 
     public PromptOverrides Overrides { get; private set; } = PromptOverrides.None;
 
-    public static Prompt Create(Card card, PromptOrdinal ordinal, PromptContent content, int newPosition) =>
+    public static Prompt Create(Card card, PromptOrdinal ordinal, PromptContent content, NewPosition newPosition) =>
         new(PromptId.New(), card.Id, card.UserId, ordinal)
         {
             Content = content,
