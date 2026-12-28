@@ -17,7 +17,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228125856_LayoutProbe";
+    public override string LastMigrationId => "20261228122044_AddCardsPromptsAndEvents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -253,15 +253,25 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
-                        b1.Property<string>("AnswerHtml")
-                            .IsRequired()
-                            .HasColumnType("nvarchar(max)")
-                            .HasColumnName("AnswerHtml");
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Answer", "PromptCards.Learning.Domain.Aggregates.Prompt.Content#PromptContent.Answer#HtmlFragment", b2 =>
+                            {
+                                b2.IsRequired();
 
-                        b1.Property<string>("QuestionHtml")
-                            .IsRequired()
-                            .HasColumnType("nvarchar(max)")
-                            .HasColumnName("QuestionHtml");
+                                b2.Property<string>("Value")
+                                    .IsRequired()
+                                    .HasColumnType("nvarchar(max)")
+                                    .HasColumnName("AnswerHtml");
+                            });
+
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Question", "PromptCards.Learning.Domain.Aggregates.Prompt.Content#PromptContent.Question#HtmlFragment", b2 =>
+                            {
+                                b2.IsRequired();
+
+                                b2.Property<string>("Value")
+                                    .IsRequired()
+                                    .HasColumnType("nvarchar(max)")
+                                    .HasColumnName("QuestionHtml");
+                            });
                     });
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Overrides", "PromptCards.Learning.Domain.Aggregates.Prompt.Overrides#PromptOverrides", b1 =>

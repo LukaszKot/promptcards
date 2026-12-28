@@ -53,6 +53,13 @@ Anything with a rule is a value object that checks it when created. Two kinds, s
 - **A single value**, such as `DeckName`, `Tag`, `PromptOrdinal`, `PromptFlag`, `FirstFieldHash` or `MimeType`, is stored through a converter and checked again when loaded. Queries can compare it for equality and sort by it.
 - **A group, or a number that is summed or compared**, is an EF Core complex type over plain columns: `PromptContent`, `PromptSchedule`, `PromptMemory`, `PromptOverrides`, `AnswerDuration` and `FileSize`. A converter would stop SQL from using `SUM` or `>` on them. EF Core fills these in without calling `Create`, so they aren't checked again when loaded.
 
+`PromptContent` holds two `HtmlFragment`s, the question and the answer. An `HtmlFragment` is refused if an HTML5 parser (AngleSharp) reports any error in it, such as an unclosed or misnested tag, an unescaped `<`, or a whole document instead of a fragment.
+
+- **Parsing:** the value is parsed inside a full document, because AngleSharp's `ParseFragment` doesn't report errors.
+- **Loading:** stored HTML isn't parsed again. It would slow down study packs, and a stricter parser version could make saved prompts unreadable.
+- **Well formed doesn't mean safe.** `<script>…</script>` is valid HTML. Sanitising stays with rendering (ADR-0004, PA-229).
+- **Dependency:** the Learning domain references AngleSharp, which HtmlSanitizer already needs (ADR-0004).
+
 Text limits are the column lengths. A tag ignores case. A prompt's ordinal is 1–50 and a media file is at most 5 MB (spec §4.2). Stability and difficulty use the FSRS ranges (spec §5.4).
 
 Timestamps, switches, `Decks.Description`, `AuditEntries.DiffJson` and the counters inside `PromptSchedule` stay plain, because they have no rule of their own. `CardFields` gets its 64 KB limit with rendering and field validation (PA-229).

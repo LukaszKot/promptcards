@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="AngleSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../BuildingBlocks/PromptCards.SharedKernel/PromptCards.SharedKernel.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/PromptCards.Scheduling/PromptCards.Scheduling.csproj" />
   </ItemGroup>

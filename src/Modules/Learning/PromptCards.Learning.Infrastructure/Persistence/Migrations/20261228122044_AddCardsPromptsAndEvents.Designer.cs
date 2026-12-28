@@ -251,15 +251,25 @@ partial class _20261228122044_AddCardsPromptsAndEvents
                     {
                         b1.IsRequired();
 
-                        b1.Property<string>("AnswerHtml")
-                            .IsRequired()
-                            .HasColumnType("nvarchar(max)")
-                            .HasColumnName("AnswerHtml");
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Answer", "PromptCards.Learning.Domain.Aggregates.Prompt.Content#PromptContent.Answer#HtmlFragment", b2 =>
+                            {
+                                b2.IsRequired();
 
-                        b1.Property<string>("QuestionHtml")
-                            .IsRequired()
-                            .HasColumnType("nvarchar(max)")
-                            .HasColumnName("QuestionHtml");
+                                b2.Property<string>("Value")
+                                    .IsRequired()
+                                    .HasColumnType("nvarchar(max)")
+                                    .HasColumnName("AnswerHtml");
+                            });
+
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Question", "PromptCards.Learning.Domain.Aggregates.Prompt.Content#PromptContent.Question#HtmlFragment", b2 =>
+                            {
+                                b2.IsRequired();
+
+                                b2.Property<string>("Value")
+                                    .IsRequired()
+                                    .HasColumnType("nvarchar(max)")
+                                    .HasColumnName("QuestionHtml");
+                            });
                     });
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Overrides", "PromptCards.Learning.Domain.Aggregates.Prompt.Overrides#PromptOverrides", b1 =>

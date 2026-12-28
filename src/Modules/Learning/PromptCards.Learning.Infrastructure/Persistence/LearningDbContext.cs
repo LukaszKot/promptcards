@@ -164,8 +164,8 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         prompt.Property(p => p.ContentVersion).HasConversion(version => version.Value, value => ContentVersion.Create(value).Value);
         prompt.ComplexProperty(p => p.Content, content =>
         {
-            content.Property(c => c.QuestionHtml).HasColumnName("QuestionHtml");
-            content.Property(c => c.AnswerHtml).HasColumnName("AnswerHtml");
+            content.ComplexProperty(c => c.Question, question => question.Property(q => q.Value).HasColumnName("QuestionHtml"));
+            content.ComplexProperty(c => c.Answer, answer => answer.Property(a => a.Value).HasColumnName("AnswerHtml"));
         });
         prompt.ComplexProperty(p => p.Schedule, schedule =>
         {
