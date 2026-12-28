@@ -61,3 +61,23 @@ output "api_scope" {
   value       = "${azuread_application_identifier_uri.api.identifier_uri}/access_as_user"
   sensitive   = true
 }
+
+output "key_vault_name" {
+  description = "The Key Vault's name."
+  value       = azurerm_key_vault.app.name
+}
+
+output "key_vault_uri" {
+  description = "The Key Vault's URI."
+  value       = azurerm_key_vault.app.vault_uri
+}
+
+output "storage_account_name" {
+  description = "The storage account for media and the Data Protection key ring."
+  value       = azurerm_storage_account.app.name
+}
+
+output "application_insights_name" {
+  description = "The Application Insights resource's name, for PA-348."
+  value       = azurerm_application_insights.app.name
+}
