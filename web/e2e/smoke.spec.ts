@@ -41,6 +41,7 @@ test('a chosen theme survives a reload', async ({ page, signIn }) => {
 test('the system theme follows the device', async ({ page, signIn }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await signIn()
+  await expect(heading(page, 'Decks')).toBeVisible()
   await expect.poll(() => colorScheme(page)).toBe('dark')
 
   await page.emulateMedia({ colorScheme: 'light' })

@@ -94,8 +94,8 @@ describe('sign-in', () => {
   })
 
   it.each([
-    new InteractionRequiredAuthError('refresh_token_expired'),
-    new AuthError('invalid_grant'),
+    new InteractionRequiredAuthError('refresh_token_expired', ''),
+    new AuthError('invalid_grant', ''),
   ])('returns to sign-in when the session has expired (%s)', async (error) => {
     msal.instance.acquireTokenSilent.mockRejectedValue(error)
     renderApp()
