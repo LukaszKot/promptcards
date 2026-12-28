@@ -6,4 +6,6 @@ public sealed record PromptContent(HtmlFragment Question, HtmlFragment Answer)
         : this(null!, null!)
     {
     }
+
+    public ContentHash Hash() => ContentHash.Of(this);
 }
