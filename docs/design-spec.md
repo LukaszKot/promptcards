@@ -621,7 +621,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
-| 2026-12-28 | PA-225, ADR-0011 (proposed): the data model. Default decks and presets are marked with `IsDefault`. Duplicates are found by a hash of the first field, because the text is too long to index. Review events carry a reason, and are deleted only by undo or with their prompt. Prompts and tags of a card in Trash are hidden. | §2, §9.3 |
+| 2026-12-28 | PA-225, ADR-0011 (accepted): the data model. Default decks and presets are marked with `IsDefault`. Duplicates are found by a hash of the first field, because the text is too long to index. Review events carry a reason, and are deleted only by undo or with their prompt. Prompts and tags of a card in Trash are hidden. | §2, §9.3 |
 | 2026-12-27 | PA-265, ADR-0006 (accepted): five test layers. Unit tests sit next to the code they test, and one integration tests project calls the API image over HTTP. `PromptCards.Api.Tests` is folded into the other layers. Everything runs on every relevant PR except iOS E2E, because GitHub's macOS runners can't run the Docker stack. | §9.1, §9.4 |
 | 2026-12-27 | PA-221, ADR-0010 (accepted): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
 | 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The day-start hour is a whole hour from 0 to 23. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §5.1, §9.2, §9.3, §9.4 |
