@@ -30,7 +30,7 @@ public static class TestRows
     {
         var learning = services.GetRequiredService<LearningDbContext>();
         var card = Card(user, (await learning.Decks.SingleAsync()).Id);
-        var prompt = Prompt.Create(card, PromptOrdinal.Create(1).Value, Content, new NewPosition(1));
+        var prompt = Prompt.Create(card, PromptOrdinal.Create(1).Value, Content, new NewPosition(1)).Value;
         learning.Add(card);
         learning.Add(prompt);
         learning.Append(Answer(prompt, Guid.NewGuid()));
