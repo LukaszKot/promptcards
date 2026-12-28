@@ -112,7 +112,7 @@ public sealed partial class ClozeText
             {
                 case Deletion deletion when hidden is null && deletion.Ordinals.Contains(ordinal):
                     hidden = deletion;
-                    markdown.Append(StartMarker).Append('[').Append(deletion.Placeholder).Append(']').Append(EndMarker);
+                    markdown.Append($"{StartMarker}[{StartMarker}{EndMarker}{deletion.Placeholder}]{EndMarker}");
                     break;
                 case End end when end.Deletion == hidden:
                     hidden = null;

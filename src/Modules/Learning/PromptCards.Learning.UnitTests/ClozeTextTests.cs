@@ -94,5 +94,5 @@ public class ClozeTextTests
 
     private static PromptOrdinal Ordinal(int value) => PromptOrdinal.Create(value).Value;
 
-    private static string Show(string markdown) => markdown.Replace(ClozeText.StartMarker, "«").Replace(ClozeText.EndMarker, "»");
+    private static string Show(string markdown) => markdown.Replace(ClozeText.StartMarker, "«").Replace(ClozeText.EndMarker, "»").Replace("«»", "");
 }

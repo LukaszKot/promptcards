@@ -46,6 +46,7 @@ The HTML is stored on the prompt, and study packs serve it from there. It keeps 
 
 - **Markers.** The hidden `[...]` and the revealed text are put between two marker sequences. After sanitising, each pair becomes `<span class="cloze">`. A pair is dropped where a span would break the content: inside math or code, or when its ends are in different elements.
 - **Marker characters.** Each marker is a private-use character between two rare punctuation characters. Markdown treats its edges as punctuation, like the braces the author typed, so emphasis next to a cloze still works and `{{c1::a}}(b)` doesn't become a link.
+- **Hints.** An empty marker pair follows the opening bracket, so a hint such as `x` can't become a checkbox or a link. It leaves nothing in the HTML.
 - **Several lines.** Revealed text that spans lines gets no markers, because one in front of a code fence would stop it from being a code block.
 - **Divider.** The `<hr class="answer">` between question and answer is added after sanitising, so a `---` typed by the author can't be mistaken for it.
 - **Control characters** that HTML doesn't allow are removed before rendering.

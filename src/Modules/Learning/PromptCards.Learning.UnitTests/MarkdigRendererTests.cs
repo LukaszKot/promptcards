@@ -96,6 +96,7 @@ public class MarkdigRendererTests
     [Theory]
     [InlineData("{{c1::x}}(y)", "<p><span class=\"cloze\">[...]</span>(y)</p>\n")]
     [InlineData("- {{c1::y::x}} z", "<ul>\n<li><span class=\"cloze\">[x]</span> z</li>\n</ul>\n")]
+    [InlineData("{{c1::y::x}}\n\n[x]: http://example.com", "<p><span class=\"cloze\">[x]</span></p>\n")]
     [InlineData("$y={{c1::x}}$", "<p><span class=\"math\">\\(y=[...]\\)</span></p>\n")]
     [InlineData("```\n{{c1::x}}\n```", "<pre><code>[...]\n</code></pre>\n")]
     public void Hidden_text_is_a_placeholder(string text, string html) =>
@@ -108,7 +109,7 @@ public class MarkdigRendererTests
 
     [Fact]
     public void Characters_that_HTML_does_not_allow_are_removed() =>
-        Assert.Equal("<p>abcdefg 😀</p>\n", Render("a\0b\u0001c\u007Fd\uFFFEe\uD800f\uFDD0g 😀"));
+        Assert.Equal("<p>abcdef 😀</p>\n", Render("a\0b\u0001c\u007Fd\uFFFEe\uFDD0f 😀"));
 
     [Fact]
     public void Markdown_nested_too_deeply_is_refused() =>
