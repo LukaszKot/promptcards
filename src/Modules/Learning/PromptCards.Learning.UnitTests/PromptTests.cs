@@ -25,7 +25,7 @@ public class PromptTests
         Assert.Equal(PromptState.New, prompt.Schedule.ToPromptState());
         Assert.Equal(ContentVersion.First, prompt.ContentVersion);
         Assert.Equal(PromptOverrides.None, prompt.Overrides);
-        Assert.Equal(7, prompt.Schedule.NewPosition);
+        Assert.Equal(new NewPosition(7), prompt.Schedule.NewPosition);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class PromptTests
         var after = prompt.TakeSnapshot();
 
         Assert.Equal(PromptPhase.New, before.Schedule.State);
-        Assert.Equal(7, before.Schedule.NewPosition);
+        Assert.Equal(new NewPosition(7), before.Schedule.NewPosition);
         Assert.Equal(PromptPhase.Review, after.Schedule.State);
         Assert.Equal(PromptMemory.Create(12.5, 4.25).Value, after.Schedule.Memory);
     }
@@ -68,6 +68,6 @@ public class PromptTests
         var card = Card.Create(
             new UserId(Guid.NewGuid()), DeckId.New(), CardType.Basic, new CardFields { Front = "Q" }, [], CardSource.Ui, DateTimeOffset.UnixEpoch);
 
-        return Prompt.Create(card, PromptOrdinal.Create(1).Value, new PromptContent(HtmlFragment.Create("Q").Value, HtmlFragment.Create("A").Value), 7);
+        return Prompt.Create(card, PromptOrdinal.Create(1).Value, new PromptContent(HtmlFragment.Create("Q").Value, HtmlFragment.Create("A").Value), new NewPosition(7));
     }
 }

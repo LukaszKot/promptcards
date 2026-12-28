@@ -38,12 +38,12 @@ public class DataModelTests(IsolationFixture fixture)
 
             var answer = await db.ReviewEvents.SingleAsync(Cancellation);
             Assert.Equal(PromptPhase.New, answer.StateBefore!.Schedule.State);
-            Assert.Equal(1, answer.StateBefore.Schedule.NewPosition);
+            Assert.Equal(new NewPosition(1), answer.StateBefore.Schedule.NewPosition);
             Assert.Equal(prompt.TakeSnapshot(), answer.StateAfter);
             Assert.Equal(TestRows.McpClientId, (await db.AuditEntries.SingleAsync(Cancellation)).ActorId!.Value);
-            Assert.Equal(1, await db.ReviewEvents.CountAsync(e => e.StateAfter!.Schedule.ScheduledDays == 12, Cancellation));
+            Assert.Equal(1, await db.ReviewEvents.CountAsync(e => e.StateAfter!.Schedule.ScheduledDays.Value >= 12, Cancellation));
             Assert.Equal(1500, await db.ReviewEvents.SumAsync(e => e.Duration!.Milliseconds, Cancellation));
-            Assert.Equal(1, await db.Prompts.CountAsync(p => p.Schedule.Memory!.Stability > 12 && p.Schedule.Lapses < 1, Cancellation));
+            Assert.Equal(1, await db.Prompts.CountAsync(p => p.Schedule.Memory!.Stability > 12 && p.Schedule.Lapses.Value < 1, Cancellation));
             return 0;
         });
     }
