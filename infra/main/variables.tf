@@ -8,6 +8,17 @@ variable "container_apps_environment_id" {
   type        = string
 }
 
+variable "log_analytics_workspace_id" {
+  description = "The shared Log Analytics workspace's resource ID, from platform's log_analytics_workspace_id output. Set from the LOG_ANALYTICS_WORKSPACE_ID GitHub Actions secret."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.log_analytics_workspace_id) > 0
+    error_message = "Set the LOG_ANALYTICS_WORKSPACE_ID GitHub Actions secret."
+  }
+}
+
 variable "sql_server_fqdn" {
   description = "The shared SQL server's FQDN, from platform's sql_server_fqdn output. Set from the SQL_SERVER_FQDN GitHub Actions secret."
   type        = string

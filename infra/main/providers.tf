@@ -4,7 +4,11 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 4.2.0, < 5.0.0"
+      version = ">= 4.81.0, < 5.0.0"
+    }
+    azapi = {
+      source  = "azure/azapi"
+      version = ">= 2.0.0, < 3.0.0"
     }
     azuread = {
       source  = "hashicorp/azuread"
@@ -29,8 +33,16 @@ terraform {
 
 # The subscription comes from ARM_SUBSCRIPTION_ID, set in CI.
 provider "azurerm" {
-  features {}
+  storage_use_azuread = true
+
+  features {
+    storage {
+      data_plane_available = false
+    }
+  }
 }
+
+provider "azapi" {}
 
 provider "azuread" {
   tenant_id = var.external_id_tenant_id
