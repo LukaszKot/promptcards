@@ -40,6 +40,19 @@ public class ModuleBoundaryTests
 
     [Theory]
     [MemberData(nameof(Modules))]
+    public void Domain_ids_have_their_own_types(string module)
+    {
+        var rawIds = Assembly.Load($"PromptCards.{module}.Domain").GetTypes()
+            .Where(type => !type.Name.EndsWith("Id", StringComparison.Ordinal))
+            .SelectMany(type => type.GetProperties())
+            .Where(property => property.PropertyType == typeof(Guid) || property.PropertyType == typeof(Guid?))
+            .Select(property => $"{property.ReflectedType!.Name}.{property.Name}");
+
+        Assert.Empty(rawIds);
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
     public void Application_does_not_depend_on_Infrastructure(string module) =>
         AssertNoDependency($"PromptCards.{module}.Application", [$"PromptCards.{module}.Infrastructure"]);
 

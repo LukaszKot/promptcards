@@ -27,6 +27,7 @@
     <Project Path="tests/PromptCards.Architecture.Tests/PromptCards.Architecture.Tests.csproj" />
     <Project Path="tests/PromptCards.Identity.Tests/PromptCards.Identity.Tests.csproj" />
     <Project Path="tests/PromptCards.IntegrationTests/PromptCards.IntegrationTests.csproj" />
+    <Project Path="tests/PromptCards.Learning.Tests/PromptCards.Learning.Tests.csproj" />
     <Project Path="tests/PromptCards.Messaging.Tests/PromptCards.Messaging.Tests.csproj" />
     <Project Path="tests/PromptCards.Scheduling.Tests/PromptCards.Scheduling.Tests.csproj" />
     <Project Path="tests/PromptCards.SharedKernel.Tests/PromptCards.SharedKernel.Tests.csproj" />
