@@ -12,6 +12,8 @@ public partial class _20261228111111_AddMcpClients : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        migrationBuilder.Sql("UPDATE [identity].[Users] SET [DisplayName] = NULL WHERE [DisplayName] = N'';");
+
         migrationBuilder.CreateTable(
             name: "McpClients",
             schema: "identity",

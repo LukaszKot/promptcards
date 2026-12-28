@@ -11,11 +11,11 @@ public sealed class ReviewEvent(ReviewEventId id) : Entity<ReviewEventId>(id)
 
     public required PromptId PromptId { get; init; }
 
-    public required int ContentVersion { get; init; }
+    public required ContentVersion ContentVersion { get; init; }
 
     public required ReviewKind Kind { get; init; }
 
-    public string? Reason { get; init; }
+    public ReviewReason? Reason { get; init; }
 
     public Rating? Rating { get; init; }
 
@@ -23,9 +23,9 @@ public sealed class ReviewEvent(ReviewEventId id) : Entity<ReviewEventId>(id)
 
     public required DateTimeOffset ReceivedAt { get; init; }
 
-    public int? DurationMs { get; init; }
+    public AnswerDuration? Duration { get; init; }
 
-    public string? DeviceId { get; init; }
+    public DeviceId? DeviceId { get; init; }
 
     public ClientEventId? ClientEventId { get; init; }
 

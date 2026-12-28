@@ -75,8 +75,8 @@ public class UserIsolationTests(IsolationFixture fixture)
                 await context.Presets.SingleAsync(TestContext.Current.CancellationToken));
         });
 
-        Assert.Equal("Default", deck.Name);
-        Assert.Equal("Default", preset.Name);
+        Assert.Equal("Default", deck.Name.Value);
+        Assert.Equal("Default", preset.Name.Value);
         Assert.Equal(preset.Id, deck.PresetId);
         Assert.True(deck.IsDefault);
         Assert.True(preset.IsDefault);

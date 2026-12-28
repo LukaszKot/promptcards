@@ -46,6 +46,19 @@ As in Tempo, TaskHive and Meal Math, each Domain project has a folder and namesp
 
 `IsDefault` on `Presets` and `Decks`, with a filtered unique index that allows one per user.
 
+### Value objects
+
+Anything with a rule is a value object that checks it when created. Two kinds, stored differently:
+
+- **A single value**, such as `DeckName`, `Tag`, `PromptOrdinal`, `PromptFlag`, `FirstFieldHash` or `MimeType`, is stored through a converter and checked again when loaded. Queries can compare it for equality and sort by it.
+- **A group, or a number that is summed or compared**, is an EF Core complex type over plain columns: `PromptContent`, `PromptSchedule`, `PromptMemory`, `PromptOverrides`, `AnswerDuration` and `FileSize`. A converter would stop SQL from using `SUM` or `>` on them. EF Core fills these in without calling `Create`, so they aren't checked again when loaded.
+
+Text limits are the column lengths. A tag ignores case. A prompt's ordinal is 1–50 and a media file is at most 5 MB (spec §4.2). Stability and difficulty use the FSRS ranges (spec §5.4).
+
+Timestamps, switches, `Decks.Description`, `AuditEntries.DiffJson` and the counters inside `PromptSchedule` stay plain, because they have no rule of their own. `CardFields` gets its 64 KB limit with rendering and field validation (PA-229).
+
+A sign-in name that is blank or over 256 characters is dropped, so it can't block the user. The migration clears blank names stored earlier.
+
 ### Preset options
 
 - Options with a rule are value objects that check it when created and again when loaded: daily limits, learning and relearning steps, maximum interval, leech threshold, desired retention and the FSRS parameters. Spec §5.2 lists the allowed values. Switches and enums stay plain, because every value they can hold is valid.
@@ -57,8 +70,8 @@ As in Tempo, TaskHive and Meal Math, each Domain project has a folder and namesp
 
 ### Scheduling state
 
-- `Prompts` has one column per field of spec §5.1. `Prompt` converts them to and from the scheduler's `PromptState`.
-- `StateBeforeJson` and `StateAfterJson` hold a `PromptSnapshot`: the same fields plus suspended, buried-until, flag and position. Undo has to restore those too, for example after a leech was suspended.
+- `Prompts` has one column per field of spec §5.1, grouped in the model as `PromptSchedule` and `PromptOverrides`. `PromptSchedule` converts to and from the scheduler's `PromptState`, and keeps a queue position only while the prompt is New.
+- `StateBeforeJson` and `StateAfterJson` hold a `PromptSnapshot`: the same schedule and overrides. Undo has to restore those too, for example after a leech was suspended.
 - Both are null for a `stale` event, because it's never applied.
 - Enums are stored as text, so reordering an enum can't change the meaning of stored rows.
 
@@ -102,10 +115,10 @@ Cards and decks have `DeletedAt`. Prompts and card tags don't: their `"SoftDelet
 
 ### Negative
 - Every prompt query joins `Cards`.
-- The same scheduling fields are listed in `Prompt` and `PromptSnapshot`.
+- Six value objects aren't checked when loaded, so a bad value written by SQL would go unnoticed.
 
 ### Risks
-- **Tightening a preset rule later** makes stored presets that break it fail to load, so it needs a data migration.
+- **Tightening a rule later** makes stored rows that break it fail to load, so it needs a data migration.
 - **`ExecuteUpdate` and `ExecuteDelete` bypass the append-only rule.** It guards against mistakes, not intent.
 - **A user created by the old revision between the migration and the rollout** gets a deck and preset with `IsDefault = 0`. This is accepted: the window is short and sign-up is off.
 - **Changing how the first field is normalised** means recomputing every hash.

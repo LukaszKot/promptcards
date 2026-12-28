@@ -27,7 +27,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             user.ToTable("Users");
             user.HasKey(u => u.Id);
             user.Property(u => u.Id).HasConversion(id => id.Value, value => new UserId(value)).ValueGeneratedNever();
-            user.Property(u => u.DisplayName).HasMaxLength(256);
+            user.Property(u => u.DisplayName).HasConversion(value => value!.Value, value => DisplayName.Create(value).Value).HasMaxLength(DisplayName.MaxLength);
             user.Property(u => u.TimeZone)
                 .HasConversion(timeZone => timeZone.Name, name => IanaTimeZone.Create(name).Value)
                 .HasMaxLength(64);
@@ -42,7 +42,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             client.Property(c => c.Id).HasConversion(id => id.Value, value => McpClientId.Create(value).Value).ValueGeneratedNever();
             client.Property(c => c.UserId).HasConversion(id => id.Value, value => new UserId(value));
             client.Property(c => c.ClientId).HasConversion(id => id.Value, value => OAuthClientId.Create(value).Value).HasMaxLength(OAuthClientId.MaxLength);
-            client.Property(c => c.Name).HasMaxLength(256);
+            client.Property(c => c.Name).HasConversion(value => value!.Value, value => McpClientName.Create(value).Value).HasMaxLength(McpClientName.MaxLength);
             client.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
             client.HasIndex(c => new { c.UserId, c.ClientId }).IsUnique();
             client.HasQueryFilter("User", c => c.UserId == CurrentUserId);

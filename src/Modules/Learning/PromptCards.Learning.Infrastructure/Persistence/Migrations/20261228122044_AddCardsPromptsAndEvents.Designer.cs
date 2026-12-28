@@ -229,45 +229,13 @@ partial class _20261228122044_AddCardsPromptsAndEvents
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
 
-                b.Property<string>("AnswerHtml")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("BuriedUntil")
-                    .HasColumnType("datetimeoffset");
-
                 b.Property<Guid>("CardId")
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<int>("ContentVersion")
                     .HasColumnType("int");
 
-                b.Property<double?>("Difficulty")
-                    .HasColumnType("float");
-
-                b.Property<DateTimeOffset?>("DueAt")
-                    .HasColumnType("datetimeoffset");
-
-                b.Property<int>("Flag")
-                    .HasColumnType("int");
-
-                b.Property<int>("Lapses")
-                    .HasColumnType("int");
-
-                b.Property<DateTimeOffset?>("LastReviewedAt")
-                    .HasColumnType("datetimeoffset");
-
-                b.Property<int?>("NewPosition")
-                    .HasColumnType("int");
-
                 b.Property<int>("Ordinal")
-                    .HasColumnType("int");
-
-                b.Property<string>("QuestionHtml")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<int>("Reps")
                     .HasColumnType("int");
 
                 b.Property<byte[]>("RowVersion")
@@ -276,32 +244,98 @@ partial class _20261228122044_AddCardsPromptsAndEvents
                     .ValueGeneratedOnAddOrUpdate()
                     .HasColumnType("rowversion");
 
-                b.Property<int>("ScheduledDays")
-                    .HasColumnType("int");
-
-                b.Property<double?>("Stability")
-                    .HasColumnType("float");
-
-                b.Property<string>("State")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
-
-                b.Property<int?>("Step")
-                    .HasColumnType("int");
-
-                b.Property<bool>("Suspended")
-                    .HasColumnType("bit");
-
                 b.Property<Guid>("UserId")
                     .HasColumnType("uniqueidentifier");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Content", "PromptCards.Learning.Domain.Aggregates.Prompt.Content#PromptContent", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("AnswerHtml")
+                            .IsRequired()
+                            .HasColumnType("nvarchar(max)")
+                            .HasColumnName("AnswerHtml");
+
+                        b1.Property<string>("QuestionHtml")
+                            .IsRequired()
+                            .HasColumnType("nvarchar(max)")
+                            .HasColumnName("QuestionHtml");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Overrides", "PromptCards.Learning.Domain.Aggregates.Prompt.Overrides#PromptOverrides", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<DateTimeOffset?>("BuriedUntil")
+                            .HasColumnType("datetimeoffset")
+                            .HasColumnName("BuriedUntil");
+
+                        b1.Property<int>("Flag")
+                            .HasColumnType("int")
+                            .HasColumnName("Flag");
+
+                        b1.Property<bool>("Suspended")
+                            .HasColumnType("bit")
+                            .HasColumnName("Suspended");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Schedule", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<DateTimeOffset?>("DueAt")
+                            .HasColumnType("datetimeoffset")
+                            .HasColumnName("DueAt");
+
+                        b1.Property<int>("Lapses")
+                            .HasColumnType("int")
+                            .HasColumnName("Lapses");
+
+                        b1.Property<DateTimeOffset?>("LastReviewedAt")
+                            .HasColumnType("datetimeoffset")
+                            .HasColumnName("LastReviewedAt");
+
+                        b1.Property<int?>("NewPosition")
+                            .HasColumnType("int")
+                            .HasColumnName("NewPosition");
+
+                        b1.Property<int>("Reps")
+                            .HasColumnType("int")
+                            .HasColumnName("Reps");
+
+                        b1.Property<int>("ScheduledDays")
+                            .HasColumnType("int")
+                            .HasColumnName("ScheduledDays");
+
+                        b1.Property<string>("State")
+                            .IsRequired()
+                            .HasMaxLength(30)
+                            .HasColumnType("nvarchar(30)")
+                            .HasColumnName("State");
+
+                        b1.Property<int?>("Step")
+                            .HasColumnType("int")
+                            .HasColumnName("Step");
+
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Memory", "PromptCards.Learning.Domain.Aggregates.Prompt.Schedule#PromptSchedule.Memory#PromptMemory", b2 =>
+                            {
+                                b2.Property<double>("Difficulty")
+                                    .HasColumnType("float")
+                                    .HasColumnName("Difficulty");
+
+                                b2.Property<double>("Stability")
+                                    .HasColumnType("float")
+                                    .HasColumnName("Stability");
+                            });
+                    });
 
                 b.HasKey("Id");
 
                 b.HasIndex("CardId", "Ordinal")
                     .IsUnique();
 
-                b.HasIndex("UserId", "Suspended", "State", "DueAt");
+                b.HasIndex("UserId", "Overrides.Suspended", "Schedule.State", "Schedule.DueAt")
+                    .HasDatabaseName("IX_Prompts_UserId_Suspended_State_DueAt");
 
                 b.ToTable("Prompts", "learning");
             });
@@ -390,9 +424,6 @@ partial class _20261228122044_AddCardsPromptsAndEvents
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
-                b.Property<int?>("DurationMs")
-                    .HasColumnType("int");
-
                 b.Property<string>("Kind")
                     .IsRequired()
                     .HasMaxLength(30)
@@ -415,35 +446,55 @@ partial class _20261228122044_AddCardsPromptsAndEvents
                 b.Property<Guid>("UserId")
                     .HasColumnType("uniqueidentifier");
 
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "PromptCards.Learning.Domain.Entities.ReviewEvent.Duration#AnswerDuration", b1 =>
+                    {
+                        b1.Property<int>("Milliseconds")
+                            .HasColumnType("int")
+                            .HasColumnName("DurationMs");
+                    });
+
                 b.ComplexProperty(typeof(Dictionary<string, object>), "StateAfter", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot", b1 =>
                     {
-                        b1.Property<DateTimeOffset?>("BuriedUntil");
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Overrides", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Overrides#PromptOverrides", b2 =>
+                            {
+                                b2.IsRequired();
 
-                        b1.Property<double?>("Difficulty");
+                                b2.Property<DateTimeOffset?>("BuriedUntil");
 
-                        b1.Property<DateTimeOffset?>("DueAt");
+                                b2.Property<int>("Flag");
 
-                        b1.Property<int>("Flag");
+                                b2.Property<bool>("Suspended");
+                            });
 
-                        b1.Property<int>("Lapses");
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Schedule", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule", b2 =>
+                            {
+                                b2.IsRequired();
 
-                        b1.Property<DateTimeOffset?>("LastReviewedAt");
+                                b2.Property<DateTimeOffset?>("DueAt");
 
-                        b1.Property<int?>("NewPosition");
+                                b2.Property<int>("Lapses");
 
-                        b1.Property<int>("Reps");
+                                b2.Property<DateTimeOffset?>("LastReviewedAt");
 
-                        b1.Property<int>("ScheduledDays");
+                                b2.Property<int?>("NewPosition");
 
-                        b1.Property<double?>("Stability");
+                                b2.Property<int>("Reps");
 
-                        b1.Property<string>("State")
-                            .IsRequired()
-                            .HasMaxLength(30);
+                                b2.Property<int>("ScheduledDays");
 
-                        b1.Property<int?>("Step");
+                                b2.Property<string>("State")
+                                    .IsRequired()
+                                    .HasMaxLength(30);
 
-                        b1.Property<bool>("Suspended");
+                                b2.Property<int?>("Step");
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Memory", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateAfter#PromptSnapshot.Schedule#PromptSchedule.Memory#PromptMemory", b3 =>
+                                    {
+                                        b3.Property<double>("Difficulty");
+
+                                        b3.Property<double>("Stability");
+                                    });
+                            });
 
                         b1
                             .ToJson("StateAfterJson")
@@ -452,33 +503,46 @@ partial class _20261228122044_AddCardsPromptsAndEvents
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "StateBefore", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot", b1 =>
                     {
-                        b1.Property<DateTimeOffset?>("BuriedUntil");
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Overrides", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Overrides#PromptOverrides", b2 =>
+                            {
+                                b2.IsRequired();
 
-                        b1.Property<double?>("Difficulty");
+                                b2.Property<DateTimeOffset?>("BuriedUntil");
 
-                        b1.Property<DateTimeOffset?>("DueAt");
+                                b2.Property<int>("Flag");
 
-                        b1.Property<int>("Flag");
+                                b2.Property<bool>("Suspended");
+                            });
 
-                        b1.Property<int>("Lapses");
+                        b1.ComplexProperty(typeof(Dictionary<string, object>), "Schedule", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule", b2 =>
+                            {
+                                b2.IsRequired();
 
-                        b1.Property<DateTimeOffset?>("LastReviewedAt");
+                                b2.Property<DateTimeOffset?>("DueAt");
 
-                        b1.Property<int?>("NewPosition");
+                                b2.Property<int>("Lapses");
 
-                        b1.Property<int>("Reps");
+                                b2.Property<DateTimeOffset?>("LastReviewedAt");
 
-                        b1.Property<int>("ScheduledDays");
+                                b2.Property<int?>("NewPosition");
 
-                        b1.Property<double?>("Stability");
+                                b2.Property<int>("Reps");
 
-                        b1.Property<string>("State")
-                            .IsRequired()
-                            .HasMaxLength(30);
+                                b2.Property<int>("ScheduledDays");
 
-                        b1.Property<int?>("Step");
+                                b2.Property<string>("State")
+                                    .IsRequired()
+                                    .HasMaxLength(30);
 
-                        b1.Property<bool>("Suspended");
+                                b2.Property<int?>("Step");
+
+                                b2.ComplexProperty(typeof(Dictionary<string, object>), "Memory", "PromptCards.Learning.Domain.Entities.ReviewEvent.StateBefore#PromptSnapshot.Schedule#PromptSchedule.Memory#PromptMemory", b3 =>
+                                    {
+                                        b3.Property<double>("Difficulty");
+
+                                        b3.Property<double>("Stability");
+                                    });
+                            });
 
                         b1
                             .ToJson("StateBeforeJson")

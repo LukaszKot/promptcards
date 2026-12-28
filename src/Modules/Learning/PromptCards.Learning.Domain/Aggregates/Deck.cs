@@ -6,9 +6,7 @@ namespace PromptCards.Learning.Domain.Aggregates;
 
 public sealed class Deck : AggregateRoot<DeckId>
 {
-    public const string DefaultName = "Default";
-
-    private Deck(DeckId id, UserId userId, DeckId? parentId, string name, PresetId presetId, bool isDefault, DateTimeOffset createdAt)
+    private Deck(DeckId id, UserId userId, DeckId? parentId, DeckName name, PresetId presetId, bool isDefault, DateTimeOffset createdAt)
         : base(id)
     {
         UserId = userId;
@@ -23,7 +21,7 @@ public sealed class Deck : AggregateRoot<DeckId>
 
     public DeckId? ParentId { get; private set; }
 
-    public string Name { get; private set; }
+    public DeckName Name { get; private set; }
 
     public string? Description { get; private set; }
 
@@ -36,8 +34,8 @@ public sealed class Deck : AggregateRoot<DeckId>
     public DateTimeOffset? DeletedAt { get; private set; }
 
     public static Deck CreateDefault(UserId userId, Preset preset, DateTimeOffset now) =>
-        new(DeckId.New(), userId, null, DefaultName, preset.Id, true, now);
+        new(DeckId.New(), userId, null, DeckName.Default, preset.Id, true, now);
 
-    public static Deck Create(UserId userId, DeckId? parentId, string name, PresetId presetId, DateTimeOffset now) =>
+    public static Deck Create(UserId userId, DeckId? parentId, DeckName name, PresetId presetId, DateTimeOffset now) =>
         new(DeckId.New(), userId, parentId, name, presetId, false, now);
 }

@@ -64,13 +64,21 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
     private static TimeSpan[] ParseSteps(string steps) =>
         [.. steps.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(step => TimeSpan.ParseExact(step, "c", CultureInfo.InvariantCulture))];
 
+    private static void ConfigureSnapshot(ComplexPropertyBuilder<PromptSnapshot> snapshot, string column)
+    {
+        snapshot.ToJson(column);
+        snapshot.ComplexProperty(s => s.Schedule, schedule => schedule.ComplexProperty(s => s.Memory));
+        snapshot.ComplexProperty(s => s.Overrides, overrides => overrides.Property(o => o.Flag)
+            .HasConversion(flag => flag.Value, value => PromptFlag.Create(value).Value));
+    }
+
     private void ConfigurePreset(EntityTypeBuilder<Preset> preset)
     {
         preset.ToTable("Presets");
         preset.HasKey(p => p.Id);
         preset.Property(p => p.Id).HasConversion(id => id.Value, value => PresetId.Create(value).Value).ValueGeneratedNever();
         preset.Property(p => p.UserId).HasConversion(id => id.Value, value => new UserId(value));
-        preset.Property(p => p.Name).HasMaxLength(200);
+        preset.Property(p => p.Name).HasConversion(value => value.Value, value => PresetName.Create(value).Value).HasMaxLength(PresetName.MaxLength);
         preset.ComplexProperty(p => p.Options, options =>
         {
             options.ToJson("OptionsJson");
@@ -100,7 +108,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         deck.Property(d => d.Id).HasConversion(id => id.Value, value => DeckId.Create(value).Value).ValueGeneratedNever();
         deck.Property(d => d.UserId).HasConversion(id => id.Value, value => new UserId(value));
         deck.Property(d => d.ParentId).HasConversion(id => id!.Value, value => DeckId.Create(value).Value);
-        deck.Property(d => d.Name).HasMaxLength(200);
+        deck.Property(d => d.Name).HasConversion(value => value.Value, value => DeckName.Create(value).Value).HasMaxLength(DeckName.MaxLength);
         deck.Property(d => d.PresetId).HasConversion(id => id.Value, value => PresetId.Create(value).Value);
         deck.HasOne<Preset>().WithMany().HasForeignKey(d => d.PresetId).OnDelete(DeleteBehavior.Restrict);
         deck.HasOne<Deck>().WithMany().HasForeignKey(d => d.ParentId).OnDelete(DeleteBehavior.Restrict);
@@ -120,7 +128,10 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         card.Property(c => c.UserId).HasConversion(id => id.Value, value => new UserId(value));
         card.Property(c => c.DeckId).HasConversion(id => id.Value, value => DeckId.Create(value).Value);
         card.ComplexProperty(c => c.Fields, fields => fields.ToJson("FieldsJson"));
-        card.Property(c => c.FirstFieldHash).HasMaxLength(32).IsFixedLength();
+        card.Property(c => c.FirstFieldHash)
+            .HasConversion(hash => hash.Value.ToArray(), value => FirstFieldHash.Create(value).Value)
+            .HasMaxLength(FirstFieldHash.Length)
+            .IsFixedLength();
         card.Property<byte[]>(RowVersion).IsRequired().IsRowVersion();
         card.HasOne<Deck>().WithMany().HasForeignKey(c => c.DeckId).OnDelete(DeleteBehavior.Restrict);
         card.HasIndex(c => new { c.UserId, c.Type, c.FirstFieldHash });
@@ -135,7 +146,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         cardTag.HasKey(t => new { t.CardId, t.Tag });
         cardTag.Property(t => t.CardId).HasConversion(id => id.Value, value => CardId.Create(value).Value);
         cardTag.Property(t => t.UserId).HasConversion(id => id.Value, value => new UserId(value));
-        cardTag.Property(t => t.Tag).HasMaxLength(200);
+        cardTag.Property(t => t.Tag).HasConversion(value => value.Value, value => Tag.Create(value).Value).HasMaxLength(Tag.MaxLength);
         cardTag.HasOne(t => t.Card).WithMany(c => c.Tags).HasForeignKey(t => t.CardId).OnDelete(DeleteBehavior.Cascade);
         cardTag.HasIndex(t => new { t.UserId, t.Tag });
         cardTag.HasQueryFilter("User", t => t.UserId == CurrentUserId);
@@ -149,9 +160,39 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         prompt.Property(p => p.Id).HasConversion(id => id.Value, value => PromptId.Create(value).Value).ValueGeneratedNever();
         prompt.Property(p => p.CardId).HasConversion(id => id.Value, value => CardId.Create(value).Value);
         prompt.Property(p => p.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        prompt.Property(p => p.Ordinal).HasConversion(ordinal => ordinal.Value, value => PromptOrdinal.Create(value).Value);
+        prompt.Property(p => p.ContentVersion).HasConversion(version => version.Value, value => ContentVersion.Create(value).Value);
+        prompt.ComplexProperty(p => p.Content, content =>
+        {
+            content.Property(c => c.QuestionHtml).HasColumnName("QuestionHtml");
+            content.Property(c => c.AnswerHtml).HasColumnName("AnswerHtml");
+        });
+        prompt.ComplexProperty(p => p.Schedule, schedule =>
+        {
+            schedule.Property(s => s.State).HasColumnName("State");
+            schedule.Property(s => s.Step).HasColumnName("Step");
+            schedule.Property(s => s.DueAt).HasColumnName("DueAt");
+            schedule.Property(s => s.ScheduledDays).HasColumnName("ScheduledDays");
+            schedule.ComplexProperty(s => s.Memory, memory =>
+            {
+                memory.Property(m => m.Stability).HasColumnName("Stability");
+                memory.Property(m => m.Difficulty).HasColumnName("Difficulty");
+            });
+            schedule.Property(s => s.LastReviewedAt).HasColumnName("LastReviewedAt");
+            schedule.Property(s => s.Reps).HasColumnName("Reps");
+            schedule.Property(s => s.Lapses).HasColumnName("Lapses");
+            schedule.Property(s => s.NewPosition).HasColumnName("NewPosition");
+        });
+        prompt.ComplexProperty(p => p.Overrides, overrides =>
+        {
+            overrides.Property(o => o.Suspended).HasColumnName("Suspended");
+            overrides.Property(o => o.BuriedUntil).HasColumnName("BuriedUntil");
+            overrides.Property(o => o.Flag).HasConversion(flag => flag.Value, value => PromptFlag.Create(value).Value).HasColumnName("Flag");
+        });
         prompt.Property<byte[]>(RowVersion).IsRequired().IsRowVersion();
         prompt.HasOne(p => p.Card).WithMany().HasForeignKey(p => p.CardId).OnDelete(DeleteBehavior.Cascade);
-        prompt.HasIndex(p => new { p.UserId, p.Suspended, p.State, p.DueAt });
+        prompt.HasIndex(p => new { p.UserId, p.Overrides.Suspended, p.Schedule.State, p.Schedule.DueAt })
+            .HasDatabaseName("IX_Prompts_UserId_Suspended_State_DueAt");
         prompt.HasIndex(p => new { p.CardId, p.Ordinal }).IsUnique();
         prompt.HasQueryFilter("User", p => p.UserId == CurrentUserId);
         prompt.HasQueryFilter("SoftDelete", p => p.Card.DeletedAt == null);
@@ -165,8 +206,9 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         reviewEvent.Property(e => e.Id).HasConversion(id => id.Value, value => ReviewEventId.Create(value).Value).ValueGeneratedNever();
         reviewEvent.Property(e => e.UserId).HasConversion(id => id.Value, value => new UserId(value));
         reviewEvent.Property(e => e.PromptId).HasConversion(id => id.Value, value => PromptId.Create(value).Value);
-        reviewEvent.Property(e => e.Reason).HasMaxLength(50);
-        reviewEvent.Property(e => e.DeviceId).HasMaxLength(100);
+        reviewEvent.Property(e => e.ContentVersion).HasConversion(version => version.Value, value => ContentVersion.Create(value).Value);
+        reviewEvent.Property(e => e.Reason).HasConversion(value => value!.Value, value => ReviewReason.Create(value).Value).HasMaxLength(ReviewReason.MaxLength);
+        reviewEvent.Property(e => e.DeviceId).HasConversion(value => value!.Value, value => DeviceId.Create(value).Value).HasMaxLength(DeviceId.MaxLength);
         reviewEvent.Property(e => e.ClientEventId).HasConversion(id => id!.Value, value => ClientEventId.Create(value).Value);
         reviewEvent.HasOne<Prompt>().WithMany().HasForeignKey(e => e.PromptId).OnDelete(DeleteBehavior.Cascade);
         reviewEvent.HasIndex(e => new { e.PromptId, e.AnsweredAt });
@@ -178,8 +220,11 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
             property.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
         }
 
-        reviewEvent.ComplexProperty(e => e.StateBefore, state => state.ToJson("StateBeforeJson"));
-        reviewEvent.ComplexProperty(e => e.StateAfter, state => state.ToJson("StateAfterJson"));
+        reviewEvent.ComplexProperty(e => e.Duration, duration => duration.Property(d => d.Milliseconds)
+            .HasColumnName("DurationMs")
+            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw));
+        reviewEvent.ComplexProperty(e => e.StateBefore, state => ConfigureSnapshot(state, "StateBeforeJson"));
+        reviewEvent.ComplexProperty(e => e.StateAfter, state => ConfigureSnapshot(state, "StateAfterJson"));
     }
 
     private void ConfigureAuditEntry(EntityTypeBuilder<AuditEntry> auditEntry)
@@ -190,9 +235,9 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         auditEntry.Property(e => e.UserId).HasConversion(id => id.Value, value => new UserId(value));
         auditEntry.Property(e => e.EntityId).HasConversion(id => id.Value, value => AuditedEntityId.Create(value).Value);
         auditEntry.Property(e => e.ActorId).HasConversion(id => id!.Value, value => ActorId.Create(value).Value).HasMaxLength(ActorId.MaxLength);
-        auditEntry.Property(e => e.ActorName).HasMaxLength(256);
-        auditEntry.Property(e => e.Action).HasMaxLength(50);
-        auditEntry.Property(e => e.EntityType).HasMaxLength(50);
+        auditEntry.Property(e => e.ActorName).HasConversion(value => value!.Value, value => ActorName.Create(value).Value).HasMaxLength(ActorName.MaxLength);
+        auditEntry.Property(e => e.Action).HasConversion(value => value.Value, value => AuditAction.Create(value).Value).HasMaxLength(AuditAction.MaxLength);
+        auditEntry.Property(e => e.EntityType).HasConversion(value => value.Value, value => AuditedEntityType.Create(value).Value).HasMaxLength(AuditedEntityType.MaxLength);
         auditEntry.HasIndex(e => new { e.UserId, e.At });
         auditEntry.HasQueryFilter("User", e => e.UserId == CurrentUserId);
     }

@@ -6,9 +6,7 @@ namespace PromptCards.Learning.Domain.Aggregates;
 
 public sealed class Preset : AggregateRoot<PresetId>
 {
-    public const string DefaultName = "Default";
-
-    private Preset(PresetId id, UserId userId, string name, bool isDefault)
+    private Preset(PresetId id, UserId userId, PresetName name, bool isDefault)
         : base(id)
     {
         UserId = userId;
@@ -18,7 +16,7 @@ public sealed class Preset : AggregateRoot<PresetId>
 
     public UserId UserId { get; private set; }
 
-    public string Name { get; private set; }
+    public PresetName Name { get; private set; }
 
     public bool IsDefault { get; private set; }
 
@@ -28,5 +26,5 @@ public sealed class Preset : AggregateRoot<PresetId>
 
     public DesiredRetention DesiredRetention { get; private set; } = DesiredRetention.Default;
 
-    public static Preset CreateDefault(UserId userId) => new(PresetId.New(), userId, DefaultName, true);
+    public static Preset CreateDefault(UserId userId) => new(PresetId.New(), userId, PresetName.Default, true);
 }

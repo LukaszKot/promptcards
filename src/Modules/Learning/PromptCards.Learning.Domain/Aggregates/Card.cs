@@ -14,7 +14,7 @@ public sealed class Card : AggregateRoot<CardId>
         UserId userId,
         DeckId deckId,
         CardType type,
-        byte[] firstFieldHash,
+        FirstFieldHash firstFieldHash,
         CardSource source,
         DateTimeOffset createdAt,
         DateTimeOffset updatedAt)
@@ -37,7 +37,7 @@ public sealed class Card : AggregateRoot<CardId>
 
     public CardFields Fields { get; private set; } = new();
 
-    public byte[] FirstFieldHash { get; private set; }
+    public FirstFieldHash FirstFieldHash { get; private set; }
 
     public IReadOnlyList<CardTag> Tags => _tags;
 
@@ -54,14 +54,12 @@ public sealed class Card : AggregateRoot<CardId>
         DeckId deckId,
         CardType type,
         CardFields fields,
-        IEnumerable<string> tags,
+        IEnumerable<Tag> tags,
         CardSource source,
         DateTimeOffset now)
     {
         var card = new Card(CardId.New(), userId, deckId, type, fields.HashFirstField(type), source, now, now) { Fields = fields };
-        card._tags.AddRange(tags
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(tag => new CardTag(card.Id, userId, tag)));
+        card._tags.AddRange(tags.Distinct().Select(tag => new CardTag(card.Id, userId, tag)));
 
         return card;
     }

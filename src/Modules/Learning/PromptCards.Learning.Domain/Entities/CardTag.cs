@@ -6,7 +6,7 @@ namespace PromptCards.Learning.Domain.Entities;
 
 public sealed class CardTag
 {
-    internal CardTag(CardId cardId, UserId userId, string tag)
+    internal CardTag(CardId cardId, UserId userId, Tag tag)
     {
         CardId = cardId;
         UserId = userId;
@@ -19,5 +19,5 @@ public sealed class CardTag
 
     public UserId UserId { get; private set; }
 
-    public string Tag { get; private set; }
+    public Tag Tag { get; private set; }
 }

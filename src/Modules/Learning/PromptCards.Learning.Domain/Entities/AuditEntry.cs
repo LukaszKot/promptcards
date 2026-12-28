@@ -12,11 +12,11 @@ public sealed class AuditEntry(AuditEntryId id) : Entity<AuditEntryId>(id)
 
     public ActorId? ActorId { get; init; }
 
-    public string? ActorName { get; init; }
+    public ActorName? ActorName { get; init; }
 
-    public required string Action { get; init; }
+    public required AuditAction Action { get; init; }
 
-    public required string EntityType { get; init; }
+    public required AuditedEntityType EntityType { get; init; }
 
     public required AuditedEntityId EntityId { get; init; }
 

@@ -15,11 +15,11 @@ public sealed record CardFields
 
     public bool AddReverse { get; init; }
 
-    public byte[] HashFirstField(CardType type)
+    public FirstFieldHash HashFirstField(CardType type)
     {
         var firstField = (type == CardType.Cloze ? Text : Front) ?? "";
         var words = firstField.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
-        return SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(' ', words).ToUpperInvariant()));
+        return FirstFieldHash.Create(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(' ', words).ToUpperInvariant()))).Value;
     }
 }
