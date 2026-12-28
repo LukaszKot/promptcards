@@ -1,5 +1,8 @@
 using System.Reflection;
 
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
 using NetArchTest.Rules;
 
 namespace PromptCards.Architecture.Tests;
@@ -8,6 +11,7 @@ namespace PromptCards.Architecture.Tests;
 // Every module project must be referenced by this test project so that it lands in the output directory.
 public class ModuleBoundaryTests
 {
+    private const string Api = "PromptCards.Api";
     private const string SharedKernel = "PromptCards.SharedKernel";
     private const string Messaging = "PromptCards.Messaging";
     private const string Scheduling = "PromptCards.Scheduling";
@@ -35,6 +39,19 @@ public class ModuleBoundaryTests
         var domain = $"PromptCards.{module}.Domain";
 
         AssertNoDependency(domain, PromptCardsAssemblies.Except([domain, SharedKernel, Scheduling]));
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Domain_ids_have_their_own_types(string module)
+    {
+        var rawIds = Assembly.Load($"PromptCards.{module}.Domain").GetTypes()
+            .Where(type => !type.Name.EndsWith("Id", StringComparison.Ordinal))
+            .SelectMany(type => type.GetProperties())
+            .Where(property => property.PropertyType == typeof(Guid) || property.PropertyType == typeof(Guid?))
+            .Select(property => $"{property.ReflectedType!.Name}.{property.Name}");
+
+        Assert.Empty(rawIds);
     }
 
     [Theory]
@@ -67,6 +84,37 @@ public class ModuleBoundaryTests
         {
             AssertNoDependency(assembly, otherModulesInternals);
         }
+    }
+
+    [Fact]
+    public void Controllers_reach_modules_only_through_Contracts()
+    {
+        var moduleInternals = ModuleAssemblies
+            .Where(name => !name.EndsWith(".Contracts", StringComparison.Ordinal))
+            .ToArray();
+
+        var result = Types.InAssembly(Assembly.Load(Api))
+            .That()
+            .ResideInNamespace($"{Api}.Controllers")
+            .ShouldNot()
+            .HaveDependencyOnAny(moduleInternals)
+            .GetResult();
+
+        Assert.True(
+            result.IsSuccessful,
+            $"Controllers depend on module internals: {string.Join(", ", result.FailingTypeNames ?? [])}");
+    }
+
+    [Fact]
+    public void No_controller_or_action_allows_anonymous_access()
+    {
+        var controllers = Assembly.Load(Api).GetTypes().Where(type => type.IsAssignableTo(typeof(ControllerBase))).ToList();
+        var anonymous = controllers
+            .SelectMany(controller => controller.GetMethods().Cast<MemberInfo>().Append(controller))
+            .Where(member => member.GetCustomAttributes(true).OfType<IAllowAnonymous>().Any());
+
+        Assert.NotEmpty(controllers);
+        Assert.Empty(anonymous);
     }
 
     [Fact]

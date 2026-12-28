@@ -83,8 +83,12 @@ public class JobsTests(SqlServerFixture fixture) : IClassFixture<SqlServerFixtur
     }
 
     private static async Task<bool> HasAppliedMigrationsAsync(string connectionString) =>
-        await ScalarAsync(connectionString, "SELECT COUNT(*) FROM sys.tables WHERE name = N'__EFMigrationsHistory' AND SCHEMA_NAME(schema_id) = N'learning'") == 1
-        && await ScalarAsync(connectionString, "SELECT COUNT(*) FROM [learning].[__EFMigrationsHistory]") > 0;
+        await HasAppliedMigrationsAsync(connectionString, "learning")
+        && await HasAppliedMigrationsAsync(connectionString, "identity");
+
+    private static async Task<bool> HasAppliedMigrationsAsync(string connectionString, string schema) =>
+        await ScalarAsync(connectionString, $"SELECT COUNT(*) FROM sys.tables WHERE name = N'__EFMigrationsHistory' AND SCHEMA_NAME(schema_id) = N'{schema}'") == 1
+        && await ScalarAsync(connectionString, $"SELECT COUNT(*) FROM [{schema}].[__EFMigrationsHistory]") > 0;
 
     private static async Task<int> ScalarAsync(string connectionString, string sql)
     {

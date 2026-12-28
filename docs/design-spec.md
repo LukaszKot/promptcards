@@ -53,7 +53,7 @@ User 1─* AuditEntry (every content change, with its actor: UI, or MCP client n
 
 | Entity | Key attributes | Rules |
 |---|---|---|
-| User | Entra object id, display name, time zone, day-start hour (default 4), default deck | One per Entra account. The first sign-in creates the user, a "Default" deck and a "Default" preset. |
+| User | Entra object id (the key), display name, time zone (default UTC), day-start hour (default 4), default deck | One per Entra account. The first sign-in creates the user. A "Default" deck and a "Default" preset appear shortly after it, not within it, so clients must tolerate their absence. |
 | Deck | Name, parent, preset, description, created, deleted | Names are unique among siblings. Deleting a deck moves it and its cards to Trash (§4.5). |
 | Preset | Name, options (§5.2), FSRS parameters, desired retention | The Default preset can't be deleted. Deleting a preset moves its decks to Default. |
 | Card | Deck, type, fields, tags, source (UI or MCP client), created, updated, deleted | Types are fixed (§4.1). |
@@ -161,7 +161,7 @@ The scheduler is a pure, deterministic .NET library, `PromptCards.Scheduling`. I
 | `suspended`, `buriedUntil`, `flag` (0–7) | Overrides. Burying ends at the next day start. |
 
 **Day model:**
-- The *study day* starts at the user's day-start hour (default 04:00) in the user's time zone.
+- The *study day* starts at the user's day-start hour (0–23, default 04:00) in the user's time zone.
 - `dayNumber = floor((local time − dayStartHour) / 1 day)`. Elapsed days for FSRS are differences of day numbers, as in Anki, and never less than 0.
 - **Clock changes:** if the day-start hour is skipped, the study day starts when the clock jumps. If it occurs twice, the study day starts at the first one.
 - **Learn-ahead limit:** 20 minutes.
@@ -497,8 +497,8 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
  React web (SWA) ──┐
  Swift iOS app ────┼── HTTPS ──► PromptCards API (.NET 11, container app, scale to zero)
  MCP clients ──────┘              ├─ REST /api/*          (clients)
- (Claude, …)                      ├─ MCP  /mcp            (AI clients; layer over the same application services)
-                                  ├─ Application services (cards, decks, study, stats; permissions checked here once)
+ (Claude, …)                      ├─ MCP  /mcp            (AI clients; layer over the same commands and queries)
+                                  ├─ Commands and queries (cards, decks, study, stats; permissions checked here once)
                                   ├─ PromptCards.Scheduling (pure FSRS-6 + steps + fuzz + load balancer)
                                   └─ EF Core ─► Azure SQL (serverless)
                                      Blob Storage (media)  ◄─ signed URLs
@@ -512,6 +512,8 @@ The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). E
 - **Stats**: the statistics in §8.2 except Card info. It reads Learning through queries in `Learning.Contracts`.
 - **Media**: media records, Blob Storage and signed URLs
 - **Identity**: users and registered MCP clients
+
+Use cases are commands and queries sent through Mediator. Their messages are in `Contracts` and their handlers in `Application`, and a pipeline behavior in the API saves after each successful command ([ADR-0010](adr/0010-commands-and-queries-through-mediator.md)).
 
 When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset.
 
@@ -529,6 +531,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 
 | Resource | Endpoints |
 |---|---|
+| Me | `GET /api/me`, `PATCH /api/me` (time zone) |
 | Decks | `GET/POST /api/decks`, `PATCH/DELETE /api/decks/{id}` |
 | Presets | `GET/POST /api/presets`, `PATCH/DELETE /api/presets/{id}` |
 | Cards | `GET /api/cards?q=…`, `POST /api/cards` (batch), `GET/PATCH/DELETE /api/cards/{id}`, `POST /api/cards/preview` (renders and reports which prompts would reset) |
@@ -543,7 +546,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 
 | Table | Notes |
 |---|---|
-| `Users` | `EntraObjectId` unique, `TimeZone`, `DayStartHour` |
+| `Users` | In the `identity` schema. `Id` is the Entra object id and the `UserId` of every user-owned row. `DisplayName`, `TimeZone` (IANA name), `DayStartHour` |
 | `Decks` | `UserId`, `ParentId`, `Name`, `PresetId`, `DeletedAt` |
 | `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention` |
 | `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldNorm` (indexed, for duplicates), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
@@ -556,7 +559,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | `OutboxMessages` | One per publishing module, in its schema. `Id` (UUIDv7, the message ID), `Type`, `Payload` (JSON), `UserId`, `OccurredAt`, `SentAt`, `Attempts` |
 | `InboxMessages` | One per consuming module, in its schema. `(MessageId, Handler)`, `ProcessedAt` |
 
-- **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. Soft-deleted rows are filtered by default.
+- **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. A query that runs without a user throws. Soft-deleted rows are filtered by default.
 - **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, audit entry). An integration event's outbox row commits with the change that raised it, and a handler's changes commit with its inbox row. Optimistic concurrency uses `RowVersion`.
 - **Schemas and roles:** each module's DbContext uses its own schema and keeps its migrations history there (`learning.__EFMigrationsHistory`). The Jobs identity `id-promptcards-jobs` is `db_owner`, granted by platform, because it runs the migrations. Learning's first migration adds the API identity `id-promptcards-api` to `db_datareader` and `db_datawriter`, so the API can't change the schema.
 
@@ -569,7 +572,7 @@ These follow the portfolio platform conventions in `../platform` and the TaskHiv
 | Hosting | Azure, same subscription as the other portfolio apps. Own repo, own resource group `rg-promptcards`, own Terraform. The API and Jobs run as container apps in the shared Container Apps environment (platform ADR-0004, proposed). The API scales to zero (`minReplicas = 0`, `maxReplicas = 1`) and is woken by an HTTP request or a message in the integration events queue. Images are kept in GHCR. See [ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md). |
 | Infrastructure as code | Terraform in `infra/main` only. It runs only in GitHub Actions with OIDC: plan on PRs, apply on merge to `main`. There's no bootstrap in this repo: the resource group, the Terraform state container (in platform's state account) and the CI identity come from platform's bootstrap (platform ADR-0007). Identifiers live in GitHub Actions secrets, because the repo's logs are public. See `infra/README.md`. |
 | Region | EU: Poland Central, with West Europe where a service isn't available there |
-| Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations: API, web SPA and iOS public client. MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
+| Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations (API, web SPA and iOS public client) and its own user flow: email with password, or Apple, with sign-up off. The API validates the tokens itself and requires the `access_as_user` scope on every `/api/*` route. See [ADR-0009](adr/0009-identity-registrations-users-and-isolation.md). MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
 | Database | A free-tier Azure SQL serverless database on the shared platform server (platform ADR-0005), with `freeLimitExhaustionBehavior = BillOverUsage`, so overage is billed and the database stays online. Entra managed identity only (`Authentication=Active Directory Managed Identity`, connection string `ConnectionStrings__PromptCards`). Migrations run as a manually triggered Container Apps Job, which CI starts and waits for before it rolls out the API. If the job fails, the old revision keeps running, so migrations must stay backward compatible with it. The estimated load is about 23 of the 27.8 free vCore-hours a month ([ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md)). Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
 | Messaging | One Azure Service Bus namespace (Basic) in `rg-promptcards` with one queue, `integration-events`. Entra managed identity only: SAS is off, and the API's identity has its roles on the queue alone. Expected cost is at most $0.05 a month. See [ADR-0007](adr/0007-service-bus-integration-events.md). |
 | Media | Blob Storage (private), with short-lived signed URLs (24 h in packs). Soft delete 7 days. |
@@ -618,6 +621,8 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-27 | PA-221, ADR-0010 (accepted): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
+| 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The day-start hour is a whole hour from 0 to 23. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §5.1, §9.2, §9.3, §9.4 |
 | 2026-12-27 | PA-211, ADR-0003 (accepted): packs for later days assume nothing has been studied, and each adds its own day's batch. Past depth 3, a prompt leaves the session until the client gets fresh outcomes. A replay rewrites the stored states, but never what happened. An undo goes through the outbox once the answer has been sent, so a lost response can't bring the answer back. | §2, §6.1, §6.2, §6.4 |
 | 2026-12-27 | PA-212, ADR-0004 (accepted): the reset rule compares the old and new content rendered with the current renderer, so the content hash is no longer stored and renderer upgrades never reset a prompt. Whitespace inside code blocks counts as content. Raw HTML is shown as text instead of being stripped. Images load only from `media:` URLs. | §2, §4.2, §4.4, §9.3 |
 | 2026-12-27 | PA-224: the queue gathers interday learning before reviews, as Anki's source does; the spec had it the other way round. A prompt in intraday learning buries its siblings. Added how done counts roll up, the random order that is stable within a day, which preset sets the mixes, and that the counts are what is in the queue. | §5.7 |

@@ -1,14 +1,56 @@
+using System.Security.Claims;
+
+using Mediator;
+
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+
+using PromptCards.Api;
+using PromptCards.Api.Filters;
+using PromptCards.Identity.Infrastructure;
 using PromptCards.Learning.Infrastructure;
 using PromptCards.Messaging;
 
+const string ApiUserPolicy = "ApiUser";
+const string ApiScope = "access_as_user";
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers(options => options.Filters.Add<UserFilter>());
+builder.Services.AddMediator((MediatorOptions options) =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
+});
 builder.Services.AddHealthChecks();
 builder.Services.AddPromptCardsMessaging(builder.Configuration);
+builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddLearningModule(builder.Configuration);
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        builder.Configuration.Bind("Authentication", options);
+        options.MapInboundClaims = false;
+    });
+builder.Services
+    .AddAuthorizationBuilder()
+    .AddPolicy(ApiUserPolicy, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireAssertion(context => context.User.FindFirstValue("scp")?.Split(' ').Contains(ApiScope) == true));
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 
 var app = builder.Build();
 
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapHealthChecks("/health");
+
+app.MapControllers().RequireAuthorization(ApiUserPolicy);
 
 app.Run();

@@ -35,6 +35,10 @@ env:
   TF_VAR_container_apps_environment_id: ${{ secrets.CONTAINER_APPS_ENVIRONMENT_ID }}
   TF_VAR_sql_server_fqdn: ${{ secrets.SQL_SERVER_FQDN }}
   TF_VAR_sql_database_name: ${{ vars.SQL_DATABASE_NAME }}
+  TF_VAR_external_id_tenant_id: ${{ secrets.EXTERNAL_ID_TENANT_ID }}
+  TF_VAR_external_id_authority: ${{ secrets.EXTERNAL_ID_AUTHORITY }}
+  TF_VAR_external_id_ci_client_id: ${{ secrets.EXTERNAL_ID_CI_CLIENT_ID }}
+  TF_VAR_apple_identity_provider_id: ${{ secrets.EXTERNAL_ID_APPLE_PROVIDER_ID }}
 
 jobs:
   terraform:

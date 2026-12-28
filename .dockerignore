@@ -4,3 +4,6 @@
 .github/
 docs/
 tests/
+src/Hosts/*.UnitTests/
+src/Modules/*/*.UnitTests/
+src/BuildingBlocks/*.UnitTests/

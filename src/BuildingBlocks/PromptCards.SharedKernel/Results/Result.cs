@@ -1,12 +1,12 @@
 namespace PromptCards.SharedKernel.Results;
 
-public sealed class Result
+public class Result
 {
     private static readonly Result Succeeded = new(null);
 
     private readonly Error? _error;
 
-    private Result(Error? error) => _error = error;
+    protected Result(Error? error) => _error = error;
 
     public bool IsSuccess => _error is null;
 

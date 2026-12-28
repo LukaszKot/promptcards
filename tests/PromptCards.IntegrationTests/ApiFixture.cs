@@ -1,8 +1,15 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Images;
-using DotNet.Testcontainers.Networks;
 
+using Microsoft.Data.SqlClient;
+
+using Testcontainers.MsSql;
 using Testcontainers.ServiceBus;
 
 namespace PromptCards.IntegrationTests;
@@ -10,23 +17,44 @@ namespace PromptCards.IntegrationTests;
 public sealed class ApiFixture : IAsyncLifetime
 {
     public const string QueueName = "api";
+    public const string AllowedOrigin = "https://web.example.test";
 
+    public static readonly TestUser Ada = new(Guid.NewGuid(), "Ada Lovelace");
+    public static readonly TestUser Grace = new(Guid.NewGuid(), "Grace Hopper");
+    public static readonly TestUser Katherine = new(Guid.NewGuid(), "Katherine Johnson");
+    public static readonly TestUser Margaret = new(Guid.NewGuid(), "Margaret Hamilton");
+    public static readonly TestUser Dorothy = new(Guid.NewGuid(), "Dorothy Vaughan");
+
+    private static readonly TestUser[] Users = [Ada, Grace, Katherine, Margaret, Dorothy];
+
+    private const string Database = "promptcards";
+    private const string Audience = "promptcards-api-test";
     private const string ServiceBusAlias = "servicebus";
+    private const string IssuerAlias = "issuer";
+    private const int IssuerPort = 8080;
     private const int ApiPort = 8080;
 
-    private readonly INetwork _network;
+    private readonly SqlServerFixture _sqlServer = new();
     private readonly ServiceBusContainer _serviceBus;
+    private readonly IContainer _issuer;
     private readonly IFutureDockerImage _apiImage;
     private IContainer? _api;
 
     public ApiFixture()
     {
-        _network = new NetworkBuilder().Build();
         _serviceBus = new ServiceBusBuilder("mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1")
             .WithAcceptLicenseAgreement(true)
             .WithConfig(Path.Combine(AppContext.BaseDirectory, "servicebus-config.json"))
-            .WithNetwork(_network)
+            .WithMsSqlContainer(_sqlServer.Network, _sqlServer.Container, SqlServerFixture.SqlServerAlias, MsSqlBuilder.DefaultPassword)
             .WithNetworkAliases(ServiceBusAlias)
+            .Build();
+        _issuer = new ContainerBuilder("ghcr.io/navikt/mock-oauth2-server:8.0.1")
+            .WithNetwork(_sqlServer.Network)
+            .WithNetworkAliases(IssuerAlias)
+            .WithPortBinding(IssuerPort, true)
+            .WithEnvironment("JSON_CONFIG", IssuerConfig())
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =>
+                r.ForPort(IssuerPort).ForPath("/default/.well-known/openid-configuration")))
             .Build();
         _apiImage = new ImageFromDockerfileBuilder()
             .WithDockerfileDirectory(CommonDirectoryPath.GetGitDirectory(), string.Empty)
@@ -35,6 +63,44 @@ public sealed class ApiFixture : IAsyncLifetime
     }
 
     public string ServiceBusConnectionString => _serviceBus.GetConnectionString();
+
+    public string DatabaseConnectionString =>
+        new SqlConnectionStringBuilder(_sqlServer.ConnectionString) { InitialCatalog = Database }.ConnectionString;
+
+    public HttpClient CreateClient() =>
+        new() { BaseAddress = new Uri($"http://{_api!.Hostname}:{_api.GetMappedPublicPort(ApiPort)}") };
+
+    public async Task<HttpClient> CreateClientAsync(TestUser user)
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(user.TokenKey));
+
+        return client;
+    }
+
+    public async Task<string> TokenAsync(string tokenKey)
+    {
+        using var http = new HttpClient();
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"http://{_issuer.Hostname}:{_issuer.GetMappedPublicPort(IssuerPort)}/default/token")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "client_credentials",
+                ["client_id"] = "promptcards-integration-tests",
+                ["client_secret"] = "test-secret",
+                ["scope"] = tokenKey,
+            }),
+        };
+        request.Headers.Host = $"{IssuerAlias}:{IssuerPort}";
+
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(TestContext.Current.CancellationToken);
+
+        return token!.AccessToken;
+    }
 
     public async Task<string> ApiLogsAsync()
     {
@@ -45,12 +111,18 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await _network.CreateAsync();
-        await Task.WhenAll(_serviceBus.StartAsync(), _apiImage.CreateAsync());
+        var createApiImage = _apiImage.CreateAsync();
+        await _sqlServer.InitializeAsync();
+        await Task.WhenAll(_serviceBus.StartAsync(), _issuer.StartAsync(), createApiImage, MigrateAsync());
 
         _api = new ContainerBuilder(_apiImage)
-            .WithNetwork(_network)
+            .WithNetwork(_sqlServer.Network)
             .WithPortBinding(ApiPort, true)
+            .WithEnvironment("Authentication__Authority", $"http://{IssuerAlias}:{IssuerPort}/default")
+            .WithEnvironment("Authentication__Audience", Audience)
+            .WithEnvironment("Authentication__RequireHttpsMetadata", "false")
+            .WithEnvironment("Cors__AllowedOrigins__0", AllowedOrigin)
+            .WithEnvironment("ConnectionStrings__PromptCards", _sqlServer.NetworkConnectionString(Database))
             .WithEnvironment(
                 "ServiceBus__ConnectionString",
                 $"Endpoint=sb://{ServiceBusAlias};SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;")
@@ -68,8 +140,72 @@ public sealed class ApiFixture : IAsyncLifetime
             await _api.DisposeAsync();
         }
 
+        await _issuer.DisposeAsync();
         await _serviceBus.DisposeAsync();
         await _apiImage.DisposeAsync();
-        await _network.DisposeAsync();
+        await _sqlServer.DisposeAsync();
     }
+
+    private async Task MigrateAsync()
+    {
+        await using var migrate = new ContainerBuilder(_sqlServer.JobsImage)
+            .WithNetwork(_sqlServer.Network)
+            .WithCommand("migrate")
+            .WithEnvironment("ConnectionStrings__PromptCards", _sqlServer.NetworkConnectionString(Database))
+            .Build();
+        await migrate.StartAsync();
+        if (await migrate.GetExitCodeAsync() != 0)
+        {
+            var (stdout, stderr) = await migrate.GetLogsAsync();
+            throw new InvalidOperationException($"The migrations failed.\n{stdout}\n{stderr}");
+        }
+    }
+
+    private static string IssuerConfig() => JsonSerializer.Serialize(new
+    {
+        interactiveLogin = false,
+        tokenCallbacks = new[]
+        {
+            new
+            {
+                issuerId = "default",
+                tokenExpiry = 3600,
+                requestMappings = Users.Select(user => Mapping(user.TokenKey, Claims(user)))
+                    .Append(Mapping(TokenKey.WrongAudience, Claims(Ada, ("aud", new[] { "another-app" }))))
+                    .Append(Mapping(TokenKey.WrongIssuer, Claims(Ada, ("iss", "https://another.example.test"))))
+                    .Append(Mapping(TokenKey.Expired, Claims(Ada, ("nbf", 1_600_000_000), ("exp", 1_600_003_600))))
+                    .Append(Mapping(TokenKey.NoObjectId, Claims(Ada, ("oid", null))))
+                    .Append(Mapping(TokenKey.EmptyObjectId, Claims(Ada, ("oid", Guid.Empty))))
+                    .Append(Mapping(TokenKey.NoScope, Claims(Ada, ("scp", null))))
+                    .Append(Mapping(TokenKey.AnotherScope, Claims(Ada, ("scp", "another_scope")))),
+            },
+        },
+    });
+
+    private static object Mapping(string tokenKey, Dictionary<string, object> claims) =>
+        new { requestParam = "scope", match = tokenKey, claims };
+
+    private static Dictionary<string, object> Claims(TestUser user, params (string Name, object? Value)[] changes)
+    {
+        var claims = new Dictionary<string, object>
+        {
+            ["sub"] = user.Id,
+            ["oid"] = user.Id,
+            ["name"] = user.Name,
+            ["aud"] = new[] { Audience },
+            ["scp"] = "access_as_user",
+        };
+        foreach (var (name, value) in changes)
+        {
+            claims.Remove(name);
+            if (value is not null)
+            {
+                claims[name] = value;
+            }
+        }
+
+        return claims;
+    }
+
+    private sealed record TokenResponse([property: JsonPropertyName("access_token")] string AccessToken);
 }

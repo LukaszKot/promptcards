@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/PromptCards.Messaging/PromptCards.Messaging.csproj" />
+    <ProjectReference Include="../PromptCards.Identity.Application/PromptCards.Identity.Application.csproj" />
+  </ItemGroup>
+
+</Project>

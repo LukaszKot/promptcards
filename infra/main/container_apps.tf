@@ -79,6 +79,26 @@ resource "azurerm_container_app" "api" {
         name  = "ServiceBus__ClientId"
         value = sensitive(azurerm_user_assigned_identity.api.client_id)
       }
+
+      env {
+        name  = "Authentication__Authority"
+        value = "${trimsuffix(var.external_id_authority, "/")}/${var.external_id_tenant_id}/v2.0"
+      }
+
+      env {
+        name  = "Authentication__Audience"
+        value = sensitive(azuread_application.api.client_id)
+      }
+
+      env {
+        name  = "Cors__AllowedOrigins__0"
+        value = local.web_origin
+      }
+
+      env {
+        name  = "Cors__AllowedOrigins__1"
+        value = "http://localhost:5173"
+      }
     }
 
     http_scale_rule {
