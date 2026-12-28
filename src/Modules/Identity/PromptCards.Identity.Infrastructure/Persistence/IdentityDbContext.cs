@@ -14,6 +14,8 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<McpClient> McpClients => Set<McpClient>();
+
     private UserId CurrentUserId => userContext.Id;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -31,6 +33,18 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             user.Property(u => u.DayStartHour).HasConversion(hour => hour.Value, value => DayStartHour.Create(value).Value);
             user.HasQueryFilter("User", u => u.Id == CurrentUserId);
             user.Ignore(u => u.DomainEvents);
+        });
+        modelBuilder.Entity<McpClient>(client =>
+        {
+            client.ToTable("McpClients");
+            client.HasKey(c => c.Id);
+            client.Property(c => c.Id).HasConversion(id => id.Value, value => McpClientId.Create(value).Value).ValueGeneratedNever();
+            client.Property(c => c.UserId).HasConversion(id => id.Value, value => new UserId(value));
+            client.Property(c => c.ClientId).HasMaxLength(512);
+            client.Property(c => c.Name).HasMaxLength(256);
+            client.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+            client.HasIndex(c => new { c.UserId, c.ClientId }).IsUnique();
+            client.HasQueryFilter("User", c => c.UserId == CurrentUserId);
         });
         modelBuilder.ApplyOutbox();
     }

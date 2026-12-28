@@ -16,7 +16,7 @@ public sealed class CreateDefaultDeckAndPreset(ILearningDbContext db, UserContex
         {
             var preset = Preset.CreateDefault(user.Id);
             db.Presets.Add(preset);
-            db.Decks.Add(Deck.CreateDefault(user.Id, preset));
+            db.Decks.Add(Deck.CreateDefault(user.Id, preset, integrationEvent.OccurredAt));
         }
 
         return Result.Success();

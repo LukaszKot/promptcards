@@ -8,4 +8,6 @@ namespace PromptCards.Identity.Application;
 public interface IIdentityDbContext : IUnitOfWork
 {
     DbSet<User> Users { get; }
+
+    DbSet<McpClient> McpClients { get; }
 }

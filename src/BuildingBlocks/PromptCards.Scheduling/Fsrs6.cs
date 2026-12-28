@@ -11,6 +11,8 @@ public static class Fsrs6
         0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542,
     ];
 
+    public static IReadOnlyList<double> DefaultParameters { get; } = Array.AsReadOnly(W);
+
     private static readonly double Factor = Math.Pow(0.9, -1 / W[20]) - 1;
 
     public static double Retrievability(int elapsedDays, double stability) =>

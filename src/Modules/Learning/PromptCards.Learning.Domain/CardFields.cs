@@ -1,0 +1,25 @@
+using System.Security.Cryptography;
+using System.Text;
+
+namespace PromptCards.Learning.Domain;
+
+public sealed record CardFields
+{
+    public string? Front { get; init; }
+
+    public string? Back { get; init; }
+
+    public string? Text { get; init; }
+
+    public string? Extra { get; init; }
+
+    public bool AddReverse { get; init; }
+
+    public byte[] HashFirstField(CardType type)
+    {
+        var firstField = (type == CardType.Cloze ? Text : Front) ?? "";
+        var words = firstField.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+        return SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(' ', words).ToUpperInvariant()));
+    }
+}

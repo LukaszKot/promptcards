@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 using PromptCards.Learning.Application;
 using PromptCards.Learning.Domain;
@@ -12,40 +14,160 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
 {
     public const string Schema = "learning";
 
+    private const string LiveRows = "[DeletedAt] IS NULL";
+    private const string DefaultRows = "[IsDefault] = 1";
+    private const string RowVersion = "RowVersion";
+    private const int EnumLength = 30;
+
     public DbSet<Deck> Decks => Set<Deck>();
 
     public DbSet<Preset> Presets => Set<Preset>();
 
+    public DbSet<Card> Cards => Set<Card>();
+
+    public DbSet<Prompt> Prompts => Set<Prompt>();
+
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
+    public IQueryable<ReviewEvent> ReviewEvents => Set<ReviewEvent>();
+
     private UserId CurrentUserId => userContext.Id;
+
+    public void Append(ReviewEvent reviewEvent) => Set<ReviewEvent>().Add(reviewEvent);
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
-        modelBuilder.Entity<Preset>(preset =>
-        {
-            preset.ToTable("Presets");
-            preset.HasKey(p => p.Id);
-            preset.Property(p => p.Id).HasConversion(id => id.Value, value => PresetId.Create(value).Value).ValueGeneratedNever();
-            preset.Property(p => p.UserId).HasConversion(id => id.Value, value => new UserId(value));
-            preset.Property(p => p.Name).HasMaxLength(200);
-            preset.HasIndex(p => p.UserId);
-            preset.HasQueryFilter("User", p => p.UserId == CurrentUserId);
-            preset.Ignore(p => p.DomainEvents);
-        });
-        modelBuilder.Entity<Deck>(deck =>
-        {
-            deck.ToTable("Decks");
-            deck.HasKey(d => d.Id);
-            deck.Property(d => d.Id).HasConversion(id => id.Value, value => DeckId.Create(value).Value).ValueGeneratedNever();
-            deck.Property(d => d.UserId).HasConversion(id => id.Value, value => new UserId(value));
-            deck.Property(d => d.Name).HasMaxLength(200);
-            deck.Property(d => d.PresetId).HasConversion(id => id.Value, value => PresetId.Create(value).Value);
-            deck.HasOne<Preset>().WithMany().HasForeignKey(d => d.PresetId).OnDelete(DeleteBehavior.Restrict);
-            deck.HasIndex(d => d.UserId);
-            deck.HasQueryFilter("User", d => d.UserId == CurrentUserId);
-            deck.HasQueryFilter("SoftDelete", d => d.DeletedAt == null);
-            deck.Ignore(d => d.DomainEvents);
-        });
+        modelBuilder.Entity<Preset>(ConfigurePreset);
+        modelBuilder.Entity<Deck>(ConfigureDeck);
+        modelBuilder.Entity<Card>(ConfigureCard);
+        modelBuilder.Entity<CardTag>(ConfigureCardTag);
+        modelBuilder.Entity<Prompt>(ConfigurePrompt);
+        modelBuilder.Entity<ReviewEvent>(ConfigureReviewEvent);
+        modelBuilder.Entity<AuditEntry>(ConfigureAuditEntry);
         modelBuilder.ApplyInbox();
+    }
+
+    private void ConfigurePreset(EntityTypeBuilder<Preset> preset)
+    {
+        preset.ToTable("Presets");
+        preset.HasKey(p => p.Id);
+        preset.Property(p => p.Id).HasConversion(id => id.Value, value => PresetId.Create(value).Value).ValueGeneratedNever();
+        preset.Property(p => p.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        preset.Property(p => p.Name).HasMaxLength(200);
+        preset.ComplexProperty(p => p.Options, options => options.ToJson("OptionsJson"));
+        preset.PrimitiveCollection(p => p.FsrsParams);
+        preset.HasIndex(p => p.UserId);
+        preset.HasIndex(p => p.UserId, "IX_Presets_UserId_Default").IsUnique().HasFilter(DefaultRows);
+        preset.HasQueryFilter("User", p => p.UserId == CurrentUserId);
+        preset.Ignore(p => p.DomainEvents);
+    }
+
+    private void ConfigureDeck(EntityTypeBuilder<Deck> deck)
+    {
+        deck.ToTable("Decks");
+        deck.HasKey(d => d.Id);
+        deck.Property(d => d.Id).HasConversion(id => id.Value, value => DeckId.Create(value).Value).ValueGeneratedNever();
+        deck.Property(d => d.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        deck.Property(d => d.ParentId).HasConversion(id => id!.Value, value => DeckId.Create(value).Value);
+        deck.Property(d => d.Name).HasMaxLength(200);
+        deck.Property(d => d.PresetId).HasConversion(id => id.Value, value => PresetId.Create(value).Value);
+        deck.HasOne<Preset>().WithMany().HasForeignKey(d => d.PresetId).OnDelete(DeleteBehavior.Restrict);
+        deck.HasOne<Deck>().WithMany().HasForeignKey(d => d.ParentId).OnDelete(DeleteBehavior.Restrict);
+        deck.HasIndex(d => d.UserId);
+        deck.HasIndex(d => d.UserId, "IX_Decks_UserId_Default").IsUnique().HasFilter(DefaultRows);
+        deck.HasIndex(d => new { d.UserId, d.ParentId, d.Name }).IsUnique().HasFilter(LiveRows);
+        deck.HasQueryFilter("User", d => d.UserId == CurrentUserId);
+        deck.HasQueryFilter("SoftDelete", d => d.DeletedAt == null);
+        deck.Ignore(d => d.DomainEvents);
+    }
+
+    private void ConfigureCard(EntityTypeBuilder<Card> card)
+    {
+        card.ToTable("Cards");
+        card.HasKey(c => c.Id);
+        card.Property(c => c.Id).HasConversion(id => id.Value, value => CardId.Create(value).Value).ValueGeneratedNever();
+        card.Property(c => c.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        card.Property(c => c.DeckId).HasConversion(id => id.Value, value => DeckId.Create(value).Value);
+        card.ComplexProperty(c => c.Fields, fields => fields.ToJson("FieldsJson"));
+        card.Property(c => c.FirstFieldHash).HasMaxLength(32).IsFixedLength();
+        card.Property<byte[]>(RowVersion).IsRequired().IsRowVersion();
+        card.HasOne<Deck>().WithMany().HasForeignKey(c => c.DeckId).OnDelete(DeleteBehavior.Restrict);
+        card.HasIndex(c => new { c.UserId, c.Type, c.FirstFieldHash });
+        card.HasQueryFilter("User", c => c.UserId == CurrentUserId);
+        card.HasQueryFilter("SoftDelete", c => c.DeletedAt == null);
+        card.Ignore(c => c.DomainEvents);
+    }
+
+    private void ConfigureCardTag(EntityTypeBuilder<CardTag> cardTag)
+    {
+        cardTag.ToTable("CardTags");
+        cardTag.HasKey(t => new { t.CardId, t.Tag });
+        cardTag.Property(t => t.CardId).HasConversion(id => id.Value, value => CardId.Create(value).Value);
+        cardTag.Property(t => t.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        cardTag.Property(t => t.Tag).HasMaxLength(200);
+        cardTag.HasOne(t => t.Card).WithMany(c => c.Tags).HasForeignKey(t => t.CardId).OnDelete(DeleteBehavior.Cascade);
+        cardTag.HasIndex(t => new { t.UserId, t.Tag });
+        cardTag.HasQueryFilter("User", t => t.UserId == CurrentUserId);
+        cardTag.HasQueryFilter("SoftDelete", t => t.Card.DeletedAt == null);
+    }
+
+    private void ConfigurePrompt(EntityTypeBuilder<Prompt> prompt)
+    {
+        prompt.ToTable("Prompts");
+        prompt.HasKey(p => p.Id);
+        prompt.Property(p => p.Id).HasConversion(id => id.Value, value => PromptId.Create(value).Value).ValueGeneratedNever();
+        prompt.Property(p => p.CardId).HasConversion(id => id.Value, value => CardId.Create(value).Value);
+        prompt.Property(p => p.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        prompt.Property<byte[]>(RowVersion).IsRequired().IsRowVersion();
+        prompt.HasOne(p => p.Card).WithMany().HasForeignKey(p => p.CardId).OnDelete(DeleteBehavior.Cascade);
+        prompt.HasIndex(p => new { p.UserId, p.Suspended, p.State, p.DueAt });
+        prompt.HasIndex(p => new { p.CardId, p.Ordinal }).IsUnique();
+        prompt.HasQueryFilter("User", p => p.UserId == CurrentUserId);
+        prompt.HasQueryFilter("SoftDelete", p => p.Card.DeletedAt == null);
+    }
+
+    private void ConfigureReviewEvent(EntityTypeBuilder<ReviewEvent> reviewEvent)
+    {
+        reviewEvent.ToTable("ReviewEvents");
+        reviewEvent.HasKey(e => e.Id);
+        reviewEvent.Property(e => e.Id).HasConversion(id => id.Value, value => ReviewEventId.Create(value).Value).ValueGeneratedNever();
+        reviewEvent.Property(e => e.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        reviewEvent.Property(e => e.PromptId).HasConversion(id => id.Value, value => PromptId.Create(value).Value);
+        reviewEvent.Property(e => e.Reason).HasMaxLength(50);
+        reviewEvent.Property(e => e.DeviceId).HasMaxLength(100);
+        reviewEvent.Property(e => e.ClientEventId).HasConversion(id => id!.Value, value => ClientEventId.Create(value).Value);
+        reviewEvent.HasOne<Prompt>().WithMany().HasForeignKey(e => e.PromptId).OnDelete(DeleteBehavior.Cascade);
+        reviewEvent.HasIndex(e => new { e.PromptId, e.AnsweredAt });
+        reviewEvent.HasIndex(e => new { e.UserId, e.ClientEventId }).IsUnique();
+        reviewEvent.HasQueryFilter("User", e => e.UserId == CurrentUserId);
+
+        foreach (var property in reviewEvent.Metadata.GetDeclaredProperties())
+        {
+            property.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
+        }
+
+        reviewEvent.ComplexProperty(e => e.StateBefore, state => state.ToJson("StateBeforeJson"));
+        reviewEvent.ComplexProperty(e => e.StateAfter, state => state.ToJson("StateAfterJson"));
+    }
+
+    private void ConfigureAuditEntry(EntityTypeBuilder<AuditEntry> auditEntry)
+    {
+        auditEntry.ToTable("AuditEntries");
+        auditEntry.HasKey(e => e.Id);
+        auditEntry.Property(e => e.Id).HasConversion(id => id.Value, value => AuditEntryId.Create(value).Value).ValueGeneratedNever();
+        auditEntry.Property(e => e.UserId).HasConversion(id => id.Value, value => new UserId(value));
+        auditEntry.Property(e => e.EntityId).HasConversion(id => id.Value, value => AuditedEntityId.Create(value).Value);
+        auditEntry.Property(e => e.ActorId).HasMaxLength(512);
+        auditEntry.Property(e => e.ActorName).HasMaxLength(256);
+        auditEntry.Property(e => e.Action).HasMaxLength(50);
+        auditEntry.Property(e => e.EntityType).HasMaxLength(50);
+        auditEntry.HasIndex(e => new { e.UserId, e.At });
+        auditEntry.HasQueryFilter("User", e => e.UserId == CurrentUserId);
     }
 }

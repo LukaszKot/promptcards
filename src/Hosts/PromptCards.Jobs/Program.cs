@@ -3,10 +3,12 @@ using Microsoft.Extensions.Hosting;
 using PromptCards.Identity.Infrastructure;
 using PromptCards.Jobs;
 using PromptCards.Learning.Infrastructure;
+using PromptCards.Media.Infrastructure;
 
 var builder = Host.CreateApplicationBuilder();
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddLearningModule(builder.Configuration);
+builder.Services.AddMediaModule(builder.Configuration);
 
 using var host = builder.Build();
 

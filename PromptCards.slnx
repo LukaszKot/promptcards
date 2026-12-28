@@ -28,6 +28,12 @@
     <Project Path="src/Modules/Learning/PromptCards.Learning.Infrastructure/PromptCards.Learning.Infrastructure.csproj" />
     <Project Path="src/Modules/Learning/PromptCards.Learning.UnitTests/PromptCards.Learning.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Media/">
+    <Project Path="src/Modules/Media/PromptCards.Media.Application/PromptCards.Media.Application.csproj" />
+    <Project Path="src/Modules/Media/PromptCards.Media.Contracts/PromptCards.Media.Contracts.csproj" />
+    <Project Path="src/Modules/Media/PromptCards.Media.Domain/PromptCards.Media.Domain.csproj" />
+    <Project Path="src/Modules/Media/PromptCards.Media.Infrastructure/PromptCards.Media.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PromptCards.Architecture.Tests/PromptCards.Architecture.Tests.csproj" />
     <Project Path="tests/PromptCards.IntegrationTests/PromptCards.IntegrationTests.csproj" />
