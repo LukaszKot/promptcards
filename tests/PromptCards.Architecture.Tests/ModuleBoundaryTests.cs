@@ -45,6 +45,17 @@ public class ModuleBoundaryTests
 
     [Theory]
     [MemberData(nameof(Modules))]
+    public void Domain_references_no_third_party_library(string module)
+    {
+        var references = Assembly.Load($"PromptCards.{module}.Domain").GetReferencedAssemblies()
+            .Select(reference => reference.Name!)
+            .Where(name => name.Split('.')[0] is not ("PromptCards" or "System" or "netstandard" or "mscorlib"));
+
+        Assert.Empty(references);
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
     public void Domain_ids_have_their_own_types(string module)
     {
         var rawIds = Assembly.Load($"PromptCards.{module}.Domain").GetTypes()
@@ -155,6 +166,7 @@ public class ModuleBoundaryTests
         type.IsAssignableTo(typeof(IAggregateRoot)) ? ["Aggregates"]
         : IsEntity(type) ? ["Entities"]
         : type.IsAssignableTo(typeof(IDomainEvent)) ? ["Events"]
+        : type.IsInterface ? ["Services"]
         : ["Entities", "ValueObjects"];
 
     private static bool IsEntity(Type type) =>

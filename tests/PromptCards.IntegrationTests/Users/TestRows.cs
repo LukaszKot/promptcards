@@ -8,6 +8,7 @@ using PromptCards.Identity.Domain.ValueObjects;
 using PromptCards.Identity.Infrastructure.Persistence;
 using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.Learning.Domain.Entities;
+using PromptCards.Learning.Domain.Services;
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Learning.Infrastructure.Persistence;
 using PromptCards.Media.Domain.Aggregates;
@@ -24,13 +25,11 @@ public static class TestRows
 
     public static readonly DateTimeOffset Now = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
 
-    public static readonly PromptContent Content = new(HtmlFragment.Create("<p>Q</p>").Value, HtmlFragment.Create("<p>A</p>").Value);
-
     public static async Task<int> AddOneOfEachAsync(IServiceProvider services, UserId user)
     {
         var learning = services.GetRequiredService<LearningDbContext>();
         var card = Card(user, (await learning.Decks.SingleAsync()).Id);
-        var prompt = Prompt.Create(card, PromptOrdinal.Create(1).Value, Content, new NewPosition(1)).Value;
+        var prompt = Prompt.Create(card, PromptOrdinal.Create(1).Value, Content(services.GetRequiredService<IHtmlValidator>()), new NewPosition(1)).Value;
         learning.Add(card);
         learning.Add(prompt);
         learning.Append(Answer(prompt, Guid.NewGuid()));
@@ -55,6 +54,9 @@ public static class TestRows
         media.Add(Media(user));
         return await media.SaveChangesAsync();
     }
+
+    public static PromptContent Content(IHtmlValidator html) =>
+        new(HtmlFragment.Create("<p>Q</p>", html).Value, HtmlFragment.Create("<p>A</p>", html).Value);
 
     public static Card Card(UserId user, DeckId deck) => Learning.Domain.Aggregates.Card.Create(
         user, deck, CardType.Basic, new CardFields { Front = "Q", Back = "A" }, [Tag.Create("net::dns").Value], CardSource.Ui, Now);

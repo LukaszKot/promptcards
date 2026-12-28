@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.Learning.Domain.Entities;
 using PromptCards.Learning.Domain.ValueObjects;
+using PromptCards.Learning.Infrastructure.Html;
 using PromptCards.Learning.Infrastructure.Persistence;
 using PromptCards.Media.Infrastructure.Persistence;
 using PromptCards.Scheduling;
@@ -33,7 +34,7 @@ public class DataModelTests(IsolationFixture fixture)
             var expected = new PromptState(
                 PromptPhase.Review, null, TestRows.Now.AddDays(12), 12, new MemoryState(12.5, 4.25), TestRows.Now, 1, 0);
             Assert.Equal(expected, prompt.Schedule.ToPromptState());
-            Assert.Equal(TestRows.Content, prompt.Content);
+            Assert.Equal(TestRows.Content(new AngleSharpHtmlValidator()), prompt.Content);
             Assert.Equal(PromptOverrides.None, prompt.Overrides);
 
             var answer = await db.ReviewEvents.SingleAsync(Cancellation);
