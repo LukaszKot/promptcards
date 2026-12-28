@@ -12,6 +12,6 @@ public sealed class GetMeHandler(IIdentityDbContext db) : IQueryHandler<GetMeQue
     {
         var user = await db.Users.AsNoTracking().SingleAsync(cancellationToken);
 
-        return new Me(user.Id.Value, user.DisplayName, user.TimeZone.Name, user.DayStartHour.Value);
+        return new Me(user.Id.Value, user.DisplayName?.Value, user.TimeZone.Name, user.DayStartHour.Value);
     }
 }

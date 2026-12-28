@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="../../Modules/Identity/PromptCards.Identity.Infrastructure/PromptCards.Identity.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Learning/PromptCards.Learning.Infrastructure/PromptCards.Learning.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Media/PromptCards.Media.Infrastructure/PromptCards.Media.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

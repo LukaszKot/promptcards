@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Identity.Contracts;
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.SharedKernel.Messaging;
 using PromptCards.SharedKernel.Results;
 using PromptCards.SharedKernel.Users;
@@ -16,7 +16,7 @@ public sealed class CreateDefaultDeckAndPreset(ILearningDbContext db, UserContex
         {
             var preset = Preset.CreateDefault(user.Id);
             db.Presets.Add(preset);
-            db.Decks.Add(Deck.CreateDefault(user.Id, preset));
+            db.Decks.Add(Deck.CreateDefault(user.Id, preset, integrationEvent.OccurredAt));
         }
 
         return Result.Success();

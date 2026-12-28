@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../PromptCards.Media.Domain/PromptCards.Media.Domain.csproj" />
+    <ProjectReference Include="../PromptCards.Media.Contracts/PromptCards.Media.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

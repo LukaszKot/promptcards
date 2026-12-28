@@ -16,7 +16,7 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227192251_InitialCreate";
+    public override string LastMigrationId => "20261228111111_AddMcpClients";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,7 +28,38 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("PromptCards.Identity.Domain.User", b =>
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.McpClient", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ClientId")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<DateTimeOffset>("LastUsedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "ClientId")
+                    .IsUnique();
+
+                b.ToTable("McpClients", "identity");
+            });
+
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.User", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -81,6 +112,15 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SentAt", "OccurredAt");
 
                 b.ToTable("OutboxMessages", "identity");
+            });
+
+        modelBuilder.Entity("PromptCards.Identity.Domain.Aggregates.McpClient", b =>
+            {
+                b.HasOne("PromptCards.Identity.Domain.Aggregates.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }

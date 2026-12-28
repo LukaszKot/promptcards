@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
-using PromptCards.Learning.Domain;
+using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Entities;
 using PromptCards.Messaging;
 
 namespace PromptCards.IntegrationTests.Users;
@@ -26,9 +27,13 @@ public class UserFilterModelTests
         Assert.All(entityTypes, entityType => Assert.NotNull(entityType.FindDeclaredQueryFilter("User")));
     }
 
-    [Fact]
-    public void Decks_have_the_soft_delete_filter() =>
-        Assert.NotNull(EntityTypes().Single(entityType => entityType.ClrType == typeof(Deck)).FindDeclaredQueryFilter("SoftDelete"));
+    [Theory]
+    [InlineData(typeof(Deck))]
+    [InlineData(typeof(Card))]
+    [InlineData(typeof(CardTag))]
+    [InlineData(typeof(Prompt))]
+    public void Rows_that_go_to_Trash_have_the_soft_delete_filter(Type type) =>
+        Assert.NotNull(EntityTypes().Single(entityType => entityType.ClrType == type).FindDeclaredQueryFilter("SoftDelete"));
 
     private static List<IEntityType> EntityTypes()
     {
