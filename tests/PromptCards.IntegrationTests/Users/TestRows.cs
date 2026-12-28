@@ -41,7 +41,7 @@ public static class TestRows
         await learning.SaveChangesAsync();
 
         var identity = services.GetRequiredService<IdentityDbContext>();
-        identity.Add(McpClient.Create(user, McpClientId, "Client", Now));
+        identity.Add(McpClient.Create(user, OAuthClientId.Create(McpClientId).Value, "Client", Now));
         await identity.SaveChangesAsync();
 
         var media = services.GetRequiredService<MediaDbContext>();
