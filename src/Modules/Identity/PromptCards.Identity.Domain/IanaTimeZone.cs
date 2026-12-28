@@ -12,7 +12,10 @@ public sealed record IanaTimeZone
 
     public string Name { get; }
 
-    public static Result<IanaTimeZone> Create(string? name) => Unknown;
+    public static Result<IanaTimeZone> Create(string? name) =>
+        !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone) && zone.HasIanaId
+            ? new IanaTimeZone(name)
+            : Unknown;
 
     public override string ToString() => Name;
 }

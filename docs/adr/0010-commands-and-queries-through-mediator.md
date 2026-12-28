@@ -20,6 +20,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 - **Handlers** live in the module's Application project under `Commands/` and `Queries/`. They're public, because the source generator runs in the API host and must see them.
 - **Controllers and filters send messages through `ISender`.** An architecture test fails if a controller depends on anything in a module except its Contracts.
 - **Expected failures** are returned as a `Result`, which the message declares as its response. Exceptions are for bugs and infrastructure faults.
+- **Value objects** check their own rules in a `Create` factory that returns `Result<T>`, as in Tempo. `IanaTimeZone` is the first.
 
 ### Data access and saving
 
@@ -31,7 +32,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 
 ### Differences from Tempo
 
-Tempo also has `Result<T>`, `Result.Combine` and `OnSuccess` for chaining. Nothing here needs them yet, so they come with the first use case that does.
+Tempo also has `Result.Combine` and `OnSuccess` for chaining. Nothing here needs them yet, so they come with the first use case that does.
 
 ## Alternatives Considered
 

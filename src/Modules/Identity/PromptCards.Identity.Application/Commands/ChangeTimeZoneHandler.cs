@@ -3,6 +3,7 @@ using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Identity.Contracts;
+using PromptCards.Identity.Domain;
 using PromptCards.SharedKernel.Results;
 
 namespace PromptCards.Identity.Application.Commands;
@@ -11,8 +12,15 @@ public sealed class ChangeTimeZoneHandler(IIdentityDbContext db) : ICommandHandl
 {
     public async ValueTask<Result> Handle(ChangeTimeZoneCommand command, CancellationToken cancellationToken)
     {
-        var user = await db.Users.SingleAsync(cancellationToken);
+        var timeZone = IanaTimeZone.Create(command.TimeZone);
+        if (timeZone.IsFailure)
+        {
+            return timeZone;
+        }
 
-        return user.ChangeTimeZone(command.TimeZone);
+        var user = await db.Users.SingleAsync(cancellationToken);
+        user.ChangeTimeZone(timeZone.Value);
+
+        return Result.Success();
     }
 }
