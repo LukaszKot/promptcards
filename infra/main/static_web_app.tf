@@ -4,4 +4,8 @@ resource "azurerm_static_web_app" "web" {
   location            = "westeurope"
   sku_tier            = "Free"
   sku_size            = "Free"
+
+  lifecycle {
+    ignore_changes = [repository_branch, repository_url]
+  }
 }
