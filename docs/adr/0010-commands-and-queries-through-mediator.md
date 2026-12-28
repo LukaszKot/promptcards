@@ -21,6 +21,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 - **Controllers and filters send messages through `ISender`.** An architecture test fails if a controller depends on anything in a module except its Contracts.
 - **Expected failures** are returned as a `Result`, which the message declares as its response. Exceptions are for bugs and infrastructure faults.
 - **Value objects** check their own rules in a `Create` factory that returns `Result<T>`, as in Tempo. `IanaTimeZone` is the first.
+- **Handlers and domain code chain steps with `OnSuccess`** (`PromptCards.SharedKernel/Results`), which runs the next step only on success and otherwise carries the error through. Code that acts on the failure itself, such as a controller or `UnitOfWorkBehavior`, checks `IsFailure` instead.
 
 ### Data access and saving
 
@@ -32,7 +33,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 
 ### Differences from Tempo
 
-Tempo also has `Result.Combine` and `OnSuccess` for chaining. Nothing here needs them yet, so they come with the first use case that does.
+Tempo also has `Result.Combine` and more `OnSuccess` overloads (map, next step, async). Nothing here needs them yet, so each comes with the first use case that does.
 
 ## Alternatives Considered
 

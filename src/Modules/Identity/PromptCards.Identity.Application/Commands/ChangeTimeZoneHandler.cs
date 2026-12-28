@@ -12,15 +12,8 @@ public sealed class ChangeTimeZoneHandler(IIdentityDbContext db) : ICommandHandl
 {
     public async ValueTask<Result> Handle(ChangeTimeZoneCommand command, CancellationToken cancellationToken)
     {
-        var timeZone = IanaTimeZone.Create(command.TimeZone);
-        if (timeZone.IsFailure)
-        {
-            return timeZone;
-        }
-
         var user = await db.Users.SingleAsync(cancellationToken);
-        user.ChangeTimeZone(timeZone.Value);
 
-        return Result.Success();
+        return IanaTimeZone.Create(command.TimeZone).OnSuccess(user.ChangeTimeZone);
     }
 }
