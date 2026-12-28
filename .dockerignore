@@ -7,3 +7,5 @@ tests/
 src/Hosts/*.UnitTests/
 src/Modules/*/*.UnitTests/
 src/BuildingBlocks/*.UnitTests/
+openapi/
+web/

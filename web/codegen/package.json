@@ -1,0 +1,12 @@
+{
+  "name": "promptcards-web-codegen",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "generate": "openapi-typescript ../../openapi/v1.json --output ../src/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}
