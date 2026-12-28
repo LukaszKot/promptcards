@@ -27,6 +27,12 @@ VITE_API_BASE_URL=<API URL>
 
 The outputs are described in [`infra/README.md`](../infra/README.md). Sign-in works from `http://localhost:5173/`, which is a registered redirect URI. The service worker runs only in the built app, not in `npm run dev`.
 
+## Deployment
+
+`.github/workflows/web.yml` deploys the app to Azure Static Web Apps: to production on merge to `main`, and to a preview for each PR. Previews show only the sign-in page. See [`infra/README.md`](../infra/README.md#static-web-app).
+
+`public/staticwebapp.config.json` sends unknown paths to `index.html`. Files in `/assets/` have a content hash in their name and are cached for a year. Everything else, including the service worker, is checked with the server on each use.
+
 ## API client
 
 `src/api/schema.d.ts` is generated from `openapi/v1.json`. When the API's contract changes, `OpenApiDocumentTests` fails until that file is updated. From the repo root:
