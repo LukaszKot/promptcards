@@ -9,7 +9,7 @@ public sealed class AuditEntry(AuditEntryId id) : Entity<AuditEntryId>(id)
 
     public required AuditActorType ActorType { get; init; }
 
-    public string? ActorId { get; init; }
+    public ActorId? ActorId { get; init; }
 
     public string? ActorName { get; init; }
 

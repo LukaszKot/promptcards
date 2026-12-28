@@ -163,7 +163,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         auditEntry.Property(e => e.Id).HasConversion(id => id.Value, value => AuditEntryId.Create(value).Value).ValueGeneratedNever();
         auditEntry.Property(e => e.UserId).HasConversion(id => id.Value, value => new UserId(value));
         auditEntry.Property(e => e.EntityId).HasConversion(id => id.Value, value => AuditedEntityId.Create(value).Value);
-        auditEntry.Property(e => e.ActorId).HasMaxLength(512);
+        auditEntry.Property(e => e.ActorId).HasConversion(id => id!.Value, value => ActorId.Create(value).Value).HasMaxLength(ActorId.MaxLength);
         auditEntry.Property(e => e.ActorName).HasMaxLength(256);
         auditEntry.Property(e => e.Action).HasMaxLength(50);
         auditEntry.Property(e => e.EntityType).HasMaxLength(50);
