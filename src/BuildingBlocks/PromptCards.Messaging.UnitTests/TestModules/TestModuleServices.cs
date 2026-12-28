@@ -4,7 +4,7 @@ using Microsoft.Extensions.Hosting;
 
 using PromptCards.SharedKernel.Messaging;
 
-namespace PromptCards.Messaging.Tests.TestModules;
+namespace PromptCards.Messaging.UnitTests.TestModules;
 
 public static class TestModuleServices
 {

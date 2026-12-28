@@ -2,7 +2,7 @@ using PromptCards.Messaging.Outbox;
 using PromptCards.SharedKernel.Domain;
 using PromptCards.SharedKernel.Messaging;
 
-namespace PromptCards.Messaging.Tests.TestModules;
+namespace PromptCards.Messaging.UnitTests.TestModules;
 
 public sealed class WidgetEventMapper : IIntegrationEventMapper<WidgetsDbContext>
 {

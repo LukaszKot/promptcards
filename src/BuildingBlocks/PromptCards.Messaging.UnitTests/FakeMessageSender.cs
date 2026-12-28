@@ -1,6 +1,6 @@
 using PromptCards.Messaging.Outbox;
 
-namespace PromptCards.Messaging.Tests;
+namespace PromptCards.Messaging.UnitTests;
 
 internal sealed class FakeMessageSender : IMessageSender
 {

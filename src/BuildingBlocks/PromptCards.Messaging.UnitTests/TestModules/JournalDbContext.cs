@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace PromptCards.Messaging.Tests.TestModules;
+namespace PromptCards.Messaging.UnitTests.TestModules;
 
 public sealed class JournalDbContext(DbContextOptions<JournalDbContext> options) : DbContext(options)
 {

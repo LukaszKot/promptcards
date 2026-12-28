@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
-using PromptCards.Messaging.Tests.TestModules;
+using PromptCards.Messaging.UnitTests.TestModules;
 
 namespace PromptCards.IntegrationTests.Messaging;
 

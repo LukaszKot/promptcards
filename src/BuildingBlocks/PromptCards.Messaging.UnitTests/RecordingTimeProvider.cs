@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 using Microsoft.Extensions.Time.Testing;
 
-namespace PromptCards.Messaging.Tests;
+namespace PromptCards.Messaging.UnitTests;
 
 internal sealed class RecordingTimeProvider(DateTimeOffset start) : FakeTimeProvider(start)
 {

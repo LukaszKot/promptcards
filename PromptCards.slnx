@@ -2,7 +2,9 @@
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/PromptCards.Messaging/PromptCards.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/PromptCards.Messaging.UnitTests/PromptCards.Messaging.UnitTests.csproj" />
     <Project Path="src/BuildingBlocks/PromptCards.Scheduling/PromptCards.Scheduling.csproj" />
+    <Project Path="src/BuildingBlocks/PromptCards.Scheduling.UnitTests/PromptCards.Scheduling.UnitTests.csproj" />
     <Project Path="src/BuildingBlocks/PromptCards.SharedKernel/PromptCards.SharedKernel.csproj" />
     <Project Path="src/BuildingBlocks/PromptCards.SharedKernel.UnitTests/PromptCards.SharedKernel.UnitTests.csproj" />
   </Folder>
@@ -29,7 +31,5 @@
   <Folder Name="/tests/">
     <Project Path="tests/PromptCards.Architecture.Tests/PromptCards.Architecture.Tests.csproj" />
     <Project Path="tests/PromptCards.IntegrationTests/PromptCards.IntegrationTests.csproj" />
-    <Project Path="tests/PromptCards.Messaging.Tests/PromptCards.Messaging.Tests.csproj" />
-    <Project Path="tests/PromptCards.Scheduling.Tests/PromptCards.Scheduling.Tests.csproj" />
   </Folder>
 </Solution>

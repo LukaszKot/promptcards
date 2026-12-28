@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 
 using Microsoft.Data.SqlClient;
 
-using PromptCards.Messaging.Tests.TestModules;
+using PromptCards.Messaging.UnitTests.TestModules;
 
 namespace PromptCards.IntegrationTests.Users;
 

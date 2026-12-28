@@ -1,6 +1,6 @@
 using Azure.Messaging.ServiceBus;
 
-using PromptCards.Messaging.Tests.TestModules;
+using PromptCards.Messaging.UnitTests.TestModules;
 
 namespace PromptCards.IntegrationTests.Messaging;
 
