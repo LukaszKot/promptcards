@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 using NetArchTest.Rules;
 
+using PromptCards.SharedKernel.Domain;
+
 namespace PromptCards.Architecture.Tests;
 
 // Module projects are named PromptCards.<Module>.<Layer>, and their namespaces follow the project names.
@@ -52,6 +54,18 @@ public class ModuleBoundaryTests
             .Select(property => $"{property.ReflectedType!.Name}.{property.Name}");
 
         Assert.Empty(rawIds);
+    }
+
+    [Theory]
+    [MemberData(nameof(Modules))]
+    public void Domain_types_are_in_the_folder_of_their_kind(string module)
+    {
+        var domain = $"PromptCards.{module}.Domain";
+        var misplaced = Assembly.Load(domain).GetExportedTypes()
+            .Where(type => !FoldersFor(type).Select(folder => $"{domain}.{folder}").Contains(type.Namespace))
+            .Select(type => type.FullName);
+
+        Assert.Empty(misplaced);
     }
 
     [Theory]
@@ -136,6 +150,15 @@ public class ModuleBoundaryTests
 
         Assert.Empty(references);
     }
+
+    private static string[] FoldersFor(Type type) =>
+        type.IsAssignableTo(typeof(IAggregateRoot)) ? ["Aggregates"]
+        : IsEntity(type) ? ["Entities"]
+        : type.IsAssignableTo(typeof(IDomainEvent)) ? ["Events"]
+        : ["Entities", "ValueObjects"];
+
+    private static bool IsEntity(Type type) =>
+        type.BaseType is { IsGenericType: true } baseType && baseType.GetGenericTypeDefinition() == typeof(Entity<>);
 
     private static string ModuleOf(string assemblyName) => assemblyName.Split('.')[1];
 
