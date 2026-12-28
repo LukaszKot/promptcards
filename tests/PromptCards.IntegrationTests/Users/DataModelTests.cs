@@ -27,19 +27,23 @@ public class DataModelTests(IsolationFixture fixture)
         {
             var card = await db.Cards.Include(c => c.Tags).SingleAsync(Cancellation);
             Assert.Equal(new CardFields { Front = "Q", Back = "A" }, card.Fields);
-            Assert.Equal("net::dns", Assert.Single(card.Tags).Tag);
+            Assert.Equal("net::dns", Assert.Single(card.Tags).Tag.Value);
 
             var prompt = await db.Prompts.SingleAsync(Cancellation);
             var expected = new PromptState(
                 PromptPhase.Review, null, TestRows.Now.AddDays(12), 12, new MemoryState(12.5, 4.25), TestRows.Now, 1, 0);
-            Assert.Equal(expected, prompt.ToPromptState());
+            Assert.Equal(expected, prompt.Schedule.ToPromptState());
+            Assert.Equal(new PromptContent("<p>Q</p>", "<p>A</p>"), prompt.Content);
+            Assert.Equal(PromptOverrides.None, prompt.Overrides);
 
             var answer = await db.ReviewEvents.SingleAsync(Cancellation);
-            Assert.Equal(PromptPhase.New, answer.StateBefore!.State);
-            Assert.Equal(1, answer.StateBefore.NewPosition);
+            Assert.Equal(PromptPhase.New, answer.StateBefore!.Schedule.State);
+            Assert.Equal(1, answer.StateBefore.Schedule.NewPosition);
             Assert.Equal(prompt.TakeSnapshot(), answer.StateAfter);
             Assert.Equal(TestRows.McpClientId, (await db.AuditEntries.SingleAsync(Cancellation)).ActorId!.Value);
-            Assert.Equal(1, await db.ReviewEvents.CountAsync(e => e.StateAfter!.ScheduledDays == 12, Cancellation));
+            Assert.Equal(1, await db.ReviewEvents.CountAsync(e => e.StateAfter!.Schedule.ScheduledDays == 12, Cancellation));
+            Assert.Equal(1500, await db.ReviewEvents.SumAsync(e => e.Duration!.Milliseconds, Cancellation));
+            Assert.Equal(1, await db.Prompts.CountAsync(p => p.Schedule.Memory!.Stability > 12 && p.Schedule.Lapses < 1, Cancellation));
             return 0;
         });
     }
@@ -57,7 +61,7 @@ public class DataModelTests(IsolationFixture fixture)
             {
                 UserId = user,
                 PromptId = prompt.Id,
-                ContentVersion = 1,
+                ContentVersion = prompt.ContentVersion,
                 Kind = ReviewKind.Stale,
                 AnsweredAt = TestRows.Now,
                 ReceivedAt = TestRows.Now,
@@ -66,6 +70,7 @@ public class DataModelTests(IsolationFixture fixture)
         });
 
         var stale = await InLearningAsync(user, db => db.ReviewEvents.SingleAsync(e => e.Kind == ReviewKind.Stale, Cancellation));
+        Assert.Null(stale.Duration);
         Assert.Null(stale.StateBefore);
         Assert.Null(stale.StateAfter);
     }
@@ -98,8 +103,8 @@ public class DataModelTests(IsolationFixture fixture)
         {
             var prompt = await db.Prompts.SingleAsync(Cancellation);
             await InLearningAsync(user, other =>
-                other.Prompts.ExecuteUpdateAsync(p => p.SetProperty(x => x.Flag, 1), Cancellation));
-            prompt.Schedule(PromptState.New);
+                other.Prompts.ExecuteUpdateAsync(p => p.SetProperty(x => x.Overrides.Flag, PromptFlag.Create(1).Value), Cancellation));
+            prompt.Reschedule(PromptState.New);
             return await db.SaveChangesAsync(Cancellation);
         }));
     }
@@ -135,6 +140,20 @@ public class DataModelTests(IsolationFixture fixture)
     }
 
     [Fact]
+    public async Task The_duration_of_a_review_event_cannot_be_changed()
+    {
+        var user = await NewUserAsync();
+        await AddOneOfEachAsync(user);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => InLearningAsync(user, async db =>
+        {
+            var answer = await db.ReviewEvents.SingleAsync(Cancellation);
+            db.Entry(answer).ComplexProperty(e => e.Duration!).Property(d => d.Milliseconds).CurrentValue = 1;
+            return await db.SaveChangesAsync(Cancellation);
+        }));
+    }
+
+    [Fact]
     public async Task A_replay_can_rewrite_the_states_of_a_review_event()
     {
         var user = await NewUserAsync();
@@ -143,12 +162,13 @@ public class DataModelTests(IsolationFixture fixture)
         await InLearningAsync(user, async db =>
         {
             var answer = await db.ReviewEvents.SingleAsync(Cancellation);
-            answer.SetStates(answer.StateBefore!, answer.StateAfter! with { ScheduledDays = 20 });
+            answer.SetStates(answer.StateAfter!, answer.StateBefore!);
             return await db.SaveChangesAsync(Cancellation);
         });
 
         var rewritten = await InLearningAsync(user, db => db.ReviewEvents.SingleAsync(Cancellation));
-        Assert.Equal(20, rewritten.StateAfter!.ScheduledDays);
+        Assert.Equal(PromptPhase.Review, rewritten.StateBefore!.Schedule.State);
+        Assert.Equal(PromptPhase.New, rewritten.StateAfter!.Schedule.State);
     }
 
     [Fact]
@@ -191,6 +211,7 @@ public class DataModelTests(IsolationFixture fixture)
     [Fact]
     public async Task Sibling_decks_have_different_names()
     {
+        var networks = DeckName.Create("Networks").Value;
         var (first, second) = (await NewUserAsync(), await NewUserAsync());
         await AddDeckAsync(first, underDefault: false);
         await AddDeckAsync(first, underDefault: true);
@@ -200,14 +221,14 @@ public class DataModelTests(IsolationFixture fixture)
         await AssertDuplicateAsync(() => AddDeckAsync(first, underDefault: true));
 
         await InLearningAsync(first, db => db.Decks
-            .Where(d => d.Name == "Networks")
+            .Where(d => d.Name == networks)
             .ExecuteUpdateAsync(deck => deck.SetProperty(d => d.DeletedAt, TestRows.Now), Cancellation));
         await AddDeckAsync(first, underDefault: false);
 
         Task<int> AddDeckAsync(UserId user, bool underDefault) => InLearningAsync(user, async db =>
         {
             var parent = await db.Decks.SingleAsync(d => d.IsDefault, Cancellation);
-            db.Add(Deck.Create(user, underDefault ? parent.Id : null, "Networks", parent.PresetId, TestRows.Now));
+            db.Add(Deck.Create(user, underDefault ? parent.Id : null, networks, parent.PresetId, TestRows.Now));
             return await db.SaveChangesAsync(Cancellation);
         });
     }

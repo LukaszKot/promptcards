@@ -22,9 +22,10 @@ public class PromptTests
     {
         var prompt = Create();
 
-        Assert.Equal(PromptState.New, prompt.ToPromptState());
-        Assert.Equal(1, prompt.ContentVersion);
-        Assert.Equal(7, prompt.NewPosition);
+        Assert.Equal(PromptState.New, prompt.Schedule.ToPromptState());
+        Assert.Equal(ContentVersion.First, prompt.ContentVersion);
+        Assert.Equal(PromptOverrides.None, prompt.Overrides);
+        Assert.Equal(7, prompt.Schedule.NewPosition);
     }
 
     [Fact]
@@ -32,9 +33,9 @@ public class PromptTests
     {
         var prompt = Create();
 
-        prompt.Schedule(Reviewed);
+        prompt.Reschedule(Reviewed);
 
-        Assert.Equal(Reviewed, prompt.ToPromptState());
+        Assert.Equal(Reviewed, prompt.Schedule.ToPromptState());
     }
 
     [Fact]
@@ -42,9 +43,9 @@ public class PromptTests
     {
         var prompt = Create();
 
-        prompt.Schedule(Reviewed);
+        prompt.Reschedule(Reviewed);
 
-        Assert.Null(prompt.NewPosition);
+        Assert.Null(prompt.Schedule.NewPosition);
     }
 
     [Fact]
@@ -53,14 +54,13 @@ public class PromptTests
         var prompt = Create();
         var before = prompt.TakeSnapshot();
 
-        prompt.Schedule(Reviewed);
+        prompt.Reschedule(Reviewed);
         var after = prompt.TakeSnapshot();
 
-        Assert.Equal(PromptPhase.New, before.State);
-        Assert.Equal(7, before.NewPosition);
-        Assert.Equal(PromptPhase.Review, after.State);
-        Assert.Equal(12.5, after.Stability);
-        Assert.Equal(4.25, after.Difficulty);
+        Assert.Equal(PromptPhase.New, before.Schedule.State);
+        Assert.Equal(7, before.Schedule.NewPosition);
+        Assert.Equal(PromptPhase.Review, after.Schedule.State);
+        Assert.Equal(PromptMemory.Create(12.5, 4.25).Value, after.Schedule.Memory);
     }
 
     private static Prompt Create()
@@ -68,6 +68,6 @@ public class PromptTests
         var card = Card.Create(
             new UserId(Guid.NewGuid()), DeckId.New(), CardType.Basic, new CardFields { Front = "Q" }, [], CardSource.Ui, DateTimeOffset.UnixEpoch);
 
-        return Prompt.Create(card, 1, "Q", "A", 7);
+        return Prompt.Create(card, PromptOrdinal.Create(1).Value, new PromptContent("Q", "A"), 7);
     }
 }

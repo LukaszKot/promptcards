@@ -33,11 +33,11 @@ public class CardTests
     {
         var card = Create(CardType.Basic, new CardFields { Front = "Q" }, "net", "Net", "dns");
 
-        Assert.Equal(["net", "dns"], card.Tags.Select(tag => tag.Tag));
+        Assert.Equal(["net", "dns"], card.Tags.Select(tag => tag.Tag.Value));
     }
 
-    private static byte[] HashOf(CardType type, string front) => Create(type, new CardFields { Front = front }).FirstFieldHash;
+    private static FirstFieldHash HashOf(CardType type, string front) => Create(type, new CardFields { Front = front }).FirstFieldHash;
 
     private static Card Create(CardType type, CardFields fields, params string[] tags) =>
-        Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), type, fields, tags, CardSource.Ui, DateTimeOffset.UnixEpoch);
+        Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), type, fields, tags.Select(tag => Tag.Create(tag).Value), CardSource.Ui, DateTimeOffset.UnixEpoch);
 }

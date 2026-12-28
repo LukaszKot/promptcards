@@ -2,12 +2,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Identity.Domain.Aggregates;
+using PromptCards.Identity.Domain.ValueObjects;
 using PromptCards.Identity.Infrastructure.Persistence;
 using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.Learning.Domain.Entities;
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Learning.Infrastructure.Persistence;
 using PromptCards.Media.Domain.Aggregates;
+using PromptCards.Media.Domain.ValueObjects;
 using PromptCards.Media.Infrastructure.Persistence;
 using PromptCards.Messaging.Dispatch;
 
@@ -16,18 +18,20 @@ namespace PromptCards.IntegrationTests.Users;
 [Collection<IsolationCollection>]
 public class UserIsolationTests(IsolationFixture fixture)
 {
+    private const string Changed = "Changed by Ada";
+
     public static TheoryData<IsolationCase> Cases =>
     [
-        new IsolationCase<IdentityDbContext, User>("users", u => u.Id, u => u.DisplayName, row => u => u.Id == row.Id),
-        new IsolationCase<LearningDbContext, Preset>("presets", p => p.UserId, p => p.Name, row => p => p.Id == row.Id),
-        new IsolationCase<LearningDbContext, Deck>("decks", d => d.UserId, d => d.Name, row => d => d.Id == row.Id),
-        new IsolationCase<LearningDbContext, Card>("cards", c => c.UserId, c => c.Fields.Front, row => c => c.Id == row.Id),
-        new IsolationCase<LearningDbContext, CardTag>("card tags", t => t.UserId, t => t.Tag, row => t => t.CardId == row.CardId && t.Tag == row.Tag),
-        new IsolationCase<LearningDbContext, Prompt>("prompts", p => p.UserId, p => p.QuestionHtml, row => p => p.Id == row.Id),
-        new IsolationCase<LearningDbContext, ReviewEvent>("review events", e => e.UserId, e => e.DeviceId, row => e => e.Id == row.Id),
-        new IsolationCase<LearningDbContext, AuditEntry>("audit entries", e => e.UserId, e => e.Action, row => e => e.Id == row.Id),
-        new IsolationCase<IdentityDbContext, McpClient>("MCP clients", c => c.UserId, c => c.Name, row => c => c.Id == row.Id),
-        new IsolationCase<MediaDbContext, MediaFile>("media", m => m.UserId, m => m.Mime, row => m => m.Id == row.Id),
+        new IsolationCase<IdentityDbContext, User, DisplayName?>("users", u => u.Id, u => u.DisplayName, DisplayName.Create(Changed).Value, row => u => u.Id == row.Id),
+        new IsolationCase<LearningDbContext, Preset, PresetName>("presets", p => p.UserId, p => p.Name, PresetName.Create(Changed).Value, row => p => p.Id == row.Id),
+        new IsolationCase<LearningDbContext, Deck, DeckName>("decks", d => d.UserId, d => d.Name, DeckName.Create(Changed).Value, row => d => d.Id == row.Id),
+        new IsolationCase<LearningDbContext, Card, string?>("cards", c => c.UserId, c => c.Fields.Front, Changed, row => c => c.Id == row.Id),
+        new IsolationCase<LearningDbContext, CardTag, Tag>("card tags", t => t.UserId, t => t.Tag, Tag.Create(Changed).Value, row => t => t.CardId == row.CardId && t.Tag == row.Tag),
+        new IsolationCase<LearningDbContext, Prompt, string>("prompts", p => p.UserId, p => p.Content.QuestionHtml, Changed, row => p => p.Id == row.Id),
+        new IsolationCase<LearningDbContext, ReviewEvent, DeviceId?>("review events", e => e.UserId, e => e.DeviceId, DeviceId.Create(Changed).Value, row => e => e.Id == row.Id),
+        new IsolationCase<LearningDbContext, AuditEntry, AuditAction>("audit entries", e => e.UserId, e => e.Action, AuditAction.Create(Changed).Value, row => e => e.Id == row.Id),
+        new IsolationCase<IdentityDbContext, McpClient, McpClientName?>("MCP clients", c => c.UserId, c => c.Name, McpClientName.Create(Changed).Value, row => c => c.Id == row.Id),
+        new IsolationCase<MediaDbContext, MediaFile, BlobPath>("media", m => m.UserId, m => m.BlobPath, BlobPath.Create(Changed).Value, row => m => m.Id == row.Id),
     ];
 
     [Theory]
@@ -49,11 +53,11 @@ public class UserIsolationTests(IsolationFixture fixture)
         var gracesRow = Assert.Single(await fixture.AsUserAsync(fixture.Grace, @case.RowsAsync));
 
         Assert.False(await fixture.AsUserAsync(fixture.Ada, services => @case.CanFindAsync(services, gracesRow)));
-        Assert.Equal(0, await fixture.AsUserAsync(fixture.Ada, services => @case.UpdateAsync(services, gracesRow, "Changed by Ada")));
+        Assert.Equal(0, await fixture.AsUserAsync(fixture.Ada, services => @case.UpdateAsync(services, gracesRow)));
         Assert.Equal(0, await fixture.AsUserAsync(fixture.Ada, services => @case.DeleteAsync(services, gracesRow)));
 
         var unchanged = Assert.Single(await fixture.AsUserAsync(fixture.Grace, @case.RowsAsync));
-        Assert.Equal(@case.TextOf(gracesRow), @case.TextOf(unchanged));
+        Assert.Equal(@case.ValueOf(gracesRow), @case.ValueOf(unchanged));
     }
 
     [Theory]

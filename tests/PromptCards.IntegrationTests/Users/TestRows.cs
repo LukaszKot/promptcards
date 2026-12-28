@@ -11,6 +11,7 @@ using PromptCards.Learning.Domain.Entities;
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Learning.Infrastructure.Persistence;
 using PromptCards.Media.Domain.Aggregates;
+using PromptCards.Media.Domain.ValueObjects;
 using PromptCards.Media.Infrastructure.Persistence;
 using PromptCards.Scheduling;
 using PromptCards.SharedKernel.Users;
@@ -27,7 +28,7 @@ public static class TestRows
     {
         var learning = services.GetRequiredService<LearningDbContext>();
         var card = Card(user, (await learning.Decks.SingleAsync()).Id);
-        var prompt = Prompt.Create(card, 1, "<p>Q</p>", "<p>A</p>", 1);
+        var prompt = Prompt.Create(card, PromptOrdinal.Create(1).Value, new PromptContent("<p>Q</p>", "<p>A</p>"), 1);
         learning.Add(card);
         learning.Add(prompt);
         learning.Append(Answer(prompt, Guid.NewGuid()));
@@ -36,15 +37,16 @@ public static class TestRows
             UserId = user,
             ActorType = AuditActorType.McpClient,
             ActorId = ActorId.Create(McpClientId).Value,
-            Action = "create",
-            EntityType = "card",
+            ActorName = ActorName.Create("Client").Value,
+            Action = AuditAction.Create("create").Value,
+            EntityType = AuditedEntityType.Create("card").Value,
             EntityId = AuditedEntityId.Create(card.Id.Value).Value,
             At = Now,
         });
         await learning.SaveChangesAsync();
 
         var identity = services.GetRequiredService<IdentityDbContext>();
-        identity.Add(McpClient.Create(user, OAuthClientId.Create(McpClientId).Value, "Client", Now));
+        identity.Add(McpClient.Create(user, OAuthClientId.Create(McpClientId).Value, McpClientName.Create("Client").Value, Now));
         await identity.SaveChangesAsync();
 
         var media = services.GetRequiredService<MediaDbContext>();
@@ -53,15 +55,21 @@ public static class TestRows
     }
 
     public static Card Card(UserId user, DeckId deck) => Learning.Domain.Aggregates.Card.Create(
-        user, deck, CardType.Basic, new CardFields { Front = "Q", Back = "A" }, ["net::dns"], CardSource.Ui, Now);
+        user, deck, CardType.Basic, new CardFields { Front = "Q", Back = "A" }, [Tag.Create("net::dns").Value], CardSource.Ui, Now);
 
     public static MediaFile Media(UserId user) =>
-        MediaFile.Create(user, SHA256.HashData("image"u8), "image/png", 5, "blob", Now);
+        MediaFile.Create(
+        user,
+        Sha256Hash.Create(SHA256.HashData("image"u8)).Value,
+        MimeType.Create("image/png").Value,
+        FileSize.Create(5).Value,
+        BlobPath.Create("blob").Value,
+        Now);
 
     public static ReviewEvent Answer(Prompt prompt, Guid clientEventId)
     {
         var before = prompt.TakeSnapshot();
-        prompt.Schedule(new PromptState(
+        prompt.Reschedule(new PromptState(
             PromptPhase.Review, null, Now.AddDays(12), 12, new MemoryState(12.5, 4.25), Now, 1, 0));
         var answer = new ReviewEvent(ReviewEventId.New())
         {
@@ -72,8 +80,8 @@ public static class TestRows
             Rating = Rating.Easy,
             AnsweredAt = Now,
             ReceivedAt = Now,
-            DurationMs = 1500,
-            DeviceId = "phone",
+            Duration = AnswerDuration.Create(1500).Value,
+            DeviceId = DeviceId.Create("phone").Value,
             ClientEventId = ClientEventId.Create(clientEventId).Value,
         };
         answer.SetStates(before, prompt.TakeSnapshot());

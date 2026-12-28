@@ -33,6 +33,7 @@
     <Project Path="src/Modules/Media/PromptCards.Media.Contracts/PromptCards.Media.Contracts.csproj" />
     <Project Path="src/Modules/Media/PromptCards.Media.Domain/PromptCards.Media.Domain.csproj" />
     <Project Path="src/Modules/Media/PromptCards.Media.Infrastructure/PromptCards.Media.Infrastructure.csproj" />
+    <Project Path="src/Modules/Media/PromptCards.Media.UnitTests/PromptCards.Media.UnitTests.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PromptCards.Architecture.Tests/PromptCards.Architecture.Tests.csproj" />

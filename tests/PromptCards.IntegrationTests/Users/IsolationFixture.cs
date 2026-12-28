@@ -44,12 +44,12 @@ public sealed class IsolationFixture : IAsyncLifetime
     public string ConnectionStringFor(string database) =>
         new SqlConnectionStringBuilder(_sqlServer.ConnectionString) { InitialCatalog = database }.ConnectionString;
 
-    public async Task ProvisionAsync(UserId user)
+    public async Task ProvisionAsync(UserId user, string? displayName = null)
     {
         await AsUserAsync(user, async services =>
         {
             await ActivatorUtilities.CreateInstance<ProvisionUserHandler>(services)
-                .Handle(new ProvisionUserCommand(null), CancellationToken.None);
+                .Handle(new ProvisionUserCommand(displayName), CancellationToken.None);
             return await services.GetRequiredService<IIdentityDbContext>().SaveChangesAsync();
         });
         Assert.Equal(DispatchOutcome.Completed, await DispatchUserCreatedAsync(user, Guid.NewGuid()));
