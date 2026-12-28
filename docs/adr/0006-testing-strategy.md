@@ -55,7 +55,7 @@ Testcontainers starts and stops everything, so `dotnet test` needs only Docker.
 ### 4. UI tests
 
 - They use only each platform's own test libraries, and don't talk to a real backend.
-- **Web:** Vitest with Testing Library.
+- **Web:** Vitest with Testing Library. A small Playwright smoke test also runs against the built app and answers the Entra and API requests itself, because sign-in redirects and the service worker need a real browser. *(Amended by PA-226.)*
 - **iOS:** Swift Testing or XCTest for the SwiftUI views.
 
 ### 5. E2E tests
