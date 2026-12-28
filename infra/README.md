@@ -20,6 +20,7 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `TFSTATE_RESOURCE_GROUP` | Secret | `tfstate_resource_group_name` |
 | `TFSTATE_STORAGE_ACCOUNT` | Secret | `tfstate_storage_account_name` |
 | `CONTAINER_APPS_ENVIRONMENT_ID` | Secret | `container_apps_environment_id` (platform `infra/main`, not bootstrap) |
+| `LOG_ANALYTICS_WORKSPACE_ID` | Secret | `log_analytics_workspace_id` (platform `infra/main`) |
 | `SQL_SERVER_FQDN` | Secret | `sql_server_fqdn` (platform `infra/main`) |
 | `SQL_DATABASE_NAME` | Variable | `promptcards_database_name` (platform `infra/main`), `sqldb-promptcards` |
 | `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
@@ -48,6 +49,9 @@ The state key is `main.tfstate`, set in the workflow.
 | `service_bus_queue_name` | The integration events queue, `integration-events`. |
 | `web_client_id`, `ios_client_id` | Client IDs of `promptcards-web` and `promptcards-ios`, for PA-226 and PA-227. Sensitive. |
 | `api_scope` | The scope the clients request, `api://<api client ID>/access_as_user`. Sensitive. |
+| `key_vault_name`, `key_vault_uri` | The Key Vault's name and URI. |
+| `storage_account_name` | The storage account for media and the Data Protection key ring. |
+| `application_insights_name` | The Application Insights resource, `appi-promptcards`, for PA-348. |
 
 Non-sensitive outputs are visible in the merge-to-main run's `Terraform apply` step log. Sensitive ones aren't, because the logs are public. To read an identity's client ID, use the portal or:
 
@@ -65,7 +69,9 @@ az identity show -g rg-promptcards -n id-promptcards-jobs --query clientId -o ts
 
 Both jobs run the Jobs image under the `id-promptcards-jobs` identity. The API runs under `id-promptcards-api`.
 
-The API gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-promptcards-api`. It also gets `Authentication__Authority` and `Authentication__Audience` (`promptcards-api`'s client ID), so it accepts only tokens issued for it, and the CORS origins: the Static Web App's and `http://localhost:5173`. It has two scale rules (ADR-0007):
+The API gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-promptcards-api`. It also gets `Authentication__Authority` and `Authentication__Audience` (`promptcards-api`'s client ID), so it accepts only tokens issued for it, and the CORS origins: the Static Web App's and `http://localhost:5173`. `DataProtection__BlobUri`, `DataProtection__KeyIdentifier` and `DataProtection__ClientId` tell it where to keep its Data Protection key ring, which key wraps it, and which identity to use. Without `DataProtection__BlobUri`, as in local runs and tests, the keys aren't persisted there.
+
+It has two scale rules (ADR-0007):
 
 - `http`: 10 concurrent requests. Container Apps drops its default HTTP rule once an app has any rule, so this one is explicit;
 - `integration-events`: KEDA `azure-servicebus` on the queue, authenticated as `id-promptcards-api`.
@@ -134,6 +140,30 @@ Each person uses either Apple or email, not both. Adding an Apple identity to an
 - **Resource provider.** The subscription must have `Microsoft.ServiceBus` registered. CI's identity is scoped to `rg-promptcards` and can't register it. Check with `az provider show -n Microsoft.ServiceBus --query registrationState`.
 - **Messages keep the API running.** A message in the queue wakes the API within about 30 seconds and keeps a replica running until the message is completed or dead-lettered. Remove a stuck message in the portal: open the namespace, then **Service Bus Explorer**, then **Receive** in receive-and-delete mode. That needs a data role on the queue for your own account.
 - **Cost.** Basic has no base fee and costs $0.05 per million operations. PromptCards' traffic is well under that.
+
+## Key Vault
+
+`key_vault.tf` creates `kv-promptcards-<suffix>`, with the same random suffix as the Service Bus namespace.
+
+- **RBAC only.** `id-promptcards-api` and `id-promptcards-jobs` have Key Vault Secrets User on the vault, so they can read secrets but not change them. The vault has no secrets yet. Set secret values outside Terraform, so they never reach its state.
+- **The key `data-protection`** wraps the Data Protection key ring. Only `id-promptcards-api` can use it: Key Vault Crypto Service Encryption User on this key allows read, wrap and unwrap. Jobs doesn't use Data Protection, so it has no access.
+- **The key is an `azapi_resource`**, because that creates it through Azure Resource Manager, where CI's Contributor role is enough. `azurerm_key_vault_key` would need a data-plane role on the vault. Azure Resource Manager can only create a key, not change or rotate it.
+- **Purge protection is on** and can't be turned off. Without the key, the key ring can't be read.
+
+## Storage account
+
+`storage.tf` creates `stpromptcards<suffix>` with two private containers: `media` (PA-231), and `data-protection`, which holds the key ring in `keys.xml`.
+
+- **No account keys.** Shared key authorization is off, so the only SAS links that work are user-delegation ones. For that, `id-promptcards-api` has Storage Blob Delegator on the account, and Storage Blob Data Contributor on each container. The provider still stores the account keys in Terraform state, an accepted exception (spec §9.4). Never output them.
+- **Provider settings.** `storage_use_azuread = true` and `data_plane_available = false`, because the provider's default storage calls use an account key.
+- **Soft delete** keeps deleted blobs and containers for 7 days.
+
+## Application Insights
+
+`monitoring.tf` creates `appi-promptcards` on platform's shared Log Analytics workspace, where the 30-day retention is set. The API doesn't send telemetry to it yet (PA-348).
+
+- **Entra only.** Ingestion with the instrumentation key is off. PA-348 has to give the API's identity Monitoring Metrics Publisher. The provider still stores the instrumentation key and connection string in Terraform state, an accepted exception (spec §9.4).
+- **Azure adds its own alert rule**, `Failure Anomalies - appi-promptcards`, outside Terraform. Don't turn it off with the provider setting `disable_generated_rule`: it made Stashflow's apply hang and fail (PA-413).
 
 ## Database
 

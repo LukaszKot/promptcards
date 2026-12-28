@@ -28,6 +28,7 @@ builder.Services.AddMediator((MediatorOptions options) =>
     options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
 });
 builder.Services.AddHealthChecks();
+builder.Services.AddPromptCardsDataProtection(builder.Configuration);
 builder.Services.AddPromptCardsMessaging(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddLearningModule(builder.Configuration);

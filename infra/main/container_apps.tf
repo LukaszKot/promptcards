@@ -99,6 +99,21 @@ resource "azurerm_container_app" "api" {
         name  = "Cors__AllowedOrigins__1"
         value = "http://localhost:5173"
       }
+
+      env {
+        name  = "DataProtection__BlobUri"
+        value = "${azurerm_storage_account.app.primary_blob_endpoint}${azurerm_storage_container.data_protection.name}/keys.xml"
+      }
+
+      env {
+        name  = "DataProtection__KeyIdentifier"
+        value = "${azurerm_key_vault.app.vault_uri}keys/${azapi_resource.data_protection_key.name}"
+      }
+
+      env {
+        name  = "DataProtection__ClientId"
+        value = sensitive(azurerm_user_assigned_identity.api.client_id)
+      }
     }
 
     http_scale_rule {
@@ -121,7 +136,11 @@ resource "azurerm_container_app" "api" {
     ignore_changes = [template[0].container[0].image]
   }
 
-  depends_on = [azurerm_role_assignment.api_integration_events]
+  depends_on = [
+    azurerm_role_assignment.api_integration_events,
+    azurerm_role_assignment.api_data_protection_blobs,
+    azurerm_role_assignment.api_data_protection_key,
+  ]
 }
 
 # Purges Trash and old audit entries (PA-237). The schedule is UTC.
