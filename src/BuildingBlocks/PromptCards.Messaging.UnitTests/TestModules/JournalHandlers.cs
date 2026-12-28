@@ -2,7 +2,7 @@ using PromptCards.SharedKernel.Messaging;
 using PromptCards.SharedKernel.Results;
 using PromptCards.SharedKernel.Users;
 
-namespace PromptCards.Messaging.Tests.TestModules;
+namespace PromptCards.Messaging.UnitTests.TestModules;
 
 public sealed class RecordingHandler(JournalDbContext context, UserContext user)
     : IIntegrationEventHandler<WidgetCreatedEvent>

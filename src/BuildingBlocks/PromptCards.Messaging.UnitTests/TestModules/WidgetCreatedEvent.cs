@@ -1,6 +1,6 @@
 using PromptCards.SharedKernel.Messaging;
 
-namespace PromptCards.Messaging.Tests.TestModules;
+namespace PromptCards.Messaging.UnitTests.TestModules;
 
 public sealed record WidgetCreatedEvent(Guid WidgetId, Guid OwnerId) : IIntegrationEvent<WidgetCreatedEvent>
 {

@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../PromptCards.Messaging.Tests/TestModules/*.cs" LinkBase="TestModules" />
+    <Compile Include="../../src/BuildingBlocks/PromptCards.Messaging.UnitTests/TestModules/*.cs" LinkBase="TestModules" />
     <None Update="Messaging/servicebus-config.json" Link="servicebus-config.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

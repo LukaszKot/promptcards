@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 using PromptCards.Messaging.Outbox;
-using PromptCards.Messaging.Tests.TestModules;
+using PromptCards.Messaging.UnitTests.TestModules;
 
 namespace PromptCards.IntegrationTests.Messaging;
 

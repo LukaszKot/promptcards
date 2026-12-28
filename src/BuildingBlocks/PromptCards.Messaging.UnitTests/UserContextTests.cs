@@ -1,6 +1,6 @@
 using PromptCards.SharedKernel.Users;
 
-namespace PromptCards.Messaging.Tests;
+namespace PromptCards.Messaging.UnitTests;
 
 public class UserContextTests
 {

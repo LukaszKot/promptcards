@@ -1,6 +1,6 @@
 using PromptCards.SharedKernel.Domain;
 
-namespace PromptCards.Messaging.Tests.TestModules;
+namespace PromptCards.Messaging.UnitTests.TestModules;
 
 public sealed class Widget : AggregateRoot<Guid>
 {

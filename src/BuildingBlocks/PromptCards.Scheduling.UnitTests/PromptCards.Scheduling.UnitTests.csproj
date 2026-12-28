@@ -6,13 +6,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
-    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/BuildingBlocks/PromptCards.Messaging/PromptCards.Messaging.csproj" />
+    <ProjectReference Include="../PromptCards.Scheduling/PromptCards.Scheduling.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Vectors/fsrs6.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

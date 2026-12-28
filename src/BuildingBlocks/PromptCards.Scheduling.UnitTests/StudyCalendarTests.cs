@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace PromptCards.Scheduling.Tests;
+namespace PromptCards.Scheduling.UnitTests;
 
 public class StudyCalendarTests
 {

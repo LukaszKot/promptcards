@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Messaging.Dispatch;
 using PromptCards.Messaging.Inbox;
-using PromptCards.Messaging.Tests.TestModules;
+using PromptCards.Messaging.UnitTests.TestModules;
 
-namespace PromptCards.Messaging.Tests;
+namespace PromptCards.Messaging.UnitTests;
 
 public class IntegrationEventDispatcherTests
 {

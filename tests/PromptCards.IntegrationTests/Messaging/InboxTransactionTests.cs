@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PromptCards.Messaging;
 using PromptCards.Messaging.Dispatch;
 using PromptCards.Messaging.Inbox;
-using PromptCards.Messaging.Tests.TestModules;
+using PromptCards.Messaging.UnitTests.TestModules;
 
 namespace PromptCards.IntegrationTests.Messaging;
 

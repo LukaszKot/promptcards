@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Messaging.Outbox;
-using PromptCards.Messaging.Tests.TestModules;
+using PromptCards.Messaging.UnitTests.TestModules;
 
-namespace PromptCards.Messaging.Tests;
+namespace PromptCards.Messaging.UnitTests;
 
 public class OutboxPublisherServiceTests
 {
