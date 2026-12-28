@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace PromptCards.Learning.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261228111242_AddCardsPromptsAndEvents : Migration
+public partial class _20261228122044_AddCardsPromptsAndEvents : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -42,7 +42,7 @@ public partial class _20261228111242_AddCardsPromptsAndEvents : Migration
             table: "Presets",
             type: "nvarchar(max)",
             nullable: false,
-            defaultValue: """{"BuryInterdayLearning":true,"BuryNew":true,"BuryReviews":true,"InterdayLearningMix":"Mixed","LeechAction":"TagAndSuspend","LeechThreshold":8,"MaximumInterval":36500,"NewIgnoresReviewLimit":false,"NewMix":"Mixed","NewPerDay":20,"ReviewsPerDay":200,"LearningSteps":["0:01:00","0:10:00"],"RelearningSteps":["0:10:00"]}""");
+            defaultValue: """{"BuryInterdayLearning":true,"BuryNew":true,"BuryReviews":true,"InterdayLearningMix":"Mixed","LeechAction":"TagAndSuspend","LeechThreshold":8,"MaximumInterval":36500,"NewIgnoresReviewLimit":false,"NewMix":"Mixed","NewPerDay":20,"ReviewsPerDay":200,"LearningSteps":"00:01:00 00:10:00","RelearningSteps":"00:10:00"}""");
 
         migrationBuilder.AddColumn<DateTimeOffset>(
             name: "CreatedAt",

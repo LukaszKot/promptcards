@@ -17,7 +17,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228111242_AddCardsPromptsAndEvents";
+    public override string LastMigrationId => "20261228122044_AddCardsPromptsAndEvents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -223,7 +223,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.Property<double>("DesiredRetention")
                     .HasColumnType("float");
 
-                b.PrimitiveCollection<string>("FsrsParams")
+                b.Property<string>("FsrsParams")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
@@ -252,7 +252,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                             .IsRequired()
                             .HasMaxLength(30);
 
-                        b1.PrimitiveCollection<string>("LearningSteps")
+                        b1.Property<string>("LearningSteps")
                             .IsRequired();
 
                         b1.Property<string>("LeechAction")
@@ -271,7 +271,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
 
                         b1.Property<int>("NewPerDay");
 
-                        b1.PrimitiveCollection<string>("RelearningSteps")
+                        b1.Property<string>("RelearningSteps")
                             .IsRequired();
 
                         b1.Property<int>("ReviewsPerDay");

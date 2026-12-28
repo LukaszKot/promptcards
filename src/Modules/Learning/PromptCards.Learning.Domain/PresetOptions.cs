@@ -4,19 +4,19 @@ namespace PromptCards.Learning.Domain;
 
 public sealed record PresetOptions
 {
-    public required int NewPerDay { get; init; }
+    public required DailyLimit NewPerDay { get; init; }
 
-    public required int ReviewsPerDay { get; init; }
+    public required DailyLimit ReviewsPerDay { get; init; }
 
     public required bool NewIgnoresReviewLimit { get; init; }
 
-    public required IReadOnlyList<TimeSpan> LearningSteps { get; init; }
+    public required LearningSteps LearningSteps { get; init; }
 
-    public required IReadOnlyList<TimeSpan> RelearningSteps { get; init; }
+    public required RelearningSteps RelearningSteps { get; init; }
 
-    public required int MaximumInterval { get; init; }
+    public required MaximumInterval MaximumInterval { get; init; }
 
-    public required int LeechThreshold { get; init; }
+    public required LeechThreshold LeechThreshold { get; init; }
 
     public required LeechAction LeechAction { get; init; }
 
@@ -32,13 +32,13 @@ public sealed record PresetOptions
 
     public static PresetOptions CreateDefault() => new()
     {
-        NewPerDay = 20,
-        ReviewsPerDay = 200,
+        NewPerDay = DailyLimit.Create(20).Value,
+        ReviewsPerDay = DailyLimit.Create(200).Value,
         NewIgnoresReviewLimit = false,
-        LearningSteps = [TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(10)],
-        RelearningSteps = [TimeSpan.FromMinutes(10)],
-        MaximumInterval = 36500,
-        LeechThreshold = 8,
+        LearningSteps = LearningSteps.Default,
+        RelearningSteps = RelearningSteps.Default,
+        MaximumInterval = MaximumInterval.Default,
+        LeechThreshold = LeechThreshold.Default,
         LeechAction = LeechAction.TagAndSuspend,
         BuryNew = true,
         BuryReviews = true,

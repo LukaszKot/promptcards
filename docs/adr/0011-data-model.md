@@ -37,6 +37,11 @@ Every row carries `UserId` and the `"User"` filter (ADR-0009), including card ta
 
 `IsDefault` on `Presets` and `Decks`, with a filtered unique index that allows one per user.
 
+### Preset options
+
+- Options with a rule are value objects that check it when created and again when loaded: daily limits, learning and relearning steps, maximum interval, leech threshold, desired retention and the FSRS parameters. Spec §5.2 lists the allowed values. Switches and enums stay plain, because every value they can hold is valid.
+- `OptionsJson` stores steps as text such as `00:01:00 00:10:00`.
+
 ### Duplicates
 
 `Cards.FirstFieldHash` replaces `FirstFieldNorm`. It's the SHA-256 of the first field with whitespace collapsed and case ignored, in `binary(32)`, indexed as `(UserId, Type, FirstFieldHash)`.
@@ -91,6 +96,7 @@ Cards and decks have `DeletedAt`. Prompts and card tags don't: their `"SoftDelet
 - The same scheduling fields are listed in `Prompt` and `PromptSnapshot`.
 
 ### Risks
+- **Tightening a preset rule later** makes stored presets that break it fail to load, so it needs a data migration.
 - **`ExecuteUpdate` and `ExecuteDelete` bypass the append-only rule.** It guards against mistakes, not intent.
 - **A user created by the old revision between the migration and the rollout** gets a deck and preset with `IsDefault = 0`. This is accepted: the window is short and sign-up is off.
 - **Changing how the first field is normalised** means recomputing every hash.

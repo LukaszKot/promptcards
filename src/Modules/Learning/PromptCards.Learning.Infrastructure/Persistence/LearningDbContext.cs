@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.Json;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -53,6 +56,12 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         modelBuilder.ApplyInbox();
     }
 
+    private static string FormatSteps(IEnumerable<TimeSpan> steps) =>
+        string.Join(' ', steps.Select(step => step.ToString("c", CultureInfo.InvariantCulture)));
+
+    private static TimeSpan[] ParseSteps(string steps) =>
+        [.. steps.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(step => TimeSpan.ParseExact(step, "c", CultureInfo.InvariantCulture))];
+
     private void ConfigurePreset(EntityTypeBuilder<Preset> preset)
     {
         preset.ToTable("Presets");
@@ -60,8 +69,22 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         preset.Property(p => p.Id).HasConversion(id => id.Value, value => PresetId.Create(value).Value).ValueGeneratedNever();
         preset.Property(p => p.UserId).HasConversion(id => id.Value, value => new UserId(value));
         preset.Property(p => p.Name).HasMaxLength(200);
-        preset.ComplexProperty(p => p.Options, options => options.ToJson("OptionsJson"));
-        preset.PrimitiveCollection(p => p.FsrsParams);
+        preset.ComplexProperty(p => p.Options, options =>
+        {
+            options.ToJson("OptionsJson");
+            options.Property(o => o.NewPerDay).HasConversion(limit => limit.Value, value => DailyLimit.Create(value).Value);
+            options.Property(o => o.ReviewsPerDay).HasConversion(limit => limit.Value, value => DailyLimit.Create(value).Value);
+            options.Property(o => o.LearningSteps)
+                .HasConversion(steps => FormatSteps(steps.Values), value => LearningSteps.Create(ParseSteps(value)).Value);
+            options.Property(o => o.RelearningSteps)
+                .HasConversion(steps => FormatSteps(steps.Values), value => RelearningSteps.Create(ParseSteps(value)).Value);
+            options.Property(o => o.MaximumInterval).HasConversion(interval => interval.Value, value => MaximumInterval.Create(value).Value);
+            options.Property(o => o.LeechThreshold).HasConversion(threshold => threshold.Value, value => LeechThreshold.Create(value).Value);
+        });
+        preset.Property(p => p.FsrsParams).HasConversion(
+            parameters => JsonSerializer.Serialize(parameters.Values, JsonSerializerOptions.Default),
+            value => FsrsParameters.Create(JsonSerializer.Deserialize<double[]>(value, JsonSerializerOptions.Default)!).Value);
+        preset.Property(p => p.DesiredRetention).HasConversion(retention => retention.Value, value => DesiredRetention.Create(value).Value);
         preset.HasIndex(p => p.UserId);
         preset.HasIndex(p => p.UserId, "IX_Presets_UserId_Default").IsUnique().HasFilter(DefaultRows);
         preset.HasQueryFilter("User", p => p.UserId == CurrentUserId);

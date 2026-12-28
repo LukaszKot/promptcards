@@ -13,8 +13,8 @@ using PromptCards.Learning.Infrastructure.Persistence;
 namespace PromptCards.Learning.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(LearningDbContext))]
-[Migration("20261228111242_AddCardsPromptsAndEvents")]
-partial class _20261228111242_AddCardsPromptsAndEvents
+[Migration("20261228122044_AddCardsPromptsAndEvents")]
+partial class _20261228122044_AddCardsPromptsAndEvents
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -221,7 +221,7 @@ partial class _20261228111242_AddCardsPromptsAndEvents
                 b.Property<double>("DesiredRetention")
                     .HasColumnType("float");
 
-                b.PrimitiveCollection<string>("FsrsParams")
+                b.Property<string>("FsrsParams")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
@@ -250,7 +250,7 @@ partial class _20261228111242_AddCardsPromptsAndEvents
                             .IsRequired()
                             .HasMaxLength(30);
 
-                        b1.PrimitiveCollection<string>("LearningSteps")
+                        b1.Property<string>("LearningSteps")
                             .IsRequired();
 
                         b1.Property<string>("LeechAction")
@@ -269,7 +269,7 @@ partial class _20261228111242_AddCardsPromptsAndEvents
 
                         b1.Property<int>("NewPerDay");
 
-                        b1.PrimitiveCollection<string>("RelearningSteps")
+                        b1.Property<string>("RelearningSteps")
                             .IsRequired();
 
                         b1.Property<int>("ReviewsPerDay");
