@@ -199,6 +199,11 @@ resource "msgraph_resource" "user_flow" {
     }
   }
 
+  depends_on = [
+    azuread_service_principal.web,
+    azuread_service_principal.ios,
+  ]
+
   lifecycle {
     prevent_destroy = true
   }
