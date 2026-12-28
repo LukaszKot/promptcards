@@ -28,6 +28,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             user.Property(u => u.TimeZone)
                 .HasConversion(timeZone => timeZone.Name, name => IanaTimeZone.Create(name).Value)
                 .HasMaxLength(64);
+            user.Property(u => u.DayStartHour).HasConversion(hour => hour.Value, value => DayStartHour.Create(value).Value);
             user.HasQueryFilter("User", u => u.Id == CurrentUserId);
             user.Ignore(u => u.DomainEvents);
         });

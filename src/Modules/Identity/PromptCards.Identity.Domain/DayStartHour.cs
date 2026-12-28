@@ -12,5 +12,6 @@ public sealed record DayStartHour
 
     public int Value { get; }
 
-    public static Result<DayStartHour> Create(int value) => new DayStartHour(value);
+    public static Result<DayStartHour> Create(int value) =>
+        value is >= 0 and <= 23 ? new DayStartHour(value) : OutOfRange;
 }
