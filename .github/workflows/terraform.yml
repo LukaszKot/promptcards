@@ -47,6 +47,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Mask the shortened subscription ID
+        run: echo "::add-mask::${ARM_SUBSCRIPTION_ID:0:23}"
+
       # No azure/login step: azurerm and the azurerm backend request their
       # own federated token through ARM_USE_OIDC and id-token: write.
       - uses: hashicorp/setup-terraform@v4
