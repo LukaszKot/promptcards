@@ -17,4 +17,16 @@ public class Result
     public static Result Success() => Succeeded;
 
     public static Result Failure(Error error) => new(error);
+
+    public static Result Combine(params Result[] results)
+    {
+        var errors = results.Where(result => result.IsFailure).Select(result => result.Error).Distinct().ToList();
+
+        return errors switch
+        {
+            [] => Success(),
+            [var error] => Failure(error),
+            [var first, ..] => Failure(new Error(first.Code, string.Join(' ', errors.Select(error => error.Message)))),
+        };
+    }
 }

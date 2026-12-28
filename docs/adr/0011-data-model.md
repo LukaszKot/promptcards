@@ -77,7 +77,7 @@ A sign-in name that is blank or over 256 characters is dropped, so it can't bloc
 
 ### Scheduling state
 
-- `Prompts` has one column per field of spec §5.1, grouped in the model as `PromptSchedule` and `PromptOverrides`. `PromptSchedule` converts to and from the scheduler's `PromptState`, and keeps a queue position only while the prompt is New.
+- `Prompts` has one column per field of spec §5.1, grouped in the model as `PromptSchedule` and `PromptOverrides`. `PromptSchedule` converts to and from the scheduler's `PromptState`, refuses a state with an invalid value, and keeps a queue position only while the prompt is New.
 - `StateBeforeJson` and `StateAfterJson` hold a `PromptSnapshot`: the same schedule and overrides. Undo has to restore those too, for example after a leech was suspended.
 - Both are null for a `stale` event, because it's never applied.
 - Enums are stored as text, so reordering an enum can't change the meaning of stored rows.

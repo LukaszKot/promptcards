@@ -1,4 +1,5 @@
 using PromptCards.Scheduling;
+using PromptCards.SharedKernel.Results;
 
 namespace PromptCards.Learning.Domain.ValueObjects;
 
@@ -26,18 +27,28 @@ public sealed record PromptSchedule
 
     public NewPosition? NewPosition { get; private init; }
 
-    public static PromptSchedule From(PromptState state, NewPosition? newPosition) => new()
+    public static Result<PromptSchedule> From(PromptState state, NewPosition? newPosition)
     {
-        State = state.State,
-        Step = state.Step is { } step ? StepIndex.Create(step).Value : null,
-        DueAt = state.DueAt,
-        ScheduledDays = ScheduledDays.Create(state.ScheduledDays).Value,
-        Memory = state.Memory is { } memory ? PromptMemory.Create(memory.Stability, memory.Difficulty).Value : null,
-        LastReviewedAt = state.LastReviewedAt,
-        Reps = ReviewCount.Create(state.Reps).Value,
-        Lapses = LapseCount.Create(state.Lapses).Value,
-        NewPosition = state.State == PromptPhase.New ? newPosition : null,
-    };
+        var step = state.Step is { } index ? StepIndex.Create(index) : null;
+        var scheduledDays = ScheduledDays.Create(state.ScheduledDays);
+        var memory = state.Memory is { } values ? PromptMemory.Create(values.Stability, values.Difficulty) : null;
+        var reps = ReviewCount.Create(state.Reps);
+        var lapses = LapseCount.Create(state.Lapses);
+
+        return Result.Combine(step ?? Result.Success(), scheduledDays, memory ?? Result.Success(), reps, lapses)
+            .OnSuccess(() => new PromptSchedule
+            {
+                State = state.State,
+                Step = step?.Value,
+                DueAt = state.DueAt,
+                ScheduledDays = scheduledDays.Value,
+                Memory = memory?.Value,
+                LastReviewedAt = state.LastReviewedAt,
+                Reps = reps.Value,
+                Lapses = lapses.Value,
+                NewPosition = state.State == PromptPhase.New ? newPosition : null,
+            });
+    }
 
     public PromptState ToPromptState() => new(
         State,

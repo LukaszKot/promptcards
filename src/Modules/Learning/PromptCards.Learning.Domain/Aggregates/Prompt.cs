@@ -1,6 +1,7 @@
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Scheduling;
 using PromptCards.SharedKernel.Domain;
+using PromptCards.SharedKernel.Results;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Learning.Domain.Aggregates;
@@ -31,14 +32,12 @@ public sealed class Prompt : AggregateRoot<PromptId>
 
     public PromptOverrides Overrides { get; private set; } = PromptOverrides.None;
 
-    public static Prompt Create(Card card, PromptOrdinal ordinal, PromptContent content, NewPosition newPosition) =>
-        new(PromptId.New(), card.Id, card.UserId, ordinal)
-        {
-            Content = content,
-            Schedule = PromptSchedule.From(PromptState.New, newPosition),
-        };
+    public static Result<Prompt> Create(Card card, PromptOrdinal ordinal, PromptContent content, NewPosition newPosition) =>
+        PromptSchedule.From(PromptState.New, newPosition)
+            .OnSuccess(schedule => new Prompt(PromptId.New(), card.Id, card.UserId, ordinal) { Content = content, Schedule = schedule });
 
-    public void Reschedule(PromptState state) => Schedule = PromptSchedule.From(state, Schedule.NewPosition);
+    public Result Reschedule(PromptState state) =>
+        PromptSchedule.From(state, Schedule.NewPosition).OnSuccess(schedule => { Schedule = schedule; });
 
     public PromptSnapshot TakeSnapshot() => new() { Schedule = Schedule, Overrides = Overrides };
 }
