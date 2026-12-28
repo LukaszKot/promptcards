@@ -36,6 +36,7 @@ public class DataModelTests(IsolationFixture fixture)
             Assert.Equal(PromptPhase.New, answer.StateBefore!.State);
             Assert.Equal(1, answer.StateBefore.NewPosition);
             Assert.Equal(prompt.TakeSnapshot(), answer.StateAfter);
+            Assert.Equal(TestRows.McpClientId, (await db.AuditEntries.SingleAsync(Cancellation)).ActorId!.Value);
             Assert.Equal(1, await db.ReviewEvents.CountAsync(e => e.StateAfter!.ScheduledDays == 12, Cancellation));
             return 0;
         });

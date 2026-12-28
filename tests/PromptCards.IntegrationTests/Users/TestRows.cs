@@ -16,6 +16,8 @@ namespace PromptCards.IntegrationTests.Users;
 
 public static class TestRows
 {
+    public const string McpClientId = "https://example.com/client";
+
     public static readonly DateTimeOffset Now = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
 
     public static async Task<int> AddOneOfEachAsync(IServiceProvider services, UserId user)
@@ -29,7 +31,8 @@ public static class TestRows
         learning.Add(new AuditEntry(AuditEntryId.New())
         {
             UserId = user,
-            ActorType = AuditActorType.User,
+            ActorType = AuditActorType.McpClient,
+            ActorId = ActorId.Create(McpClientId).Value,
             Action = "create",
             EntityType = "card",
             EntityId = AuditedEntityId.Create(card.Id.Value).Value,
@@ -38,7 +41,7 @@ public static class TestRows
         await learning.SaveChangesAsync();
 
         var identity = services.GetRequiredService<IdentityDbContext>();
-        identity.Add(McpClient.Create(user, "https://example.com/client", "Client", Now));
+        identity.Add(McpClient.Create(user, McpClientId, "Client", Now));
         await identity.SaveChangesAsync();
 
         var media = services.GetRequiredService<MediaDbContext>();
