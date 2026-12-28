@@ -31,6 +31,8 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["promptcards"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["promptcards"].tfstate_container_name` |
 
+Terraform shortens long resource IDs in its `Still modifying...` lines and keeps only the first 23 characters of the subscription ID, which no longer match the Secret. The workflow therefore masks that prefix too. When you upgrade Terraform, check that it still cuts IDs at the same place.
+
 The state key is `main.tfstate`, set in the workflow.
 
 ## `infra/main` outputs
