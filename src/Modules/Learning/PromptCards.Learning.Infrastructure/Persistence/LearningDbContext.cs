@@ -25,7 +25,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         {
             preset.ToTable("Presets");
             preset.HasKey(p => p.Id);
-            preset.Property(p => p.Id).ValueGeneratedNever();
+            preset.Property(p => p.Id).HasConversion(id => id.Value, value => PresetId.Create(value).Value).ValueGeneratedNever();
             preset.Property(p => p.UserId).HasConversion(id => id.Value, value => new UserId(value));
             preset.Property(p => p.Name).HasMaxLength(200);
             preset.HasIndex(p => p.UserId);
@@ -36,9 +36,10 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         {
             deck.ToTable("Decks");
             deck.HasKey(d => d.Id);
-            deck.Property(d => d.Id).ValueGeneratedNever();
+            deck.Property(d => d.Id).HasConversion(id => id.Value, value => DeckId.Create(value).Value).ValueGeneratedNever();
             deck.Property(d => d.UserId).HasConversion(id => id.Value, value => new UserId(value));
             deck.Property(d => d.Name).HasMaxLength(200);
+            deck.Property(d => d.PresetId).HasConversion(id => id.Value, value => PresetId.Create(value).Value);
             deck.HasOne<Preset>().WithMany().HasForeignKey(d => d.PresetId).OnDelete(DeleteBehavior.Restrict);
             deck.HasIndex(d => d.UserId);
             deck.HasQueryFilter("User", d => d.UserId == CurrentUserId);

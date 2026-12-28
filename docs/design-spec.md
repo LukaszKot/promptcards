@@ -161,7 +161,7 @@ The scheduler is a pure, deterministic .NET library, `PromptCards.Scheduling`. I
 | `suspended`, `buriedUntil`, `flag` (0–7) | Overrides. Burying ends at the next day start. |
 
 **Day model:**
-- The *study day* starts at the user's day-start hour (default 04:00) in the user's time zone.
+- The *study day* starts at the user's day-start hour (0–23, default 04:00) in the user's time zone.
 - `dayNumber = floor((local time − dayStartHour) / 1 day)`. Elapsed days for FSRS are differences of day numbers, as in Anki, and never less than 0.
 - **Clock changes:** if the day-start hour is skipped, the study day starts when the clock jumps. If it occurs twice, the study day starts at the first one.
 - **Learn-ahead limit:** 20 minutes.
@@ -623,7 +623,7 @@ Newest first.
 |---|---|---|
 | 2026-12-27 | PA-265, ADR-0006 (accepted): five test layers. Unit tests sit next to the code they test, and one integration tests project calls the API image over HTTP. `PromptCards.Api.Tests` is folded into the other layers. Everything runs on every relevant PR except iOS E2E, because GitHub's macOS runners can't run the Docker stack. | §9.1, §9.4 |
 | 2026-12-27 | PA-221, ADR-0010 (accepted): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
-| 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §9.2, §9.3, §9.4 |
+| 2026-12-27 | PA-221, ADR-0009 (accepted): a user's key is their Entra object id, so there's no separate `EntraObjectId` column. The time zone defaults to UTC, and `PATCH /api/me` changes it. The day-start hour is a whole hour from 0 to 23. The Default deck and preset appear shortly after the first sign-in, not within it. | §2, §5.1, §9.2, §9.3, §9.4 |
 | 2026-12-27 | PA-211, ADR-0003 (accepted): packs for later days assume nothing has been studied, and each adds its own day's batch. Past depth 3, a prompt leaves the session until the client gets fresh outcomes. A replay rewrites the stored states, but never what happened. An undo goes through the outbox once the answer has been sent, so a lost response can't bring the answer back. | §2, §6.1, §6.2, §6.4 |
 | 2026-12-27 | PA-212, ADR-0004 (accepted): the reset rule compares the old and new content rendered with the current renderer, so the content hash is no longer stored and renderer upgrades never reset a prompt. Whitespace inside code blocks counts as content. Raw HTML is shown as text instead of being stripped. Images load only from `media:` URLs. | §2, §4.2, §4.4, §9.3 |
 | 2026-12-27 | PA-224: the queue gathers interday learning before reviews, as Anki's source does; the spec had it the other way round. A prompt in intraday learning buries its siblings. Added how done counts roll up, the random order that is stable within a day, which preset sets the mixes, and that the counts are what is in the queue. | §5.7 |

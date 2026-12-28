@@ -25,7 +25,10 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             user.HasKey(u => u.Id);
             user.Property(u => u.Id).HasConversion(id => id.Value, value => new UserId(value)).ValueGeneratedNever();
             user.Property(u => u.DisplayName).HasMaxLength(256);
-            user.Property(u => u.TimeZone).HasMaxLength(64);
+            user.Property(u => u.TimeZone)
+                .HasConversion(timeZone => timeZone.Name, name => IanaTimeZone.Create(name).Value)
+                .HasMaxLength(64);
+            user.Property(u => u.DayStartHour).HasConversion(hour => hour.Value, value => DayStartHour.Create(value).Value);
             user.HasQueryFilter("User", u => u.Id == CurrentUserId);
             user.Ignore(u => u.DomainEvents);
         });

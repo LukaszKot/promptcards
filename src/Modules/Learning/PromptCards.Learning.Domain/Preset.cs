@@ -3,11 +3,11 @@ using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Learning.Domain;
 
-public sealed class Preset : AggregateRoot<Guid>
+public sealed class Preset : AggregateRoot<PresetId>
 {
     public const string DefaultName = "Default";
 
-    private Preset(Guid id, UserId userId, string name)
+    private Preset(PresetId id, UserId userId, string name)
         : base(id)
     {
         UserId = userId;
@@ -18,5 +18,5 @@ public sealed class Preset : AggregateRoot<Guid>
 
     public string Name { get; private set; }
 
-    public static Preset CreateDefault(UserId userId) => new(Guid.CreateVersion7(), userId, DefaultName);
+    public static Preset CreateDefault(UserId userId) => new(PresetId.New(), userId, DefaultName);
 }

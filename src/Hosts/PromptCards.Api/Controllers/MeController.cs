@@ -15,7 +15,7 @@ public sealed class MeController(ISender sender) : ControllerBase
         await sender.Send(new GetMeQuery(), cancellationToken);
 
     [HttpPatch]
-    public async Task<ActionResult<Me>> Update(ChangeTimeZoneCommand command, CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(ChangeTimeZoneCommand command, CancellationToken cancellationToken)
     {
         var result = await sender.Send(command, cancellationToken);
         if (result.IsFailure)
@@ -26,6 +26,6 @@ public sealed class MeController(ISender sender) : ControllerBase
                 extensions: new Dictionary<string, object?> { ["code"] = result.Error.Code });
         }
 
-        return await sender.Send(new GetMeQuery(), cancellationToken);
+        return NoContent();
     }
 }

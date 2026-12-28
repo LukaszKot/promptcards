@@ -56,8 +56,7 @@ public class MeEndpointTests(ApiFixture fixture)
 
         var response = await PatchTimeZoneAsync(client, "Europe/Warsaw");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Europe/Warsaw", (await response.Content.ReadFromJsonAsync<Me>(TestContext.Current.CancellationToken))!.TimeZone);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal("Europe/Warsaw", (await GetMeAsync(client)).TimeZone);
     }
 

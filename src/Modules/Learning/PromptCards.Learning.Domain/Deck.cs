@@ -3,11 +3,11 @@ using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Learning.Domain;
 
-public sealed class Deck : AggregateRoot<Guid>
+public sealed class Deck : AggregateRoot<DeckId>
 {
     public const string DefaultName = "Default";
 
-    private Deck(Guid id, UserId userId, string name, Guid presetId)
+    private Deck(DeckId id, UserId userId, string name, PresetId presetId)
         : base(id)
     {
         UserId = userId;
@@ -19,9 +19,9 @@ public sealed class Deck : AggregateRoot<Guid>
 
     public string Name { get; private set; }
 
-    public Guid PresetId { get; private set; }
+    public PresetId PresetId { get; private set; }
 
     public DateTimeOffset? DeletedAt { get; private set; }
 
-    public static Deck CreateDefault(UserId userId, Preset preset) => new(Guid.CreateVersion7(), userId, DefaultName, preset.Id);
+    public static Deck CreateDefault(UserId userId, Preset preset) => new(DeckId.New(), userId, DefaultName, preset.Id);
 }

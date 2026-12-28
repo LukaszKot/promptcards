@@ -44,8 +44,8 @@ Tempo solved the same problems in its ADR-0009 (registrations) and ADR-0012 (acc
 
 - A new Identity module (ADR-0002) owns `User` in the schema `identity`. `User.Id` is the token's `oid`, and it's the `UserId` on every user-owned row. There's no separate `EntraObjectId` column.
 - `oid` is used, never `sub`. For Apple users, `sub` follows the Apple identity rather than the Entra user.
-- `User` also holds `DisplayName` (nullable, from the token's `name` when the user is created), `TimeZone` (an IANA name, default `UTC`) and `DayStartHour` (default 4).
-- `GET /api/me` returns the user. `PATCH /api/me` changes the time zone, and returns 400 for a name that isn't a known IANA zone. Clients can set the device's zone after the first sign-in.
+- `User` also holds `DisplayName` (nullable, from the token's `name` when the user is created), `TimeZone` (an IANA name, default `UTC`) and `DayStartHour` (0–23, default 4).
+- `GET /api/me` returns the user. `PATCH /api/me` changes the time zone. It returns 204 without a body, or 400 for a name that isn't a known IANA zone. Clients can set the device's zone after the first sign-in.
 
 ### Provisioning
 
