@@ -59,7 +59,7 @@ public static class TestRows
         new(HtmlFragment.Create("<p>Q</p>", html).Value, HtmlFragment.Create("<p>A</p>", html).Value);
 
     public static Card Card(UserId user, DeckId deck) => Learning.Domain.Aggregates.Card.Create(
-        user, deck, CardType.Basic, new CardFields { Front = "Q", Back = "A" }, [Tag.Create("net::dns").Value], CardSource.Ui, Now);
+        user, deck, CardContent.Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }).Value, [Tag.Create("net::dns").Value], CardSource.Ui, Now);
 
     public static MediaFile Media(UserId user) =>
         MediaFile.Create(
