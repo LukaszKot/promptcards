@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Identity.Contracts;
 using PromptCards.Learning.Application;
+using PromptCards.Learning.Domain.Services;
+using PromptCards.Learning.Infrastructure.Html;
 using PromptCards.Learning.Infrastructure.Persistence;
 using PromptCards.Messaging;
 
@@ -20,6 +22,7 @@ public static class LearningModule
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, LearningDbContext.Schema)
                 .EnableRetryOnFailure()));
         services.AddScoped<ILearningDbContext>(provider => provider.GetRequiredService<LearningDbContext>());
+        services.AddSingleton<IHtmlValidator, AngleSharpHtmlValidator>();
         services.AddIntegrationEventHandler<UserCreatedEvent, CreateDefaultDeckAndPreset, LearningDbContext>();
 
         return services;

@@ -1,5 +1,4 @@
-using AngleSharp.Html.Parser;
-
+using PromptCards.Learning.Domain.Services;
 using PromptCards.SharedKernel.Results;
 
 namespace PromptCards.Learning.Domain.ValueObjects;
@@ -12,17 +11,8 @@ public sealed record HtmlFragment
 
     public string Value { get; }
 
-    public static Result<HtmlFragment> Create(string value) => ParsesWithoutErrors(value) ? new HtmlFragment(value) : Invalid;
+    public static Result<HtmlFragment> Create(string value, IHtmlValidator validator) =>
+        validator.IsValidFragment(value) ? new HtmlFragment(value) : Invalid;
 
     public override string ToString() => Value;
-
-    private static bool ParsesWithoutErrors(string value)
-    {
-        var valid = true;
-        var parser = new HtmlParser();
-        parser.Error += (_, _) => valid = false;
-        using var document = parser.ParseDocument($"<!DOCTYPE html><html><head><title>Prompt</title></head><body>{value}</body></html>");
-
-        return valid;
-    }
 }
