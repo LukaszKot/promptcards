@@ -41,24 +41,30 @@ public sealed class IsolationFixture : IAsyncLifetime
             CancellationToken.None);
     }
 
+    public string ConnectionStringFor(string database) =>
+        new SqlConnectionStringBuilder(_sqlServer.ConnectionString) { InitialCatalog = database }.ConnectionString;
+
+    public async Task ProvisionAsync(UserId user, string? displayName = null)
+    {
+        await AsUserAsync(user, async services =>
+        {
+            await ActivatorUtilities.CreateInstance<ProvisionUserHandler>(services)
+                .Handle(new ProvisionUserCommand(displayName), CancellationToken.None);
+            return await services.GetRequiredService<IIdentityDbContext>().SaveChangesAsync();
+        });
+        Assert.Equal(DispatchOutcome.Completed, await DispatchUserCreatedAsync(user, Guid.NewGuid()));
+    }
+
     public async ValueTask InitializeAsync()
     {
         await _sqlServer.InitializeAsync();
-        _services = ModuleServices.Create(new SqlConnectionStringBuilder(_sqlServer.ConnectionString)
-        {
-            InitialCatalog = "isolation",
-        }.ConnectionString);
+        _services = ModuleServices.Create(ConnectionStringFor("isolation"));
         await DatabaseMigrator.MigrateAsync(_services);
 
         foreach (var user in new[] { Ada, Grace })
         {
-            await AsUserAsync(user, async services =>
-            {
-                await ActivatorUtilities.CreateInstance<ProvisionUserHandler>(services)
-                    .Handle(new ProvisionUserCommand(null), CancellationToken.None);
-                return await services.GetRequiredService<IIdentityDbContext>().SaveChangesAsync();
-            });
-            Assert.Equal(DispatchOutcome.Completed, await DispatchUserCreatedAsync(user, Guid.NewGuid()));
+            await ProvisionAsync(user);
+            await AsUserAsync(user, services => TestRows.AddOneOfEachAsync(services, user));
         }
     }
 

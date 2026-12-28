@@ -34,7 +34,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 
 ### Differences from Tempo
 
-Tempo also has `Result.Combine` and more `OnSuccess` overloads (map, next step, async). Nothing here needs them yet, so each comes with the first use case that does.
+Tempo also has `OnSuccess` overloads for a next step and for async code. Nothing here needs them yet, so each comes with the first use case that does. `Result.Combine` and the mapping overloads came with PA-225.
 
 ## Alternatives Considered
 

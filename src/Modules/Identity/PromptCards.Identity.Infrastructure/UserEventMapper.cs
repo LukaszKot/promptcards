@@ -1,5 +1,5 @@
 using PromptCards.Identity.Contracts;
-using PromptCards.Identity.Domain;
+using PromptCards.Identity.Domain.Events;
 using PromptCards.Identity.Infrastructure.Persistence;
 using PromptCards.Messaging.Outbox;
 using PromptCards.SharedKernel.Domain;

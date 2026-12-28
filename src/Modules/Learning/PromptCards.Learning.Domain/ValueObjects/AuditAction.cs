@@ -1,0 +1,23 @@
+using PromptCards.SharedKernel.Results;
+
+namespace PromptCards.Learning.Domain.ValueObjects;
+
+public sealed record AuditAction
+{
+    public const int MaxLength = 50;
+
+    public static readonly Error Empty = new("audit.empty-action", "An audit action can't be empty.");
+
+    public static readonly Error TooLong = new("audit.action-too-long", $"An audit action can't be longer than {MaxLength} characters.");
+
+    private AuditAction(string value) => Value = value;
+
+    public string Value { get; }
+
+    public static Result<AuditAction> Create(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? Empty
+        : value.Length > MaxLength ? TooLong
+        : new AuditAction(value);
+
+    public override string ToString() => Value;
+}

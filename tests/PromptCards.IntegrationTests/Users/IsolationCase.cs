@@ -13,21 +13,22 @@ public abstract class IsolationCase(string name)
 
     public abstract UserId OwnerOf(object row);
 
-    public abstract string? TextOf(object row);
+    public abstract object? ValueOf(object row);
 
     public abstract Task<bool> CanFindAsync(IServiceProvider services, object row);
 
-    public abstract Task<int> UpdateAsync(IServiceProvider services, object row, string newText);
+    public abstract Task<int> UpdateAsync(IServiceProvider services, object row);
 
     public abstract Task<int> DeleteAsync(IServiceProvider services, object row);
 
     public override string ToString() => name;
 }
 
-public sealed class IsolationCase<TContext, TEntity>(
+public sealed class IsolationCase<TContext, TEntity, TValue>(
     string name,
     Func<TEntity, UserId> owner,
-    Expression<Func<TEntity, string?>> text,
+    Expression<Func<TEntity, TValue>> property,
+    TValue changed,
     Func<TEntity, Expression<Func<TEntity, bool>>> sameRow) : IsolationCase(name)
     where TContext : DbContext
     where TEntity : class
@@ -37,14 +38,14 @@ public sealed class IsolationCase<TContext, TEntity>(
 
     public override UserId OwnerOf(object row) => owner((TEntity)row);
 
-    public override string? TextOf(object row) => text.Compile()((TEntity)row);
+    public override object? ValueOf(object row) => property.Compile()((TEntity)row);
 
     public override Task<bool> CanFindAsync(IServiceProvider services, object row) =>
         Set(services).AnyAsync(sameRow((TEntity)row), TestContext.Current.CancellationToken);
 
-    public override Task<int> UpdateAsync(IServiceProvider services, object row, string newText) =>
+    public override Task<int> UpdateAsync(IServiceProvider services, object row) =>
         Set(services).Where(sameRow((TEntity)row))
-            .ExecuteUpdateAsync(setters => setters.SetProperty(text, newText), TestContext.Current.CancellationToken);
+            .ExecuteUpdateAsync(setters => setters.SetProperty(property, changed), TestContext.Current.CancellationToken);
 
     public override Task<int> DeleteAsync(IServiceProvider services, object row) =>
         Set(services).Where(sameRow((TEntity)row)).ExecuteDeleteAsync(TestContext.Current.CancellationToken);

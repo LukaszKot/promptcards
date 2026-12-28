@@ -2,14 +2,18 @@ namespace PromptCards.Scheduling;
 
 public static class Fsrs6
 {
-    private const double MinStability = 0.001;
-    private const double MaxStability = 36500;
+    public const double MinStability = 0.001;
+    public const double MaxStability = 36500;
+    public const double MinDifficulty = 1;
+    public const double MaxDifficulty = 10;
 
     private static readonly double[] W =
     [
         0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666,
         0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542,
     ];
+
+    public static IReadOnlyList<double> DefaultParameters { get; } = Array.AsReadOnly(W);
 
     private static readonly double Factor = Math.Pow(0.9, -1 / W[20]) - 1;
 
@@ -59,7 +63,7 @@ public static class Fsrs6
         return ClampDifficulty((W[7] * InitialDifficulty(Rating.Easy)) + ((1 - W[7]) * damped));
     }
 
-    private static double ClampDifficulty(double difficulty) => Math.Clamp(difficulty, 1, 10);
+    private static double ClampDifficulty(double difficulty) => Math.Clamp(difficulty, MinDifficulty, MaxDifficulty);
 
     private static double RecallStability(MemoryState state, int elapsedDays, Rating rating)
     {

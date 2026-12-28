@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../PromptCards.Learning.Domain/PromptCards.Learning.Domain.csproj" />
+    <ProjectReference Include="../PromptCards.Learning.Infrastructure/PromptCards.Learning.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
