@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PromptCards.SharedKernel.Persistence;
 using PromptCards.SharedKernel.Results;
 
-namespace PromptCards.Api.Tests;
+namespace PromptCards.Api.UnitTests;
 
 public class UnitOfWorkBehaviorTests
 {

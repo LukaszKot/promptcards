@@ -17,6 +17,7 @@ namespace PromptCards.IntegrationTests;
 public sealed class ApiFixture : IAsyncLifetime
 {
     public const string QueueName = "api";
+    public const string AllowedOrigin = "https://web.example.test";
 
     public static readonly TestUser Ada = new(Guid.NewGuid(), "Ada Lovelace");
     public static readonly TestUser Grace = new(Guid.NewGuid(), "Grace Hopper");
@@ -66,12 +67,39 @@ public sealed class ApiFixture : IAsyncLifetime
     public string DatabaseConnectionString =>
         new SqlConnectionStringBuilder(_sqlServer.ConnectionString) { InitialCatalog = Database }.ConnectionString;
 
+    public HttpClient CreateClient() =>
+        new() { BaseAddress = new Uri($"http://{_api!.Hostname}:{_api.GetMappedPublicPort(ApiPort)}") };
+
     public async Task<HttpClient> CreateClientAsync(TestUser user)
     {
-        var client = new HttpClient { BaseAddress = new Uri($"http://{_api!.Hostname}:{_api.GetMappedPublicPort(ApiPort)}") };
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(user));
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(user.TokenKey));
 
         return client;
+    }
+
+    public async Task<string> TokenAsync(string tokenKey)
+    {
+        using var http = new HttpClient();
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"http://{_issuer.Hostname}:{_issuer.GetMappedPublicPort(IssuerPort)}/default/token")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "client_credentials",
+                ["client_id"] = "promptcards-integration-tests",
+                ["client_secret"] = "test-secret",
+                ["scope"] = tokenKey,
+            }),
+        };
+        request.Headers.Host = $"{IssuerAlias}:{IssuerPort}";
+
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(TestContext.Current.CancellationToken);
+
+        return token!.AccessToken;
     }
 
     public async Task<string> ApiLogsAsync()
@@ -93,6 +121,7 @@ public sealed class ApiFixture : IAsyncLifetime
             .WithEnvironment("Authentication__Authority", $"http://{IssuerAlias}:{IssuerPort}/default")
             .WithEnvironment("Authentication__Audience", Audience)
             .WithEnvironment("Authentication__RequireHttpsMetadata", "false")
+            .WithEnvironment("Cors__AllowedOrigins__0", AllowedOrigin)
             .WithEnvironment("ConnectionStrings__PromptCards", _sqlServer.NetworkConnectionString(Database))
             .WithEnvironment(
                 "ServiceBus__ConnectionString",
@@ -132,30 +161,6 @@ public sealed class ApiFixture : IAsyncLifetime
         }
     }
 
-    private async Task<string> TokenAsync(TestUser user)
-    {
-        using var http = new HttpClient();
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"http://{_issuer.Hostname}:{_issuer.GetMappedPublicPort(IssuerPort)}/default/token")
-        {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["grant_type"] = "client_credentials",
-                ["client_id"] = "promptcards-integration-tests",
-                ["client_secret"] = "test-secret",
-                ["scope"] = user.TokenKey,
-            }),
-        };
-        request.Headers.Host = $"{IssuerAlias}:{IssuerPort}";
-
-        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
-        response.EnsureSuccessStatusCode();
-        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(TestContext.Current.CancellationToken);
-
-        return token!.AccessToken;
-    }
-
     private static string IssuerConfig() => JsonSerializer.Serialize(new
     {
         interactiveLogin = false,
@@ -165,22 +170,42 @@ public sealed class ApiFixture : IAsyncLifetime
             {
                 issuerId = "default",
                 tokenExpiry = 3600,
-                requestMappings = Users.Select(user => new
-                {
-                    requestParam = "scope",
-                    match = user.TokenKey,
-                    claims = new
-                    {
-                        sub = user.Id.ToString(),
-                        oid = user.Id.ToString(),
-                        name = user.Name,
-                        aud = new[] { Audience },
-                        scp = "access_as_user",
-                    },
-                }),
+                requestMappings = Users.Select(user => Mapping(user.TokenKey, Claims(user)))
+                    .Append(Mapping(TokenKey.WrongAudience, Claims(Ada, ("aud", new[] { "another-app" }))))
+                    .Append(Mapping(TokenKey.WrongIssuer, Claims(Ada, ("iss", "https://another.example.test"))))
+                    .Append(Mapping(TokenKey.Expired, Claims(Ada, ("nbf", 1_600_000_000), ("exp", 1_600_003_600))))
+                    .Append(Mapping(TokenKey.NoObjectId, Claims(Ada, ("oid", null))))
+                    .Append(Mapping(TokenKey.EmptyObjectId, Claims(Ada, ("oid", Guid.Empty))))
+                    .Append(Mapping(TokenKey.NoScope, Claims(Ada, ("scp", null))))
+                    .Append(Mapping(TokenKey.AnotherScope, Claims(Ada, ("scp", "another_scope")))),
             },
         },
     });
+
+    private static object Mapping(string tokenKey, Dictionary<string, object> claims) =>
+        new { requestParam = "scope", match = tokenKey, claims };
+
+    private static Dictionary<string, object> Claims(TestUser user, params (string Name, object? Value)[] changes)
+    {
+        var claims = new Dictionary<string, object>
+        {
+            ["sub"] = user.Id,
+            ["oid"] = user.Id,
+            ["name"] = user.Name,
+            ["aud"] = new[] { Audience },
+            ["scp"] = "access_as_user",
+        };
+        foreach (var (name, value) in changes)
+        {
+            claims.Remove(name);
+            if (value is not null)
+            {
+                claims[name] = value;
+            }
+        }
+
+        return claims;
+    }
 
     private sealed record TokenResponse([property: JsonPropertyName("access_token")] string AccessToken);
 }

@@ -1,6 +1,6 @@
 using PromptCards.Learning.Domain;
 
-namespace PromptCards.Learning.Tests;
+namespace PromptCards.Learning.UnitTests;
 
 public class IdTests
 {

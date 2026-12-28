@@ -1,6 +1,6 @@
 using PromptCards.Identity.Domain;
 
-namespace PromptCards.Identity.Tests;
+namespace PromptCards.Identity.UnitTests;
 
 public class DayStartHourTests
 {

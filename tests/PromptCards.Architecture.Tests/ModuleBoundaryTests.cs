@@ -1,5 +1,8 @@
 using System.Reflection;
 
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
 using NetArchTest.Rules;
 
 namespace PromptCards.Architecture.Tests;
@@ -100,6 +103,18 @@ public class ModuleBoundaryTests
         Assert.True(
             result.IsSuccessful,
             $"Controllers depend on module internals: {string.Join(", ", result.FailingTypeNames ?? [])}");
+    }
+
+    [Fact]
+    public void No_controller_or_action_allows_anonymous_access()
+    {
+        var controllers = Assembly.Load(Api).GetTypes().Where(type => type.IsAssignableTo(typeof(ControllerBase))).ToList();
+        var anonymous = controllers
+            .SelectMany(controller => controller.GetMethods().Cast<MemberInfo>().Append(controller))
+            .Where(member => member.GetCustomAttributes(true).OfType<IAllowAnonymous>().Any());
+
+        Assert.NotEmpty(controllers);
+        Assert.Empty(anonymous);
     }
 
     [Fact]

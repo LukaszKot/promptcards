@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Modules/Learning/PromptCards.Learning.Domain/PromptCards.Learning.Domain.csproj" />
+    <ProjectReference Include="../PromptCards.Identity.Domain/PromptCards.Identity.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

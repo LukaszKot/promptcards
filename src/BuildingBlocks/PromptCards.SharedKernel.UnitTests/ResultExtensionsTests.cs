@@ -1,6 +1,6 @@
 using PromptCards.SharedKernel.Results;
 
-namespace PromptCards.SharedKernel.Tests;
+namespace PromptCards.SharedKernel.UnitTests;
 
 public class ResultExtensionsTests
 {
