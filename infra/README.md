@@ -34,6 +34,8 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 
 Terraform shortens long resource IDs in its `Still modifying...` lines and keeps only the first 23 characters of the subscription ID, which no longer match the Secret. The workflow therefore masks that prefix too. When you upgrade Terraform, check that it still cuts IDs at the same place.
 
+Don't use the `azurerm_client_config` data source. Terraform logs its ID, which is the client, object, subscription and tenant IDs in base64, and masking doesn't recognise encoded values. Pass the ID you need from a Secret instead, as `azure_tenant_id` does.
+
 The state key is `main.tfstate`, set in the workflow.
 
 ## `infra/main` outputs
