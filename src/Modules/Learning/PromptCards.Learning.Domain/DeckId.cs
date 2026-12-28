@@ -12,7 +12,7 @@ public sealed record DeckId
 
     public static DeckId New() => new(Guid.CreateVersion7());
 
-    public static Result<DeckId> Create(Guid value) => new DeckId(value);
+    public static Result<DeckId> Create(Guid value) => value == Guid.Empty ? Empty : new DeckId(value);
 
     public override string ToString() => Value.ToString();
 }

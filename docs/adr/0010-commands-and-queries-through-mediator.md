@@ -21,6 +21,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 - **Controllers and filters send messages through `ISender`.** An architecture test fails if a controller depends on anything in a module except its Contracts.
 - **Expected failures** are returned as a `Result`, which the message declares as its response. Exceptions are for bugs and infrastructure faults.
 - **Value objects** check their own rules in a `Create` factory that returns `Result<T>`, as in Tempo. `IanaTimeZone` and `DayStartHour` are the first.
+- **IDs have their own types** in the domain, such as `DeckId` and `PresetId`, with `New()` for new rows. An architecture test fails on a raw `Guid` property in a Domain project. Messages still carry `Guid`.
 - **Handlers and domain code chain steps with `OnSuccess`** (`PromptCards.SharedKernel/Results`), which runs the next step only on success and otherwise carries the error through. Code that acts on the failure itself, such as a controller or `UnitOfWorkBehavior`, checks `IsFailure` instead.
 
 ### Data access and saving

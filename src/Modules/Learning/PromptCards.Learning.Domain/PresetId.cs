@@ -12,7 +12,7 @@ public sealed record PresetId
 
     public static PresetId New() => new(Guid.CreateVersion7());
 
-    public static Result<PresetId> Create(Guid value) => new PresetId(value);
+    public static Result<PresetId> Create(Guid value) => value == Guid.Empty ? Empty : new PresetId(value);
 
     public override string ToString() => Value.ToString();
 }
