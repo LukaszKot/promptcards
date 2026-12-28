@@ -26,6 +26,8 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
 | `EXTERNAL_ID_CI_CLIENT_ID` | Secret | `apps["promptcards"].external_id_ci_client_id` |
 | `EXTERNAL_ID_APPLE_PROVIDER_ID` | Secret | None: the tenant's Apple identity provider ID (PA-175) |
+| `WEB_CLIENT_ID` | Secret | None: `web_client_id` from this repo's `infra/main` |
+| `API_SCOPE` | Secret | None: `api_scope` from this repo's `infra/main` |
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["promptcards"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["promptcards"].tfstate_container_name` |
 
@@ -76,7 +78,16 @@ Images are public GHCR packages, so no registry credentials are needed.
 
 ## Static Web App
 
-`static_web_app.tf` creates `stapp-promptcards`, the React SPA's host, on the Free plan (ADR-0001). It's in West Europe because Static Web Apps isn't offered in Poland Central. It has no repository link, and nothing is deployed to it until PA-228.
+`static_web_app.tf` creates `stapp-promptcards`, the React SPA's host, on the Free plan (ADR-0001). It's in West Europe because Static Web Apps isn't offered in Poland Central. Terraform only creates it. `.github/workflows/web.yml` builds `web/` and deploys it:
+
+- **Production** on merge to `main`, and a **preview environment** for each same-repo PR. Closing the PR removes its preview. Free allows 3 previews at a time. Dependabot and fork PRs only build and test, because they get no secrets.
+- **Token.** CI signs in with OIDC, reads the deployment token with `az staticwebapp secrets list` and masks it. The token isn't stored in GitHub.
+- **Settings.** The build gets the API's URL from `ca-promptcards-api`'s ingress, and the sign-in settings from the secrets above.
+- **Previews show only the sign-in page.** Their hostnames aren't registered redirect URIs, and the API's CORS doesn't allow them.
+- **Routing and caching** are set in `web/public/staticwebapp.config.json`. After each deploy, CI checks both on the deployed site.
+- **Order.** The web app and the API deploy in separate workflows, so a merge that changes both can put the web app live first.
+
+A deploy records the repository and branch on the app, so Terraform ignores `repository_branch` and `repository_url`.
 
 The provider stores the site's deployment token (`api_key`) in Terraform state. This is an accepted exception to "no secrets in state" (spec §9.4). Never output the token.
 

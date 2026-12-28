@@ -480,7 +480,8 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
   - The API client's types are generated from the committed OpenAPI document, `openapi/v1.json`. CI fails if either is out of date.
   - IndexedDB holds packs and the outbox.
   - Offline study only works for decks already opened while online.
-  - Hosted on Azure Static Web Apps (Free).
+  - Hosted on Azure Static Web Apps (Free). CI deploys it on merge to `main`, and each PR gets a preview that shows only the sign-in page.
+  - Unknown paths return `index.html`. Hashed files in `/assets/` are cached for a year. Everything else, including the service worker, is revalidated on each use.
 - **iOS:** SwiftUI, iPhone only.
   - Card HTML is shown in `WKWebView` with the shared CSS, KaTeX and highlight bundle.
   - SQLite (GRDB) or SwiftData holds packs and the outbox.
@@ -622,6 +623,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-28 | PA-228: CI deploys the web app to Static Web Apps, reading the deployment token at run time. PR previews can't sign in, because their hostnames aren't registered redirect URIs. Only hashed files are cached for long, so a new service worker is found at once. | §8.3 |
 | 2026-12-28 | PA-226, ADR-0012 (accepted): the web app uses Material UI. The OpenAPI document is committed, and CI fails when it or the generated client is out of date. Sign-in is by redirect only, and an expired session returns to the sign-in page. A new version of the PWA waits for the user to reload. ADR-0006 is amended with a Playwright smoke test that fakes Entra and the API. | §8.3 |
 | 2026-12-27 | PA-265, ADR-0006 (accepted): five test layers. Unit tests sit next to the code they test, and one integration tests project calls the API image over HTTP. `PromptCards.Api.Tests` is folded into the other layers. Everything runs on every relevant PR except iOS E2E, because GitHub's macOS runners can't run the Docker stack. | §9.1, §9.4 |
 | 2026-12-27 | PA-221, ADR-0010 (accepted): use cases are commands and queries sent through Mediator, as in Tempo, TaskHive and Meal Math. A pipeline behavior saves after each successful command. | §9.1 |
