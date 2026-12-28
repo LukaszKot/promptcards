@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { test } from './fixtures.ts'
+import { ada, grace, test } from './fixtures.ts'
 
 function heading(page: Page, name: string) {
   return page.getByRole('heading', { level: 1, name })
@@ -25,6 +25,28 @@ test('signing in on a deep link returns to it', async ({ page, signIn }) => {
   await expect(heading(page, 'Browse')).toBeVisible()
   await expect(page).toHaveURL('/browse')
 })
+
+for (const user of [ada, grace]) {
+  test(`${user.name} can sign in after Ada's session expired`, async ({
+    page,
+    server,
+    signIn,
+  }, testInfo) => {
+    await signIn()
+    await expect(heading(page, 'Decks')).toBeVisible()
+    server.expireSession()
+    await page.reload()
+
+    server.user = user
+    await page.getByRole('button', { name: 'Sign in' }).click()
+
+    await expect(heading(page, 'Decks')).toBeVisible()
+    if (testInfo.project.name === 'phone') {
+      await page.getByRole('button', { name: 'Open menu' }).click()
+    }
+    await expect(page.getByText(user.name)).toBeVisible()
+  })
+}
 
 test('a chosen theme survives a reload', async ({ page, signIn }) => {
   await page.emulateMedia({ colorScheme: 'light' })

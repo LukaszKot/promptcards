@@ -21,7 +21,11 @@ const account = { homeAccountId: 'ada' }
 const msal = vi.hoisted(() => ({
   accounts: [] as object[],
   inProgress: 'none',
-  instance: { loginRedirect: vi.fn(), acquireTokenSilent: vi.fn() },
+  instance: {
+    loginRedirect: vi.fn(),
+    acquireTokenSilent: vi.fn(),
+    getActiveAccount: vi.fn(),
+  },
 }))
 const pwa = vi.hoisted(() => ({ needRefresh: false, update: vi.fn() }))
 
@@ -51,6 +55,7 @@ beforeEach(() => {
   msal.accounts = [account]
   msal.inProgress = 'none'
   msal.instance.loginRedirect.mockReset()
+  msal.instance.getActiveAccount.mockReset()
   msal.instance.acquireTokenSilent.mockReset()
   msal.instance.acquireTokenSilent.mockResolvedValue({ accessToken: 'token' })
   pwa.needRefresh = false
@@ -91,6 +96,18 @@ describe('sign-in', () => {
       account,
       cacheLookupPolicy: CacheLookupPolicy.AccessTokenAndRefreshToken,
     })
+  })
+
+  it('uses the account that signed in last', async () => {
+    const latest = { homeAccountId: 'grace' }
+    msal.accounts = [account, latest]
+    msal.instance.getActiveAccount.mockReturnValue({ ...latest })
+    renderApp()
+    await screen.findByText('Ada Lovelace')
+
+    expect(msal.instance.acquireTokenSilent).toHaveBeenCalledWith(
+      expect.objectContaining({ account: latest }),
+    )
   })
 
   it.each([

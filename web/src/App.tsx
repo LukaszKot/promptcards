@@ -16,10 +16,13 @@ export default function App() {
 }
 
 function Session() {
-  const { accounts, inProgress } = useMsal()
+  const { instance, accounts, inProgress } = useMsal()
   const [signInRequired, setSignInRequired] = useState(false)
   const requireSignIn = useCallback(() => setSignInRequired(true), [])
-  const account = accounts[0]
+  const activeId = instance.getActiveAccount()?.homeAccountId
+  const account =
+    accounts.find(({ homeAccountId }) => homeAccountId === activeId) ??
+    accounts[0]
 
   if (account && !signInRequired) {
     return (

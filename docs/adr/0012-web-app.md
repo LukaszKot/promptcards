@@ -43,12 +43,14 @@ Tempo answered most of the tooling questions in its ADR-0007 and ADR-0008. This 
 
 - MSAL signs in by redirect only.
 - Access tokens are renewed with the refresh token (`CacheLookupPolicy.AccessTokenAndRefreshToken`), never in a hidden iframe. In MSAL 5 an iframe needs a second registered redirect page.
+- The redirect is handled before the app renders, and the account that signed in last is the one used.
+- Tokens stay in `sessionStorage`, MSAL's default, so each tab has its own session.
 - When the refresh token has expired, or the API answers 401, the app shows the sign-in page.
 
 ### PWA
 
 - `vite-plugin-pwa` generates the manifest and a service worker that precaches the app shell. API responses aren't cached. Offline study is PA-252.
-- A new version waits until the user chooses to reload, so it can't interrupt an edit or a review.
+- A new version waits until the user chooses to reload, so it doesn't interrupt an edit or a review in that tab.
 
 ## Alternatives Considered
 
@@ -80,8 +82,10 @@ Tempo answered most of the tooling questions in its ADR-0007 and ADR-0008. This 
 
 ### Negative
 - Changing the API takes two extra steps: updating `openapi/v1.json` and generating the types.
-- The user signs in again about once a day, usually without a password while the Entra session lasts.
+- The user signs in again in every new tab, each time the installed app is opened, and about once a day in a tab that stays open. While the Entra session lasts, that usually needs no password.
+- Signing in needs a connection, so opening the installed app offline shows only the sign-in page. PA-252 has to solve this for offline study.
 - Material UI makes up most of the bundle.
 
 ### Risks
+- **Reloading for a new version reloads every open tab** that shows the message, so unsaved input in another tab is lost. The editor (PA-240) has to guard against that.
 - **An old app can call a newer API** until its user reloads, so API changes must stay compatible for a while.

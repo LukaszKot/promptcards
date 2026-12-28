@@ -1,14 +1,40 @@
-import { test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Page } from '@playwright/test'
 
 const authority = 'https://login.example.test/smoke-test'
-const userId = '00000000-0000-0000-0000-0000000000a1'
 const tenantId = '00000000-0000-0000-0000-0000000000ff'
 
 function encode(value: object) {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
 }
 
-async function mockSignIn(page: Page) {
+type User = { id: string; name: string }
+
+export const ada: User = {
+  id: '00000000-0000-0000-0000-0000000000a1',
+  name: 'Ada Lovelace',
+}
+export const grace: User = {
+  id: '00000000-0000-0000-0000-0000000000a2',
+  name: 'Grace Hopper',
+}
+
+class FakeServer {
+  user = ada
+  tokens = 0
+  validToken = ''
+
+  issueToken() {
+    this.tokens += 1
+    this.validToken = `token-${this.tokens}`
+    return this.validToken
+  }
+
+  expireSession() {
+    this.validToken = ''
+  }
+}
+
+async function mockSignIn(page: Page, server: FakeServer) {
   let nonce = ''
   const cors = { 'Access-Control-Allow-Origin': '*' }
 
@@ -64,11 +90,11 @@ async function mockSignIn(page: Page) {
       iat: seconds,
       nbf: seconds,
       exp: seconds + 3600,
-      oid: userId,
-      sub: userId,
+      oid: server.user.id,
+      sub: server.user.id,
       tid: tenantId,
-      name: 'Ada Lovelace',
-      preferred_username: 'ada@example.test',
+      name: server.user.name,
+      preferred_username: 'user@example.test',
       nonce,
       ver: '2.0',
     }
@@ -79,16 +105,16 @@ async function mockSignIn(page: Page) {
         scope: 'openid profile offline_access api://smoke-test/access_as_user',
         expires_in: 3600,
         ext_expires_in: 3600,
-        access_token: 'token',
+        access_token: server.issueToken(),
         refresh_token: 'refresh',
         id_token: `${encode({ alg: 'none', typ: 'JWT' })}.${encode(claims)}.signature`,
-        client_info: encode({ uid: userId, utid: tenantId }),
+        client_info: encode({ uid: server.user.id, utid: tenantId }),
       },
     })
   })
 }
 
-async function mockApi(page: Page) {
+async function mockApi(page: Page, server: FakeServer) {
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, content-type',
@@ -98,14 +124,14 @@ async function mockApi(page: Page) {
     if (request.method() === 'OPTIONS') {
       return route.fulfill({ status: 204, headers })
     }
-    if (request.headers()['authorization'] !== 'Bearer token') {
+    if (request.headers()['authorization'] !== `Bearer ${server.validToken}`) {
       return route.fulfill({ status: 401, headers })
     }
     return route.fulfill({
       headers,
       json: {
-        id: userId,
-        displayName: 'Ada Lovelace',
+        id: server.user.id,
+        displayName: server.user.name,
         timeZone: 'UTC',
         dayStartHour: 4,
       },
@@ -113,10 +139,18 @@ async function mockApi(page: Page) {
   })
 }
 
-export const test = base.extend<{ signIn: (path?: string) => Promise<void> }>({
-  signIn: async ({ page }, provide) => {
-    await mockSignIn(page)
-    await mockApi(page)
+export const test = base.extend<{
+  server: FakeServer
+  signIn: (path?: string) => Promise<void>
+}>({
+  server: async ({ page }, provide) => {
+    const server = new FakeServer()
+    await mockSignIn(page, server)
+    await mockApi(page, server)
+    await provide(server)
+  },
+  signIn: async ({ page, server }, provide) => {
+    expect(server.tokens).toBe(0)
     await provide(async (path = '/') => {
       await page.goto(path)
       await page.getByRole('button', { name: 'Sign in' }).click()

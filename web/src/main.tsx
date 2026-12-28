@@ -6,14 +6,24 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App.tsx'
-import { authConfig } from './config'
+import { apiBaseUrl, authConfig } from './config'
 import { themeStorageKey, theme } from './theme'
 
+apiBaseUrl()
 const { clientId, authority } = authConfig()
 const msal = new PublicClientApplication({
   auth: { clientId, authority, redirectUri: `${window.location.origin}/` },
 })
 await msal.initialize()
+
+try {
+  const signIn = await msal.handleRedirectPromise()
+  if (signIn) {
+    msal.setActiveAccount(signIn.account)
+  }
+} catch (error) {
+  console.error('Sign-in failed.', error)
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
