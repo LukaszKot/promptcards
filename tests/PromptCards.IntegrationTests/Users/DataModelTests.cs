@@ -33,7 +33,7 @@ public class DataModelTests(IsolationFixture fixture)
             var expected = new PromptState(
                 PromptPhase.Review, null, TestRows.Now.AddDays(12), 12, new MemoryState(12.5, 4.25), TestRows.Now, 1, 0);
             Assert.Equal(expected, prompt.Schedule.ToPromptState());
-            Assert.Equal(new PromptContent("<p>Q</p>", "<p>A</p>"), prompt.Content);
+            Assert.Equal(TestRows.Content, prompt.Content);
             Assert.Equal(PromptOverrides.None, prompt.Overrides);
 
             var answer = await db.ReviewEvents.SingleAsync(Cancellation);

@@ -68,6 +68,6 @@ public class PromptTests
         var card = Card.Create(
             new UserId(Guid.NewGuid()), DeckId.New(), CardType.Basic, new CardFields { Front = "Q" }, [], CardSource.Ui, DateTimeOffset.UnixEpoch);
 
-        return Prompt.Create(card, PromptOrdinal.Create(1).Value, new PromptContent("Q", "A"), 7);
+        return Prompt.Create(card, PromptOrdinal.Create(1).Value, new PromptContent(HtmlFragment.Create("Q").Value, HtmlFragment.Create("A").Value), 7);
     }
 }

@@ -24,11 +24,13 @@ public static class TestRows
 
     public static readonly DateTimeOffset Now = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
 
+    public static readonly PromptContent Content = new(HtmlFragment.Create("<p>Q</p>").Value, HtmlFragment.Create("<p>A</p>").Value);
+
     public static async Task<int> AddOneOfEachAsync(IServiceProvider services, UserId user)
     {
         var learning = services.GetRequiredService<LearningDbContext>();
         var card = Card(user, (await learning.Decks.SingleAsync()).Id);
-        var prompt = Prompt.Create(card, PromptOrdinal.Create(1).Value, new PromptContent("<p>Q</p>", "<p>A</p>"), 1);
+        var prompt = Prompt.Create(card, PromptOrdinal.Create(1).Value, Content, 1);
         learning.Add(card);
         learning.Add(prompt);
         learning.Append(Answer(prompt, Guid.NewGuid()));

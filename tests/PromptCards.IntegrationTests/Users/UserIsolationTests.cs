@@ -27,7 +27,7 @@ public class UserIsolationTests(IsolationFixture fixture)
         new IsolationCase<LearningDbContext, Deck, DeckName>("decks", d => d.UserId, d => d.Name, DeckName.Create(Changed).Value, row => d => d.Id == row.Id),
         new IsolationCase<LearningDbContext, Card, string?>("cards", c => c.UserId, c => c.Fields.Front, Changed, row => c => c.Id == row.Id),
         new IsolationCase<LearningDbContext, CardTag, Tag>("card tags", t => t.UserId, t => t.Tag, Tag.Create(Changed).Value, row => t => t.CardId == row.CardId && t.Tag == row.Tag),
-        new IsolationCase<LearningDbContext, Prompt, string>("prompts", p => p.UserId, p => p.Content.QuestionHtml, Changed, row => p => p.Id == row.Id),
+        new IsolationCase<LearningDbContext, Prompt, string>("prompts", p => p.UserId, p => p.Content.Question.Value, Changed, row => p => p.Id == row.Id),
         new IsolationCase<LearningDbContext, ReviewEvent, DeviceId?>("review events", e => e.UserId, e => e.DeviceId, DeviceId.Create(Changed).Value, row => e => e.Id == row.Id),
         new IsolationCase<LearningDbContext, AuditEntry, AuditAction>("audit entries", e => e.UserId, e => e.Action, AuditAction.Create(Changed).Value, row => e => e.Id == row.Id),
         new IsolationCase<IdentityDbContext, McpClient, McpClientName?>("MCP clients", c => c.UserId, c => c.Name, McpClientName.Create(Changed).Value, row => c => c.Id == row.Id),
