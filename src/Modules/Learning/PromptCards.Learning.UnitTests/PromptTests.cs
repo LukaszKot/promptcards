@@ -88,8 +88,8 @@ public class PromptTests
 
     private static Prompt Create()
     {
-        var card = Card.Create(
-            new UserId(Guid.NewGuid()), DeckId.New(), CardType.Basic, new CardFields { Front = "Q" }, [], CardSource.Ui, DateTimeOffset.UnixEpoch);
+        var fields = CardContent.Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }).Value;
+        var card = Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), fields, [], CardSource.Ui, DateTimeOffset.UnixEpoch);
 
         var html = new StubHtmlValidator(true);
         var content = new PromptContent(HtmlFragment.Create("Q", html).Value, HtmlFragment.Create("A", html).Value);

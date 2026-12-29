@@ -23,7 +23,7 @@ public class CardTests
     [Fact]
     public void The_first_field_of_a_cloze_card_is_its_text()
     {
-        var fields = new CardFields { Front = "Front", Text = "{{c1::Text}}" };
+        var fields = new CardFields { Text = "{{c1::Text}}" };
 
         Assert.Equal(HashOf(CardType.Basic, "{{c1::Text}}"), Create(CardType.Cloze, fields).FirstFieldHash);
     }
@@ -31,13 +31,13 @@ public class CardTests
     [Fact]
     public void A_tag_is_kept_once_whatever_its_case()
     {
-        var card = Create(CardType.Basic, new CardFields { Front = "Q" }, "net", "Net", "dns");
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }, "net", "Net", "dns");
 
         Assert.Equal(["net", "dns"], card.Tags.Select(tag => tag.Tag.Value));
     }
 
-    private static FirstFieldHash HashOf(CardType type, string front) => Create(type, new CardFields { Front = front }).FirstFieldHash;
+    private static FirstFieldHash HashOf(CardType type, string front) => Create(type, new CardFields { Front = front, Back = "A" }).FirstFieldHash;
 
     private static Card Create(CardType type, CardFields fields, params string[] tags) =>
-        Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), type, fields, tags.Select(tag => Tag.Create(tag).Value), CardSource.Ui, DateTimeOffset.UnixEpoch);
+        Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), CardContent.Create(type, fields).Value, tags.Select(tag => Tag.Create(tag).Value), CardSource.Ui, DateTimeOffset.UnixEpoch);
 }

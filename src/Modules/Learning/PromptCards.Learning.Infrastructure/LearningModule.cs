@@ -23,6 +23,7 @@ public static class LearningModule
                 .EnableRetryOnFailure()));
         services.AddScoped<ILearningDbContext>(provider => provider.GetRequiredService<LearningDbContext>());
         services.AddSingleton<IHtmlValidator, AngleSharpHtmlValidator>();
+        services.AddSingleton<IMarkdownRenderer, MarkdigRenderer>();
         services.AddIntegrationEventHandler<UserCreatedEvent, CreateDefaultDeckAndPreset, LearningDbContext>();
 
         return services;

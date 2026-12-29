@@ -52,13 +52,15 @@ public sealed class Card : AggregateRoot<CardId>
     public static Card Create(
         UserId userId,
         DeckId deckId,
-        CardType type,
-        CardFields fields,
+        CardContent content,
         IEnumerable<Tag> tags,
         CardSource source,
         DateTimeOffset now)
     {
-        var card = new Card(CardId.New(), userId, deckId, type, fields.HashFirstField(type), source, now, now) { Fields = fields };
+        var card = new Card(CardId.New(), userId, deckId, content.Type, content.Fields.HashFirstField(content.Type), source, now, now)
+        {
+            Fields = content.Fields,
+        };
         card._tags.AddRange(tags.Distinct().Select(tag => new CardTag(card.Id, userId, tag)));
 
         return card;
