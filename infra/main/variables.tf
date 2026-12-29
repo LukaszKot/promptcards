@@ -83,3 +83,14 @@ variable "apple_identity_provider_id" {
     error_message = "Set the EXTERNAL_ID_APPLE_PROVIDER_ID GitHub Actions secret."
   }
 }
+
+variable "azure_tenant_id" {
+  description = "The Entra tenant's ID, which the key vault authenticates against. Set from the AZURE_TENANT_ID GitHub Actions secret."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.azure_tenant_id) > 0
+    error_message = "Set the AZURE_TENANT_ID GitHub Actions secret."
+  }
+}

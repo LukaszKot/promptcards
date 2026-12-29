@@ -1,5 +1,3 @@
-data "azurerm_client_config" "current" {}
-
 locals {
   name_suffix = random_string.service_bus_suffix.result
 }
@@ -8,7 +6,7 @@ resource "azurerm_key_vault" "app" {
   name                       = "kv-promptcards-${local.name_suffix}"
   resource_group_name        = data.azurerm_resource_group.app.name
   location                   = data.azurerm_resource_group.app.location
-  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  tenant_id                  = var.azure_tenant_id
   sku_name                   = "standard"
   rbac_authorization_enabled = true
   soft_delete_retention_days = 7
