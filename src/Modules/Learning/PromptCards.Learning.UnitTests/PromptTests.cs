@@ -86,6 +86,60 @@ public class PromptTests
         Assert.Contains(LapseCount.Negative.Message, error.Message);
     }
 
+    [Fact]
+    public void A_reset_starts_a_new_version_at_the_given_position()
+    {
+        var prompt = Create();
+        prompt.Reschedule(Reviewed);
+
+        var reset = prompt.Reset(NewContent, new NewPosition(-3), DateTimeOffset.UnixEpoch.AddDays(20));
+
+        Assert.True(reset.IsSuccess);
+        Assert.Equal(PromptState.New, prompt.Schedule.ToPromptState());
+        Assert.Equal(new NewPosition(-3), prompt.Schedule.NewPosition);
+        Assert.Equal(2, prompt.ContentVersion.Value);
+        Assert.Equal(NewContent, prompt.Content);
+    }
+
+    [Fact]
+    public void A_reset_is_recorded_as_the_first_event_of_the_new_version()
+    {
+        var prompt = Create();
+        prompt.Reschedule(Reviewed);
+        var before = prompt.TakeSnapshot();
+        var now = DateTimeOffset.UnixEpoch.AddDays(20);
+
+        var reset = prompt.Reset(NewContent, new NewPosition(-3), now).Value;
+
+        Assert.Equal(prompt.Id, reset.PromptId);
+        Assert.Equal(prompt.UserId, reset.UserId);
+        Assert.Equal(prompt.ContentVersion, reset.ContentVersion);
+        Assert.Equal(ReviewKind.Reset, reset.Kind);
+        Assert.Equal("content-edit", reset.Reason!.Value);
+        Assert.Null(reset.Rating);
+        Assert.Equal(now, reset.AnsweredAt);
+        Assert.Equal(now, reset.ReceivedAt);
+        Assert.Equal(before, reset.StateBefore);
+        Assert.Equal(prompt.TakeSnapshot(), reset.StateAfter);
+    }
+
+    [Fact]
+    public void Refreshing_the_HTML_keeps_the_schedule_and_the_version()
+    {
+        var prompt = Create();
+        prompt.Reschedule(Reviewed);
+
+        prompt.Refresh(NewContent);
+
+        Assert.Equal(NewContent, prompt.Content);
+        Assert.Equal(Reviewed, prompt.Schedule.ToPromptState());
+        Assert.Equal(ContentVersion.First, prompt.ContentVersion);
+    }
+
+    private static PromptContent NewContent { get; } = new(
+        HtmlFragment.Create("New Q", new StubHtmlValidator(true)).Value,
+        HtmlFragment.Create("New A", new StubHtmlValidator(true)).Value);
+
     private static Prompt Create()
     {
         var fields = CardContent.Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }).Value;

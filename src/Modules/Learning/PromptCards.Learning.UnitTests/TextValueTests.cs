@@ -18,6 +18,9 @@ public class TextValueTests
         AssertRules(Tag.Create, value => value.Value, Tag.MaxLength, Tag.Empty, Tag.TooLong);
 
     [Fact]
+    public void Whitespace_around_a_tag_is_dropped() => Assert.Equal("net::dns", Tag.Create(" net::dns\t").Value.Value);
+
+    [Fact]
     public void A_review_reason_must_have_text_that_fits_its_column() =>
         AssertRules(ReviewReason.Create, value => value.Value, ReviewReason.MaxLength, ReviewReason.Empty, ReviewReason.TooLong);
 
