@@ -2,10 +2,11 @@ using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.Learning.Domain.Entities;
+using PromptCards.SharedKernel.Persistence;
 
 namespace PromptCards.Learning.Application;
 
-public interface ILearningDbContext
+public interface ILearningDbContext : IUnitOfWork
 {
     DbSet<Deck> Decks { get; }
 

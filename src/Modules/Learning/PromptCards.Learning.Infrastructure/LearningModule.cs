@@ -9,6 +9,7 @@ using PromptCards.Learning.Domain.Services;
 using PromptCards.Learning.Infrastructure.Html;
 using PromptCards.Learning.Infrastructure.Persistence;
 using PromptCards.Messaging;
+using PromptCards.SharedKernel.Persistence;
 
 namespace PromptCards.Learning.Infrastructure;
 
@@ -22,6 +23,7 @@ public static class LearningModule
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, LearningDbContext.Schema)
                 .EnableRetryOnFailure()));
         services.AddScoped<ILearningDbContext>(provider => provider.GetRequiredService<LearningDbContext>());
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<LearningDbContext>());
         services.AddSingleton<IHtmlValidator, AngleSharpHtmlValidator>();
         services.AddSingleton<IMarkdownRenderer, MarkdigRenderer>();
         services.AddIntegrationEventHandler<UserCreatedEvent, CreateDefaultDeckAndPreset, LearningDbContext>();

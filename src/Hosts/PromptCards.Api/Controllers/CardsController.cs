@@ -1,0 +1,43 @@
+using Mediator;
+
+using Microsoft.AspNetCore.Mvc;
+
+using PromptCards.Learning.Contracts;
+
+namespace PromptCards.Api.Controllers;
+
+[ApiController]
+[Route("api/cards")]
+public sealed class CardsController(ISender sender) : ControllerBase
+{
+    [HttpPost]
+    [ProducesResponseType<CreateCardsResult>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<ActionResult<CreateCardsResult>> Create(CreateCardsCommand command, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+
+        return result.IsSuccess ? result.Value : this.Refused(result.Error);
+    }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<CardDetails>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<ActionResult<CardDetails>> Get(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetCardQuery(id), cancellationToken);
+
+        return result.IsSuccess ? result.Value : this.Refused(result.Error);
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new DeleteCardCommand(id), cancellationToken);
+
+        return result.IsSuccess ? NoContent() : this.Refused(result.Error);
+    }
+}
