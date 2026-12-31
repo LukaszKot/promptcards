@@ -78,7 +78,7 @@ A sign-in name that is blank or over 256 characters is dropped, so it can't bloc
 
 `Cards.FirstFieldHash` replaces `FirstFieldNorm`. It's the SHA-256 of the first field with whitespace collapsed and case ignored, in `binary(32)`, indexed as `(UserId, Type, FirstFieldHash)`.
 
-The index is unique outside Trash *(Proposed amendment, PA-234)*, because duplicates are never allowed. Of two simultaneous creates, the second gets a 409.
+The index is unique outside Trash *(Amended by PA-234)*, because duplicates are never allowed. Of two simultaneous creates, the second gets a 409.
 
 ### Scheduling state
 
