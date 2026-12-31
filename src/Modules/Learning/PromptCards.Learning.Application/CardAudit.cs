@@ -31,6 +31,16 @@ internal static class CardAudit
 
     public static AuditEntry Deleted(Card card, DateTimeOffset now) => Entry(card, AuditAction.Deleted, Describe(card), null, now);
 
+    public static AuditEntry Updated(Card card, JsonObject before, DateTimeOffset now)
+    {
+        var after = Describe(card);
+
+        return Entry(card, AuditAction.Updated, Except(before, after), Except(after, before), now);
+    }
+
+    private static JsonObject Except(JsonObject description, JsonObject other) =>
+        new(description.Where(member => !JsonNode.DeepEquals(member.Value, other[member.Key])).Select(Copy));
+
     private static AuditEntry Entry(Card card, AuditAction action, JsonObject? before, JsonObject? after, DateTimeOffset now)
     {
         var diff = new JsonObject();

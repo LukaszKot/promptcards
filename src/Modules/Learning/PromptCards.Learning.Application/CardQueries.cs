@@ -22,6 +22,9 @@ internal static class CardQueries
     public static async Task<NewPosition> GetEndOfNewQueueAsync(this ILearningDbContext db, CancellationToken cancellationToken) =>
         new((await db.NewPositions().MaxAsync(cancellationToken) ?? 0) + 1);
 
+    public static async Task<NewPosition> GetFrontOfNewQueueAsync(this ILearningDbContext db, CancellationToken cancellationToken) =>
+        new((await db.NewPositions().MinAsync(cancellationToken) ?? 1) - 1);
+
     private static IQueryable<int?> NewPositions(this ILearningDbContext db) =>
         db.Prompts.Where(prompt => prompt.Schedule.State == PromptPhase.New).Select(prompt => (int?)prompt.Schedule.NewPosition!.Value);
 }

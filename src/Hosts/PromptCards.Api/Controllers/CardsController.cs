@@ -30,6 +30,31 @@ public sealed class CardsController(ISender sender) : ControllerBase
         return result.IsSuccess ? result.Value : this.Refused(result.Error);
     }
 
+    [HttpPatch("{id:guid}")]
+    [ProducesResponseType<UpdateCardResult>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+    public async Task<ActionResult<UpdateCardResult>> Update(Guid id, UpdateCardRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new UpdateCardCommand(id, request.DeckId, request.Type, request.Fields, request.Tags, request.ExpectedUpdatedAt),
+            cancellationToken);
+
+        return result.IsSuccess ? result.Value : this.Refused(result.Error);
+    }
+
+    [HttpPost("preview")]
+    [ProducesResponseType<CardPreview>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<ActionResult<CardPreview>> Preview(PreviewCardQuery query, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(query, cancellationToken);
+
+        return result.IsSuccess ? result.Value : this.Refused(result.Error);
+    }
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]

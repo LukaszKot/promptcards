@@ -14,6 +14,9 @@ internal static class CardInput
             ? known
             : UnknownType;
 
+    public static Result<CardContent> ParseContent(string? type, CardFieldSet? fields) =>
+        ParseType(type).OnSuccess(known => CardContent.Create(known, ToFields(fields)));
+
     public static CardFields ToFields(CardFieldSet? fields) => new()
     {
         Front = fields?.Front,

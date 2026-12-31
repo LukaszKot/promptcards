@@ -67,7 +67,7 @@ public sealed class CreateCardsHandler(
     private static Result<Draft> Parse(NewCard card)
     {
         var deckId = DeckId.Create(card.DeckId);
-        var content = CardInput.ParseType(card.Type).OnSuccess(type => CardContent.Create(type, CardInput.ToFields(card.Fields)));
+        var content = CardInput.ParseContent(card.Type, card.Fields);
         var tags = CardInput.ParseTags(card.Tags);
 
         return Result.Combine(deckId, content, tags).OnSuccess(() => new Draft(deckId.Value, content.Value, tags.Value));

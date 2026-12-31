@@ -134,6 +134,119 @@ export interface paths {
         };
         options?: never;
         head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCardRequest"];
+                    "text/json": components["schemas"]["UpdateCardRequest"];
+                    "application/*+json": components["schemas"]["UpdateCardRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpdateCardResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/cards/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PreviewCardQuery"];
+                    "text/json": components["schemas"]["PreviewCardQuery"];
+                    "application/*+json": components["schemas"]["PreviewCardQuery"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardPreview"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -231,6 +344,12 @@ export interface components {
             /** @default false */
             addReverse: boolean;
         };
+        CardPreview: {
+            prompts: components["schemas"]["PromptPreview"][];
+            removedOrdinals: number[];
+            /** Format: uuid */
+            duplicateOf: null | string;
+        };
         CardProblem: {
             code: string;
             message: string;
@@ -268,6 +387,12 @@ export interface components {
             fields: null | components["schemas"]["CardFieldSet"];
             tags?: null | string[];
         };
+        PreviewCardQuery: {
+            type: null | string;
+            fields: null | components["schemas"]["CardFieldSet"];
+            /** Format: uuid */
+            cardId?: null | string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -300,11 +425,34 @@ export interface components {
             /** Format: int32 */
             flag: number;
         };
+        PromptPreview: {
+            /** Format: int32 */
+            ordinal: number;
+            question: string;
+            answer: string;
+            change: string;
+        };
         PromptReference: {
             /** Format: uuid */
             id: string;
             /** Format: int32 */
             ordinal: number;
+        };
+        UpdateCardRequest: {
+            /** Format: uuid */
+            deckId?: null | string;
+            type?: null | string;
+            fields?: null | components["schemas"]["CardFieldSet"];
+            tags?: null | string[];
+            /** Format: date-time */
+            expectedUpdatedAt?: null | string;
+        };
+        UpdateCardResult: {
+            /** Format: date-time */
+            updatedAt: string;
+            resetPrompts: components["schemas"]["PromptReference"][];
+            createdPrompts: components["schemas"]["PromptReference"][];
+            removedPrompts: components["schemas"]["PromptReference"][];
         };
     };
     responses: never;
