@@ -58,6 +58,45 @@ public sealed class CardsApi : IDisposable
 
     public async Task<Card> GetAsync(Guid? id) => (await Client.GetFromJsonAsync<Card>($"/api/cards/{id}", Cancellation))!;
 
+    public Task<HttpResponseMessage> PatchAsync(Guid? id, object changes) => Client.PatchAsJsonAsync($"/api/cards/{id}", changes, Cancellation);
+
+    public async Task<Updated> UpdateAsync(Guid? id, object changes)
+    {
+        var response = await PatchAsync(id, changes);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        return (await response.Content.ReadFromJsonAsync<Updated>(Cancellation))!;
+    }
+
+    public Task<HttpResponseMessage> PostPreviewAsync(object card) => Client.PostAsJsonAsync("/api/cards/preview", card, Cancellation);
+
+    public async Task<Preview> PreviewAsync(object card)
+    {
+        var response = await PostPreviewAsync(card);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        return (await response.Content.ReadFromJsonAsync<Preview>(Cancellation))!;
+    }
+
+    public async Task MarkReviewedAsync(Guid? cardId)
+    {
+        await ExecuteAsync(
+            """
+            UPDATE learning.Prompts
+            SET State = 'Review', NewPosition = NULL, DueAt = '2027-01-12T04:00:00Z', ScheduledDays = 12, Stability = 12.5, Difficulty = 4.25,
+                LastReviewedAt = '2026-12-31T12:00:00Z', Reps = 3, Lapses = 1, Suspended = 1, BuriedUntil = '2027-01-01T04:00:00Z', Flag = 2
+            WHERE UserId = @user AND CardId = @card
+            """,
+            ("@card", cardId!));
+        await ExecuteAsync(
+            """
+            INSERT learning.ReviewEvents (Id, UserId, PromptId, ContentVersion, Kind, Rating, AnsweredAt, ReceivedAt)
+            SELECT NEWID(), UserId, Id, ContentVersion, 'Learn', 'Good', '2026-12-31T12:00:00Z', '2026-12-31T12:00:00Z'
+            FROM learning.Prompts WHERE UserId = @user AND CardId = @card
+            """,
+            ("@card", cardId!));
+    }
+
     public async Task AssertRefusedAsync(HttpResponseMessage response, HttpStatusCode status, string code)
     {
         Assert.Equal(status, response.StatusCode);
@@ -125,6 +164,16 @@ public sealed class CardsApi : IDisposable
     public sealed record CreatedCards(IReadOnlyList<Created> Results);
 
     public sealed record Created(string Status, Guid? CardId, IReadOnlyList<PromptReference>? Prompts, Problem? Error);
+
+    public sealed record Updated(
+        DateTimeOffset UpdatedAt,
+        IReadOnlyList<PromptReference> ResetPrompts,
+        IReadOnlyList<PromptReference> CreatedPrompts,
+        IReadOnlyList<PromptReference> RemovedPrompts);
+
+    public sealed record Preview(IReadOnlyList<PreviewPrompt> Prompts, IReadOnlyList<int> RemovedOrdinals, Guid? DuplicateOf);
+
+    public sealed record PreviewPrompt(int Ordinal, string Question, string Answer, string Change);
 
     public sealed record PromptReference(Guid Id, int Ordinal);
 

@@ -32,6 +32,11 @@ public class CardAccessTests(ApiFixture fixture)
 
         await annie.AssertRefusedAsync(await annie.Client.GetAsync($"/api/cards/{card.CardId}", Cancellation), HttpStatusCode.NotFound, "card.not-found");
         await annie.AssertRefusedAsync(await annie.Client.DeleteAsync($"/api/cards/{card.CardId}", Cancellation), HttpStatusCode.NotFound, "card.not-found");
+        await annie.AssertRefusedAsync(await annie.PatchAsync(card.CardId, new { tags = new[] { "x" } }), HttpStatusCode.NotFound, "card.not-found");
+        await annie.AssertRefusedAsync(
+            await annie.PostPreviewAsync(new { cardId = card.CardId, type = "basic", fields = new { front = "Q", back = "A" } }),
+            HttpStatusCode.NotFound,
+            "card.not-found");
         Assert.Equal(card.CardId, (await mary.GetAsync(card.CardId)).Id);
     }
 
@@ -49,6 +54,20 @@ public class CardAccessTests(ApiFixture fixture)
         Assert.Equal(["create", "delete"], audit.Select(entry => entry.Action));
         AssertJson($$"""{"after":{{content}}}""", audit[0].Diff);
         AssertJson($$"""{"before":{{content}}}""", audit[1].Diff);
+    }
+
+    [Fact]
+    public async Task An_update_is_audited_with_only_what_changed()
+    {
+        using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+        var front = CardsApi.Unique("Q");
+        var card = await api.CreateOneAsync("basic", new { front, back = "A", extra = "E" }, "net");
+
+        await api.UpdateAsync(card.CardId, new { fields = new { front, back = "B" }, tags = new[] { "net", "dns" } });
+
+        var audit = await api.AuditAsync(card.CardId);
+        Assert.Equal(["create", "update"], audit.Select(entry => entry.Action));
+        AssertJson("""{"before":{"back":"A","extra":"E","tags":["net"]},"after":{"back":"B","tags":["dns","net"]}}""", audit[1].Diff);
     }
 
     private static void AssertJson(string expected, JsonElement actual) =>
