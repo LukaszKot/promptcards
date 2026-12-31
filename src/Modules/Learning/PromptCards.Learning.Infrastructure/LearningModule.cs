@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Identity.Contracts;
 using PromptCards.Learning.Application;
+using PromptCards.Learning.Contracts;
 using PromptCards.Learning.Domain.Services;
 using PromptCards.Learning.Infrastructure.Html;
 using PromptCards.Learning.Infrastructure.Persistence;
@@ -17,16 +18,22 @@ public static class LearningModule
 {
     public static IServiceCollection AddLearningModule(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<LearningDbContext>(options => options.UseSqlServer(
-            configuration.GetConnectionString("PromptCards"),
-            sql => sql
-                .MigrationsHistoryTable(HistoryRepository.DefaultTableName, LearningDbContext.Schema)
-                .EnableRetryOnFailure()));
+        services.AddOutbox<LearningDbContext, LearningEventMapper>();
+        services.AddDbContext<LearningDbContext>((provider, options) => options
+            .UseSqlServer(
+                configuration.GetConnectionString("PromptCards"),
+                sql => sql
+                    .MigrationsHistoryTable(HistoryRepository.DefaultTableName, LearningDbContext.Schema)
+                    .EnableRetryOnFailure())
+            .UseOutbox<LearningDbContext>(provider));
         services.AddScoped<ILearningDbContext>(provider => provider.GetRequiredService<LearningDbContext>());
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<LearningDbContext>());
         services.AddSingleton<IHtmlValidator, AngleSharpHtmlValidator>();
         services.AddSingleton<IMarkdownRenderer, MarkdigRenderer>();
         services.AddIntegrationEventHandler<UserCreatedEvent, CreateDefaultDeckAndPreset, LearningDbContext>();
+        services.AddIntegrationEventHandler<CardCreatedEvent, WriteCardAudit, LearningDbContext>();
+        services.AddIntegrationEventHandler<CardUpdatedEvent, WriteCardAudit, LearningDbContext>();
+        services.AddIntegrationEventHandler<CardDeletedEvent, WriteCardAudit, LearningDbContext>();
 
         return services;
     }

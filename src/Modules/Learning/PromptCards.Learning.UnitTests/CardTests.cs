@@ -1,4 +1,5 @@
 using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Events;
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.SharedKernel.Users;
 
@@ -42,7 +43,7 @@ public class CardTests
         var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" });
         var content = CardContent.Create(CardType.Cloze, new CardFields { Text = "{{c1::a}}" }).Value;
 
-        card.ChangeContent(content, Later);
+        card.Edit(content, card.DeckId, [], Later);
 
         Assert.Equal(CardType.Cloze, card.Type);
         Assert.Equal(content.Fields, card.Fields);
@@ -56,7 +57,7 @@ public class CardTests
         var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }, "net", "dns");
         var kept = card.Tags[1];
 
-        card.ReplaceTags([Tag.Create("DNS").Value, Tag.Create("ip").Value, Tag.Create("IP").Value], Later);
+        card.Edit(ContentOf(card), card.DeckId, [Tag.Create("DNS").Value, Tag.Create("ip").Value, Tag.Create("IP").Value], Later);
 
         Assert.Equal(["dns", "ip"], card.Tags.Select(tag => tag.Tag.Value));
         Assert.Same(kept, card.Tags[0]);
@@ -69,7 +70,7 @@ public class CardTests
         var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" });
         var deck = DeckId.New();
 
-        card.MoveTo(deck, Later);
+        card.Edit(ContentOf(card), deck, [], Later);
 
         Assert.Equal(deck, card.DeckId);
         Assert.Equal(Later, card.UpdatedAt);
@@ -81,11 +82,10 @@ public class CardTests
         var fields = new CardFields { Front = "Q", Back = "A" };
         var card = Create(CardType.Basic, fields, "net", "dns");
 
-        card.ChangeContent(CardContent.Create(CardType.Basic, fields with { }).Value, Later);
-        card.MoveTo(card.DeckId, Later);
-        card.ReplaceTags([Tag.Create("dns").Value, Tag.Create("net").Value], Later);
+        card.Edit(CardContent.Create(CardType.Basic, fields with { }).Value, card.DeckId, [Tag.Create("dns").Value, Tag.Create("net").Value], Later);
 
         Assert.Equal(DateTimeOffset.UnixEpoch, card.UpdatedAt);
+        Assert.IsType<CardCreated>(Assert.Single(card.DomainEvents));
     }
 
     [Fact]
@@ -97,6 +97,23 @@ public class CardTests
 
         Assert.Equal(Later, card.DeletedAt);
     }
+
+    [Fact]
+    public void An_edit_raises_one_event_with_the_card_before_and_after()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }, "net");
+        var (oldDeck, newDeck) = (card.DeckId, DeckId.New());
+        card.ClearDomainEvents();
+
+        card.Edit(CardContent.Create(CardType.Basic, new CardFields { Front = "Q", Back = "B" }).Value, newDeck, [Tag.Create("dns").Value], Later);
+
+        var updated = Assert.IsType<CardUpdated>(Assert.Single(card.DomainEvents));
+        Assert.Equal((oldDeck, "A", "net"), (updated.Before.DeckId, updated.Before.Fields.Back, Assert.Single(updated.Before.Tags).Value));
+        Assert.Equal((newDeck, "B", "dns"), (updated.After.DeckId, updated.After.Fields.Back, Assert.Single(updated.After.Tags).Value));
+        Assert.Equal(Later, updated.OccurredAt);
+    }
+
+    private static CardContent ContentOf(Card card) => CardContent.Create(card.Type, card.Fields).Value;
 
     private static readonly DateTimeOffset Later = DateTimeOffset.UnixEpoch.AddDays(1);
 

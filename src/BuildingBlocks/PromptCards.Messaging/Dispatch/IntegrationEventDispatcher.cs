@@ -1,12 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
+using PromptCards.Messaging.Outbox;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Messaging.Dispatch;
 
 public sealed partial class IntegrationEventDispatcher(
     IEnumerable<IntegrationEventHandlerRegistration> registrations,
+    IEnumerable<IOutboxPayloadReader> outboxes,
     IServiceScopeFactory scopeFactory,
     ILogger<IntegrationEventDispatcher> logger)
 {
@@ -39,10 +41,21 @@ public sealed partial class IntegrationEventDispatcher(
             user = new UserId(userId);
         }
 
+        string? payload;
+        try
+        {
+            payload = message.Payload ?? await FindInOutboxesAsync(messageId, cancellationToken);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            LogOutboxUnavailable(exception, messageId, message.Type);
+            return DispatchOutcome.Unsettled;
+        }
+
         var events = new object[handlers.Length];
         for (var i = 0; i < handlers.Length; i++)
         {
-            if (handlers[i].Read(message.Payload) is not { } integrationEvent)
+            if (payload is null || handlers[i].Read(payload) is not { } integrationEvent)
             {
                 LogUnreadable(message.Type, message.MessageId, "payload");
                 return DispatchOutcome.DeadLettered;
@@ -59,6 +72,11 @@ public sealed partial class IntegrationEventDispatcher(
 
         return allSucceeded ? DispatchOutcome.Completed : DispatchOutcome.Unsettled;
     }
+
+    private async Task<string?> FindInOutboxesAsync(Guid messageId, CancellationToken cancellationToken) =>
+        await outboxes.ToAsyncEnumerable()
+            .Select(async (IOutboxPayloadReader outbox, CancellationToken token) => await outbox.FindAsync(messageId, token))
+            .FirstOrDefaultAsync(payload => payload is not null, cancellationToken);
 
     private async Task<bool> RunAsync(
         IntegrationEventHandlerRegistration handler,
@@ -95,6 +113,9 @@ public sealed partial class IntegrationEventDispatcher(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Message {MessageId} ({Type}) has an unreadable {Part}; it is dead-lettered.")]
     private partial void LogUnreadable(string type, string messageId, string part);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Reading the payload of message {MessageId} ({Type}) from the outbox failed; it is retried.")]
+    private partial void LogOutboxUnavailable(Exception exception, Guid messageId, string type);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "{Handler} failed on message {MessageId}: {Code} {Description}")]
     private partial void LogHandlerFailed(string handler, Guid messageId, string code, string description);

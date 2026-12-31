@@ -17,7 +17,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231165958_MakeCardFirstFieldUnique";
+    public override string LastMigrationId => "20261231180355_AddLearningOutbox";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -652,6 +652,39 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("MessageId", "Handler");
 
                 b.ToTable("InboxMessages", "learning");
+            });
+
+        modelBuilder.Entity("PromptCards.Messaging.Outbox.OutboxMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("int");
+
+                b.Property<DateTimeOffset>("OccurredAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTimeOffset?>("SentAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SentAt", "OccurredAt");
+
+                b.ToTable("OutboxMessages", "learning");
             });
 
         modelBuilder.Entity("PromptCards.Learning.Domain.Aggregates.Card", b =>

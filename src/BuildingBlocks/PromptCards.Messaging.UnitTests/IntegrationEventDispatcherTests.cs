@@ -151,7 +151,7 @@ public class IntegrationEventDispatcherTests
         var widget = await services.SaveWidgetAsync(UserId, DateTimeOffset.UnixEpoch);
         var stored = await services.WidgetsAsync(context => context.Set<OutboxMessage>().SingleAsync());
 
-        var outcome = await DispatchAsync(services, Message() with { MessageId = stored.Id.ToString(), Payload = null! });
+        var outcome = await DispatchAsync(services, Message() with { MessageId = stored.Id.ToString(), Payload = null });
 
         Assert.Equal(DispatchOutcome.Completed, outcome);
         Assert.Equal(widget.Id, Assert.Single(await HandledAsync(services)).WidgetId);
@@ -162,7 +162,7 @@ public class IntegrationEventDispatcherTests
     {
         await using var services = CreateServices(s => s.AddJournalHandler<RecordingHandler>());
 
-        var outcome = await DispatchAsync(services, Message() with { Payload = null! });
+        var outcome = await DispatchAsync(services, Message() with { Payload = null });
 
         Assert.Equal(DispatchOutcome.DeadLettered, outcome);
         Assert.Empty(await HandledAsync(services));

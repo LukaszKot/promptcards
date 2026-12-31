@@ -44,7 +44,6 @@ public sealed class CreateCardsHandler(
             var known = existing.Concat(created.Values.Select(card => KeyValuePair.Create(card.Draft.Key, card.Card.Id))).ToDictionary();
             db.Cards.AddRange(created.Values.Select(card => card.Card));
             db.Prompts.AddRange(created.Values.SelectMany(card => card.Prompts));
-            db.AuditEntries.AddRange(created.Values.Select(card => CardAudit.Created(card.Card, now)));
 
             return new CreateCardsResult([.. drafts.Select(draft => Describe(draft, created, known))]);
         });

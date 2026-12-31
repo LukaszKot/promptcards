@@ -53,21 +53,13 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
         Card card, Edit edit, Dictionary<PromptOrdinal, Prompt>? prompts, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
-        var before = CardAudit.Describe(card);
-        var updatedAt = card.UpdatedAt;
         var result = prompts is null
-            ? new UpdateCardResult(updatedAt, [], [], [])
+            ? new UpdateCardResult(card.UpdatedAt, [], [], [])
             : await ChangePromptsAsync(card, edit.Content, prompts, now, cancellationToken);
 
         return result.OnSuccess(changed =>
         {
-            card.ChangeContent(edit.Content, now);
-            card.MoveTo(edit.DeckId, now);
-            card.ReplaceTags(edit.Tags, now);
-            if (card.UpdatedAt != updatedAt)
-            {
-                db.AuditEntries.Add(CardAudit.Updated(card, before, now));
-            }
+            card.Edit(edit.Content, edit.DeckId, edit.Tags, now);
 
             return changed with { UpdatedAt = card.UpdatedAt };
         });

@@ -55,6 +55,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         modelBuilder.Entity<Prompt>(ConfigurePrompt);
         modelBuilder.Entity<ReviewEvent>(ConfigureReviewEvent);
         modelBuilder.Entity<AuditEntry>(ConfigureAuditEntry);
+        modelBuilder.ApplyOutbox();
         modelBuilder.ApplyInbox();
     }
 
