@@ -366,8 +366,6 @@ export interface components {
         };
         CreateCardsCommand: {
             cards: components["schemas"]["NewCard"][];
-            /** @default false */
-            allowDuplicates: boolean;
         };
         CreateCardsResult: {
             results: components["schemas"]["CreateCardResult"][];

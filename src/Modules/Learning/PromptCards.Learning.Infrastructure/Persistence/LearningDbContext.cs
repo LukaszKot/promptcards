@@ -38,7 +38,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
 
     private UserId CurrentUserId => userContext.Id;
 
-    public void Append(ReviewEvent reviewEvent) => Set<ReviewEvent>().Add(reviewEvent);
+    public void Append(params IEnumerable<ReviewEvent> reviewEvents) => Set<ReviewEvent>().AddRange(reviewEvents);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -142,7 +142,7 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
             .IsFixedLength();
         card.Property<byte[]>(RowVersion).IsRequired().IsRowVersion();
         card.HasOne<Deck>().WithMany().HasForeignKey(c => c.DeckId).OnDelete(DeleteBehavior.Restrict);
-        card.HasIndex(c => new { c.UserId, c.Type, c.FirstFieldHash });
+        card.HasIndex(c => new { c.UserId, c.Type, c.FirstFieldHash }).IsUnique().HasFilter(LiveRows);
         card.HasQueryFilter("User", c => c.UserId == CurrentUserId);
         card.HasQueryFilter("SoftDelete", c => c.DeletedAt == null);
         card.Ignore(c => c.DomainEvents);

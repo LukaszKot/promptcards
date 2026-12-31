@@ -527,10 +527,6 @@
             "items": {
               "$ref": "#/components/schemas/NewCard"
             }
-          },
-          "allowDuplicates": {
-            "type": "boolean",
-            "default": false
           }
         }
       },

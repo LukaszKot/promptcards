@@ -78,6 +78,8 @@ A sign-in name that is blank or over 256 characters is dropped, so it can't bloc
 
 `Cards.FirstFieldHash` replaces `FirstFieldNorm`. It's the SHA-256 of the first field with whitespace collapsed and case ignored, in `binary(32)`, indexed as `(UserId, Type, FirstFieldHash)`.
 
+The index is unique outside Trash *(Proposed amendment, PA-234)*, because duplicates are never allowed. Of two simultaneous creates, the second gets a 409.
+
 ### Scheduling state
 
 - `Prompts` has one column per field of spec §5.1, grouped in the model as `PromptSchedule` and `PromptOverrides`. `PromptSchedule` converts to and from the scheduler's `PromptState`, refuses a state with an invalid value, and keeps a queue position only while the prompt is New.

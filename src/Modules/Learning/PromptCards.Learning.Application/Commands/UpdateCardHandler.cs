@@ -15,6 +15,9 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
 {
     public static readonly Error Changed = new("card.changed", "The card was changed after you read it.", ErrorType.Conflict);
 
+    public static readonly Error Duplicate = new(
+        "card.duplicate", "Another card of this type already has the same first field.", ErrorType.Conflict);
+
     public async ValueTask<Result<UpdateCardResult>> Handle(UpdateCardCommand command, CancellationToken cancellationToken)
     {
         var rendersAgain = command.Type is not null || command.Fields is not null;
@@ -23,9 +26,10 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
         var edit = card
             .OnSuccess(found => (command.ExpectedUpdatedAt ?? found.UpdatedAt) == found.UpdatedAt ? card : Changed)
             .OnSuccess(found => Parse(found, command));
-        var checkedEdit = await edit.OnSuccessAsync(value => CheckDeckAsync(value, cancellationToken));
+        var inKnownDeck = await edit.OnSuccessAsync(value => CheckDeckAsync(value, cancellationToken));
+        var unique = await inKnownDeck.OnSuccessAsync(value => CheckDuplicateAsync(command.Id, value, cancellationToken));
 
-        return await checkedEdit.OnSuccessAsync(value => ApplyAsync(card.Value, value, prompts?.Value, cancellationToken));
+        return await unique.OnSuccessAsync(value => ApplyAsync(card.Value, value, prompts?.Value, cancellationToken));
     }
 
     private static Result<Edit> Parse(Card card, UpdateCardCommand command)
@@ -41,6 +45,9 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
 
     private async Task<Result<Edit>> CheckDeckAsync(Edit edit, CancellationToken cancellationToken) =>
         await db.Decks.AnyAsync(deck => deck.Id == edit.DeckId, cancellationToken) ? edit : CardQueries.UnknownDeck;
+
+    private async Task<Result<Edit>> CheckDuplicateAsync(Guid cardId, Edit edit, CancellationToken cancellationToken) =>
+        await db.FindDuplicateAsync(edit.Content, cardId, cancellationToken) is null ? edit : Duplicate;
 
     private async Task<Result<UpdateCardResult>> ApplyAsync(
         Card card, Edit edit, Dictionary<PromptOrdinal, Prompt>? prompts, CancellationToken cancellationToken)
@@ -80,19 +87,12 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
                 var resets = changes.Reset.Select(prompt => prompts[prompt.Ordinal].Reset(prompt.Content, front, now)).ToArray();
                 var created = changes.Created.Select(prompt => Prompt.Create(card, prompt.Ordinal, prompt.Content, end)).ToArray();
                 var removed = changes.Removed.Select(ordinal => prompts[ordinal]).ToList();
-                foreach (var unchanged in changes.Unchanged)
-                {
-                    prompts[unchanged.Ordinal].Refresh(unchanged.Content);
-                }
+                changes.Unchanged.ToList().ForEach(prompt => prompts[prompt.Ordinal].Refresh(prompt.Content));
 
                 return Result.Combine([.. resets, .. created]).OnSuccess(() =>
                 {
-                    foreach (var reset in resets)
-                    {
-                        db.Append(reset.Value);
-                    }
-
                     var added = created.Select(prompt => prompt.Value).ToList();
+                    db.Append(resets.Select(reset => reset.Value));
                     db.Prompts.AddRange(added);
                     db.Prompts.RemoveRange(removed);
 

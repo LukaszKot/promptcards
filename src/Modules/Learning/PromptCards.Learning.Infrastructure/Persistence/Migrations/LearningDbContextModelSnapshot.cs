@@ -17,7 +17,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228122044_AddCardsPromptsAndEvents";
+    public override string LastMigrationId => "20261231165958_MakeCardFirstFieldUnique";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -94,7 +94,9 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("DeckId");
 
-                b.HasIndex("UserId", "Type", "FirstFieldHash");
+                b.HasIndex("UserId", "Type", "FirstFieldHash")
+                    .IsUnique()
+                    .HasFilter("[DeletedAt] IS NULL");
 
                 b.ToTable("Cards", "learning");
             });

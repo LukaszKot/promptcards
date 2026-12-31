@@ -19,6 +19,18 @@ internal static class CardQueries
                 ? card
                 : NotFound);
 
+    public static async Task<Guid?> FindDuplicateAsync(
+        this ILearningDbContext db, CardContent content, Guid? editedCardId, CancellationToken cancellationToken)
+    {
+        var hash = content.Fields.HashFirstField(content.Type);
+        var match = await db.Cards
+            .Where(card => card.Type == content.Type && card.FirstFieldHash == hash)
+            .Select(card => card.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return match?.Value == editedCardId ? null : match?.Value;
+    }
+
     public static async Task<NewPosition> GetEndOfNewQueueAsync(this ILearningDbContext db, CancellationToken cancellationToken) =>
         new((await db.NewPositions().MaxAsync(cancellationToken) ?? 0) + 1);
 

@@ -113,7 +113,7 @@ Users can't define their own fields or templates.
 - **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4). See [ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md).
 - **Links** keep their target only for `http`, `https` and `mailto`.
 - **Limits:** 64 KB (65,536 bytes of UTF-8) per field. Images up to 5 MB each. 1 GB of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
-- **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. Cards in Trash don't count. Creating cards skips duplicates unless told otherwise (§7.3, §9.2), including a second equal card in the same batch. An edit is never refused as a duplicate; the editor warns instead.
+- **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. Cards in Trash don't count. Duplicates are never allowed. Creating cards skips them (§7.3, §9.2), including a second equal card in the same batch. An edit that would make one is refused, and the editor warns before saving.
 
 ### 4.3 Editing surfaces
 
@@ -404,7 +404,7 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
 | `delete_deck` | destructive | deckId | Moves the deck, its subdecks and their cards to Trash. Returns the counts. |
 | `search_cards` | read-only | query? (text), deckId?, tags?, type?, state? (new, learning, review, suspended, leech), addedSince?, cursor?, limit ≤ 100 | Cards with fields, tags, deck and a per-prompt state summary |
 | `get_card` | read-only | cardId | Full card: fields, tags, deck, rendered prompts, and each prompt's state |
-| `add_cards` | — | cards: [{ deck (id or path), type, fields, tags? }] ≤ 100, allowDuplicates = false | Per item: `created` (card id + prompt ids), `duplicate` (existing card id), or `invalid` (reason, e.g. a cloze card with no cloze) |
+| `add_cards` | — | cards: [{ deck (id or path), type, fields, tags? }] ≤ 100 | Per item: `created` (card id + prompt ids), `duplicate` (existing card id), or `invalid` (reason, e.g. a cloze card with no cloze) |
 | `update_cards` | — | updates: [{ cardId, fields? (replace), type?, tags? (replace), addTags?, removeTags?, deck?, expectedUpdatedAt? }] ≤ 100 | Per item: the updated card, **`resetPrompts`** (ids and ordinals restarted by §4.4), `createdPrompts`, `removedPrompts`, or `conflict` if `expectedUpdatedAt` doesn't match |
 | `delete_cards` | destructive | cardIds ≤ 100 | Moves them to Trash. Returns the ids and the restore deadline. |
 | `restore_cards` | — | cardIds | Restores cards from Trash |
@@ -553,9 +553,9 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 **Errors** are problem details with a `code`: 400 for invalid input, 404 for something that doesn't exist, is in Trash or belongs to another user, and 409 when something else changed the data first. A request whose JSON can't be read as the expected shape gets a 400 without a code. A reference inside a request, such as an unknown `deckId`, is invalid input, so it gives 400.
 
 **Cards:**
-- **Create** takes 1–100 cards and answers 200 with one result per card, in the same order: `created` (card id, prompt ids and ordinals), `duplicate` (the existing card's id) or `invalid` (a code and message). `allowDuplicates` lets duplicates through.
+- **Create** takes 1–100 cards and answers 200 with one result per card, in the same order: `created` (card id, prompt ids and ordinals), `duplicate` (the existing card's id) or `invalid` (a code and message).
 - **Types** are `basic`, `basicReverse`, `basicOptionalReverse` and `cloze`.
-- **Update** changes only what is sent: deck, type, fields or tags. `fields` and `tags` each replace the whole set. The response has the new `updatedAt`, `resetPrompts`, `createdPrompts` and `removedPrompts`. If `expectedUpdatedAt` is sent and doesn't match, the answer is 409 and nothing is saved. Prompts are rendered again only when the type or fields are sent. An update that changes nothing leaves `updatedAt` alone and isn't audited.
+- **Update** changes only what is sent: deck, type, fields or tags. `fields` and `tags` each replace the whole set. The response has the new `updatedAt`, `resetPrompts`, `createdPrompts` and `removedPrompts`. An edit that would duplicate another card is refused with 409. If `expectedUpdatedAt` is sent and doesn't match, the answer is 409 and nothing is saved. Prompts are rendered again only when the type or fields are sent. An update that changes nothing leaves `updatedAt` alone and isn't audited.
 - **Preview** takes a type and fields, and the card's id when it already exists. It returns each prompt's HTML and whether saving would create, reset or keep it, the ordinals that would be removed, and `duplicateOf`: the id of another card that matches, or null.
 - **Audit:** every write adds one entry per card, with what was there before and after. An update lists only what changed.
 
@@ -566,7 +566,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | `Users` | In the `identity` schema. `Id` is the Entra object id and the `UserId` of every user-owned row. `DisplayName`, `TimeZone` (IANA name), `DayStartHour` |
 | `Decks` | `UserId`, `ParentId`, `Name` (unique among siblings outside Trash), `Description`, `PresetId`, `IsDefault` (one per user), `CreatedAt`, `DeletedAt` |
 | `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention`, `IsDefault` (one per user) |
-| `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldHash` (SHA-256 of the normalised first field, for duplicates; index `(UserId, Type, FirstFieldHash)`), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
+| `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldHash` (SHA-256 of the normalised first field, for duplicates; index `(UserId, Type, FirstFieldHash)`, unique outside Trash), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
 | `CardTags` | `(CardId, Tag)`, `UserId` |
 | `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
 | `ReviewEvents` | `UserId`, `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Reason` (such as `content-edit`), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson` (§5.1 state, overrides included; null for stale events). Index `(PromptId, AnsweredAt)`. |
@@ -638,7 +638,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
-| 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Cards in Trash aren't duplicates, and preview reports a duplicate. Data changed by someone else first gives 409 (ADR-0010, amended). | §4.2, §4.4, §5.2, §7.3, §9.2 |
+| 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Duplicates are never allowed, by create or edit; cards in Trash don't count, and preview reports a duplicate (ADR-0011, proposed amendment). Data changed by someone else first gives 409 (ADR-0010, amended). | §4.2, §4.4, §5.2, §7.3, §9.2, §9.3 |
 | 2026-12-28 | PA-229, ADR-0004 (amended): the answer side of a Cloze card shows only the filled-in text and Extra. Revealed text is marked. Braces inside a deletion are paired, unlike in Anki, so TeX works. Malformed clozes, missing fields and fields of another card type are rejected. Links keep only `http`, `https` and `mailto` targets. | §4.1, §4.2 |
 | 2026-12-28 | PA-219: only the API can reach the Data Protection key ring and its wrapping key, because Jobs doesn't use them. Key authentication is off on the storage account and Application Insights, so their keys are accepted in Terraform state, where the provider always stores them. PA-348 connects the API to Application Insights. | §9.4 |
 | 2026-12-28 | PA-228: CI deploys the web app to Static Web Apps, reading the deployment token at run time. PR previews can't sign in, because their hostnames aren't registered redirect URIs. Only hashed files are cached for long, so a new service worker is found at once. | §8.3 |

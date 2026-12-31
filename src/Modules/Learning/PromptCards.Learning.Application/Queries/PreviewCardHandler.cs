@@ -1,7 +1,5 @@
 using Mediator;
 
-using Microsoft.EntityFrameworkCore;
-
 using PromptCards.Learning.Contracts;
 using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.Learning.Domain.Services;
@@ -19,7 +17,7 @@ public sealed class PreviewCardHandler(ILearningDbContext db, IMarkdownRenderer 
             var changes = query.CardId is { } id
                 ? (await db.FindCardAsync(id, cancellationToken)).OnSuccess(card => Compare(card, content))
                 : PromptChanges.ForNew(content, renderer, validator);
-            var duplicate = await FindDuplicateAsync(content, query.CardId, cancellationToken);
+            var duplicate = await db.FindDuplicateAsync(content, query.CardId, cancellationToken);
 
             return changes.OnSuccess(value => Describe(value, duplicate));
         });
@@ -41,17 +39,4 @@ public sealed class PreviewCardHandler(ILearningDbContext db, IMarkdownRenderer 
 
     private Result<PromptChanges> Compare(Card card, CardContent content) =>
         CardContent.Create(card.Type, card.Fields).OnSuccess(current => PromptChanges.Between(current, content, renderer, validator));
-
-    private async Task<Guid?> FindDuplicateAsync(CardContent content, Guid? cardId, CancellationToken cancellationToken)
-    {
-        var hash = content.Fields.HashFirstField(content.Type);
-        var matches = await db.Cards
-            .Where(card => card.Type == content.Type && card.FirstFieldHash == hash)
-            .OrderBy(card => card.CreatedAt)
-            .Select(card => card.Id)
-            .Take(2)
-            .ToListAsync(cancellationToken);
-
-        return matches.FirstOrDefault(id => id.Value != cardId)?.Value;
-    }
 }
