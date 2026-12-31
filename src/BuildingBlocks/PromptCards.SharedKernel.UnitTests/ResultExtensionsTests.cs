@@ -53,4 +53,27 @@ public class ResultExtensionsTests
     private static Result<string> Format(int value) => $"{value}";
 
     private static Result<string> Fail(int value) => Failure;
+
+    [Fact]
+    public async Task An_async_step_runs_only_after_a_success()
+    {
+        static Task<Result<string>> Next(int value) => Task.FromResult<Result<string>>($"{value}");
+        Result<int> success = 42;
+        Result<int> failure = new Error("test.failed", "Failed.");
+
+        Assert.Equal("42", (await success.OnSuccessAsync(Next)).Value);
+        Assert.Equal("test.failed", (await failure.OnSuccessAsync(Next)).Error.Code);
+    }
+
+    [Fact]
+    public async Task Steps_can_follow_an_async_one()
+    {
+        var success = Task.FromResult<Result<int>>(42);
+        var failure = Task.FromResult<Result<int>>(new Error("test.failed", "Failed."));
+        var seen = new List<int>();
+
+        Assert.Equal(43, (await success.OnSuccess(seen.Add).OnSuccess(value => value + 1)).Value);
+        Assert.Equal("test.failed", (await failure.OnSuccess(seen.Add).OnSuccess(value => value + 1)).Error.Code);
+        Assert.Equal([42], seen);
+    }
 }
