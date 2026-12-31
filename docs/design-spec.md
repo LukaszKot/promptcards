@@ -113,7 +113,7 @@ Users can't define their own fields or templates.
 - **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4). See [ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md).
 - **Links** keep their target only for `http`, `https` and `mailto`.
 - **Limits:** 64 KB (65,536 bytes of UTF-8) per field. Images up to 5 MB each. 1 GB of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
-- **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. The editor warns; MCP skips duplicates unless told otherwise (§7.3).
+- **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. Cards in Trash don't count. Creating cards skips duplicates unless told otherwise (§7.3, §9.2), including a second equal card in the same batch. An edit is never refused as a duplicate; the editor warns instead.
 
 ### 4.3 Editing surfaces
 
@@ -129,15 +129,15 @@ The rule applies to every edit, whether it comes from MCP, web or iOS.
 2. **Each prompt whose old and new hashes differ is reset:**
    - its content version increases by 1;
    - its state becomes **New**, with stability, difficulty, reps, lapses, step and due cleared;
-   - it moves to the **front** of the new queue, so it is relearned soon: its position becomes one less than the lowest current new position. It still counts against the new-prompts-per-day limit;
-   - a `reset` review event is written, with reason `content-edit`.
+   - it moves to the **front** of the new queue, so it is relearned soon: its position becomes one less than the lowest current new position. Prompts reset by the same save share that position. It still counts against the new-prompts-per-day limit;
+   - a `reset` review event is written, with reason `content-edit` and the **new** content version, because it opens that version's history.
 3. Prompts whose rendered content didn't change keep their schedule. For example, editing only the Back of a Basic + Reverse card changes both prompts, because each shows Back on one side. Adding a new cloze number in a Cloze card changes the existing cloze prompts too, because they now show that text as plain text.
-4. **New prompts**, such as a new cloze number or AddReverse being switched on, are created as New. **Prompts that disappear**, such as a cloze number that was removed, are deleted along with their events.
+4. **New prompts**, such as a new cloze number or AddReverse being switched on, are created as New, at the end of the new queue. **Prompts that disappear**, such as a cloze number that was removed, are deleted along with their events.
 5. **Not content edits:** changing deck, tags, flag, suspended or buried state, or the order of tags. These never reset a prompt.
 6. **History is kept.** Older review events stay, marked with their old content version.
    - They are excluded from the prompt's current state and from its card-level progress.
    - They still count in collection-level statistics, such as reviews per day and time spent, and later as FSRS optimiser training data. They show how this user's memory behaves, even though they no longer describe this card's content.
-7. Suspended state survives a reset. A suspended prompt stays suspended, just as New.
+7. Suspended state survives a reset. A suspended prompt stays suspended, just as New. Its flag and buried state survive too.
 8. The UI shows the consequence before saving: *"Saving will restart learning for 2 prompts."* MCP responses list the reset prompts (§7.3).
 
 ### 4.5 Deletion and Trash
@@ -188,7 +188,7 @@ This is a reduced set of Anki's options. Defaults follow Anki.
 | Maximum interval | 36,500 days (allowed 1–36,500) |
 | Leech threshold | 8 lapses (0 disables). Action: tag `leech` + suspend, or tag only (default: suspend). |
 | Bury new / review / interday-learning siblings | on / on / on |
-| New prompt order | by position (cards in creation order; prompts by ordinal) |
+| New prompt order | by position (cards in creation order; a card's prompts share a position and go by ordinal) |
 | New/review mix | mix with reviews |
 | Interday learning/review mix | mix with reviews |
 | Review sort order | due date, then random |
@@ -405,7 +405,7 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
 | `search_cards` | read-only | query? (text), deckId?, tags?, type?, state? (new, learning, review, suspended, leech), addedSince?, cursor?, limit ≤ 100 | Cards with fields, tags, deck and a per-prompt state summary |
 | `get_card` | read-only | cardId | Full card: fields, tags, deck, rendered prompts, and each prompt's state |
 | `add_cards` | — | cards: [{ deck (id or path), type, fields, tags? }] ≤ 100, allowDuplicates = false | Per item: `created` (card id + prompt ids), `duplicate` (existing card id), or `invalid` (reason, e.g. a cloze card with no cloze) |
-| `update_cards` | — | updates: [{ cardId, fields?, type?, tags? (replace), addTags?, removeTags?, deck?, expectedUpdatedAt? }] ≤ 100 | Per item: the updated card, **`resetPrompts`** (ids and ordinals restarted by §4.4), `createdPrompts`, `removedPrompts`, or `conflict` if `expectedUpdatedAt` doesn't match |
+| `update_cards` | — | updates: [{ cardId, fields? (replace), type?, tags? (replace), addTags?, removeTags?, deck?, expectedUpdatedAt? }] ≤ 100 | Per item: the updated card, **`resetPrompts`** (ids and ordinals restarted by §4.4), `createdPrompts`, `removedPrompts`, or `conflict` if `expectedUpdatedAt` doesn't match |
 | `delete_cards` | destructive | cardIds ≤ 100 | Moves them to Trash. Returns the ids and the restore deadline. |
 | `restore_cards` | — | cardIds | Restores cards from Trash |
 | `upload_image` | — | base64 data (≤ 5 MB) **or** an https URL, plus a filename | `{ mediaId, markdown: "![](media:…)" }`. URL fetches are SSRF-guarded, public addresses only. |
@@ -550,6 +550,15 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | Trash, Activity | `GET /api/trash`, `POST /api/trash/restore`, `DELETE /api/trash/{id}`, `GET /api/activity` |
 | MCP clients | `GET /api/mcp-clients`, `DELETE /api/mcp-clients/{id}` |
 
+**Errors** are problem details with a `code`: 400 for invalid input, 404 for something that doesn't exist, is in Trash or belongs to another user, and 409 when something else changed the data first.
+
+**Cards:**
+- **Create** takes 1–100 cards and answers 200 with one result per card, in the same order: `created` (card id, prompt ids and ordinals), `duplicate` (the existing card's id) or `invalid` (a code and message). `allowDuplicates` lets duplicates through.
+- **Types** are `basic`, `basicReverse`, `basicOptionalReverse` and `cloze`.
+- **Update** changes only what is sent: deck, type, fields or tags. `fields` and `tags` each replace the whole set. The response has the new `updatedAt`, `resetPrompts`, `createdPrompts` and `removedPrompts`. If `expectedUpdatedAt` is sent and doesn't match, the answer is 409 and nothing is saved. Prompts are rendered again only when the type or fields are sent. An update that changes nothing leaves `updatedAt` alone and isn't audited.
+- **Preview** takes a type and fields, and the card's id when it already exists. It returns each prompt's HTML and whether saving would create, reset or keep it, the ordinals that would be removed, and `duplicateOf`: the id of another card that matches, or null.
+- **Audit:** every write adds one entry per card, with what was there before and after. An update lists only what changed.
+
 ### 9.3 Data (Azure SQL, EF Core)
 
 | Table | Notes |
@@ -629,6 +638,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Cards in Trash aren't duplicates, and preview reports a duplicate. Data changed by someone else first gives 409 (ADR-0010, proposed amendment). | §4.2, §4.4, §5.2, §7.3, §9.2 |
 | 2026-12-28 | PA-229, ADR-0004 (amended): the answer side of a Cloze card shows only the filled-in text and Extra. Revealed text is marked. Braces inside a deletion are paired, unlike in Anki, so TeX works. Malformed clozes, missing fields and fields of another card type are rejected. Links keep only `http`, `https` and `mailto` targets. | §4.1, §4.2 |
 | 2026-12-28 | PA-219: only the API can reach the Data Protection key ring and its wrapping key, because Jobs doesn't use them. Key authentication is off on the storage account and Application Insights, so their keys are accepted in Terraform state, where the provider always stores them. PA-348 connects the API to Application Insights. | §9.4 |
 | 2026-12-28 | PA-228: CI deploys the web app to Static Web Apps, reading the deployment token at run time. PR previews can't sign in, because their hostnames aren't registered redirect URIs. Only hashed files are cached for long, so a new service worker is found at once. | §8.3 |
