@@ -64,11 +64,11 @@ public sealed class CreateCardsHandler(
         return new CreateCardsResult(results);
     }
 
-    private static Result<Draft> Parse(NewCard card)
+    private static Result<Draft> Parse(NewCard? card)
     {
-        var deckId = DeckId.Create(card.DeckId);
-        var content = CardInput.ParseContent(card.Type, card.Fields);
-        var tags = CardInput.ParseTags(card.Tags);
+        var deckId = DeckId.Create(card?.DeckId ?? Guid.Empty);
+        var content = CardInput.ParseContent(card?.Type, card?.Fields);
+        var tags = CardInput.ParseTags(card?.Tags);
 
         return Result.Combine(deckId, content, tags).OnSuccess(() => new Draft(deckId.Value, content.Value, tags.Value));
     }

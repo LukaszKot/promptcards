@@ -19,10 +19,10 @@ internal static class CardInput
 
     public static CardFields ToFields(CardFieldSet? fields) => new()
     {
-        Front = fields?.Front,
-        Back = fields?.Back,
-        Text = fields?.Text,
-        Extra = fields?.Extra,
+        Front = NullIfBlank(fields?.Front),
+        Back = NullIfBlank(fields?.Back),
+        Text = NullIfBlank(fields?.Text),
+        Extra = NullIfBlank(fields?.Extra),
         AddReverse = fields?.AddReverse ?? false,
     };
 
@@ -32,4 +32,6 @@ internal static class CardInput
 
         return Result.Combine(parsed).OnSuccess(() => parsed.Select(tag => tag.Value).ToList());
     }
+
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 }

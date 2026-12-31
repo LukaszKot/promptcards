@@ -32,7 +32,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 - **A command that returns a failed `Result` isn't saved.** Queries never save.
 - **Integration event handlers** aren't Mediator messages. The dispatcher runs them and saves their changes with the inbox row (ADR-0008).
 - **A lost unique-key race** surfaces as a `DbUpdateException` from the save. Only the host matches SQL Server error numbers. Today the one case is concurrent first requests in `UserFilter` (ADR-0009), which counts as success.
-- **Any other lost race** *(Proposed amendment, PA-234)*, on a unique key or a `RowVersion`, becomes 409 in `WriteConflictFilter`, as in Tempo.
+- **Any other lost race** *(Proposed amendment, PA-234)*, on a unique key or a `RowVersion`, becomes 409 in `WriteConflictFilter`, as in Tempo. A content edit reads the prompts before the card, so an edit saved in between is always noticed, by `RowVersion` or because the two no longer match.
 
 ### Differences from Tempo
 
