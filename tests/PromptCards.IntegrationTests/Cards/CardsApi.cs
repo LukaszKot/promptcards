@@ -40,9 +40,9 @@ public sealed class CardsApi : IDisposable
 
     public object Card(string type, object fields, params string[] tags) => new { deckId = DeckId, type, fields, tags };
 
-    public async Task<IReadOnlyList<Created>> CreateAsync(bool allowDuplicates, params object[] cards)
+    public async Task<IReadOnlyList<Created>> CreateAsync(params object[] cards)
     {
-        var response = await Client.PostAsJsonAsync("/api/cards", new { cards, allowDuplicates }, Cancellation);
+        var response = await Client.PostAsJsonAsync("/api/cards", new { cards }, Cancellation);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         return (await response.Content.ReadFromJsonAsync<CreatedCards>(Cancellation))!.Results;
@@ -50,7 +50,7 @@ public sealed class CardsApi : IDisposable
 
     public async Task<Created> CreateOneAsync(string type, object fields, params string[] tags)
     {
-        var created = Assert.Single(await CreateAsync(false, Card(type, fields, tags)));
+        var created = Assert.Single(await CreateAsync(Card(type, fields, tags)));
         Assert.Equal("created", created.Status);
 
         return created;
@@ -153,10 +153,7 @@ public sealed class CardsApi : IDisposable
     {
         var command = new SqlCommand(sql, connection);
         command.Parameters.AddWithValue("@user", _user.Id);
-        foreach (var (name, value) in parameters)
-        {
-            command.Parameters.AddWithValue(name, value);
-        }
+        command.Parameters.AddRange(parameters.Select(parameter => new SqlParameter(parameter.Name, parameter.Value)).ToArray());
 
         return command;
     }

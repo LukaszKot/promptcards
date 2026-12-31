@@ -13,7 +13,6 @@ public class CreateCardsTests(ApiFixture fixture)
         var front = CardsApi.Unique("Q");
 
         var results = await api.CreateAsync(
-            false,
             api.Card("basic", new { front, back = "A" }),
             api.Card("basicReverse", new { front, back = "A" }),
             api.Card("basicOptionalReverse", new { front, back = "A" }),
@@ -58,7 +57,6 @@ public class CreateCardsTests(ApiFixture fixture)
         var before = await api.CreateOneAsync("basic", new { front = CardsApi.Unique("Q"), back = "A" });
 
         var results = await api.CreateAsync(
-            false,
             api.Card("basicReverse", new { front = CardsApi.Unique("Q"), back = "A" }),
             api.Card("basic", new { front = CardsApi.Unique("Q"), back = "A" }));
 
@@ -77,7 +75,6 @@ public class CreateCardsTests(ApiFixture fixture)
         var front = CardsApi.Unique("Q");
 
         var results = await api.CreateAsync(
-            false,
             api.Card("basic", new { front, back = "A" }),
             api.Card("basic", new { front = $"  {known.ToUpperInvariant()}\n", back = "B" }),
             api.Card("basic", new { front, back = "Same front in the same batch" }),
@@ -105,20 +102,23 @@ public class CreateCardsTests(ApiFixture fixture)
     {
         using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
 
-        var results = await api.CreateAsync(false, null!, api.Card("basic", new { front = CardsApi.Unique("Q"), back = "A" }));
+        var results = await api.CreateAsync(null!, api.Card("basic", new { front = CardsApi.Unique("Q"), back = "A" }));
 
         Assert.Equal(["invalid", "created"], results.Select(result => result.Status));
     }
 
     [Fact]
-    public async Task Duplicates_can_be_let_through()
+    public async Task Simultaneous_creates_of_the_same_card_save_it_once()
     {
         using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
-        var card = api.Card("basic", new { front = CardsApi.Unique("Q"), back = "A" });
+        var front = CardsApi.Unique("Q");
+        var cards = new[] { api.Card("basic", new { front, back = "A" }) };
 
-        var results = await api.CreateAsync(true, card, card);
+        var responses = await Task.WhenAll(Enumerable.Range(0, 10)
+            .Select(_ => api.Client.PostAsJsonAsync("/api/cards", new { cards }, TestContext.Current.CancellationToken)));
 
-        Assert.All(results, result => Assert.Equal("created", result.Status));
+        Assert.All(responses, response => Assert.Contains(response.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }));
+        Assert.Equal(1, await api.CountAsync("Cards", "JSON_VALUE(FieldsJson, '$.Front') = @front", ("@front", front)));
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public class CreateCardsTests(ApiFixture fixture)
         using var annie = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
         using var mary = await CardsApi.ForAsync(fixture, ApiFixture.Mary);
 
-        var result = Assert.Single(await annie.CreateAsync(false, mary.Card("basic", new { front = "Q", back = "A" })));
+        var result = Assert.Single(await annie.CreateAsync(mary.Card("basic", new { front = "Q", back = "A" })));
 
         Assert.Equal("deck.unknown", result.Error!.Code);
     }

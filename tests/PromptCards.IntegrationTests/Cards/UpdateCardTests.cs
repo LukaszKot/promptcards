@@ -256,6 +256,25 @@ public class UpdateCardTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task An_edit_cannot_turn_a_card_into_a_duplicate()
+    {
+        using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+        var front = CardsApi.Unique("Q");
+        await api.CreateOneAsync("basic", new { front, back = "A" });
+        var other = await api.CreateOneAsync("basic", new { front = CardsApi.Unique("Q"), back = "A" });
+        var reverse = await api.CreateOneAsync("basicReverse", new { front, back = "A" });
+        var before = await api.GetAsync(other.CardId);
+
+        await api.AssertRefusedAsync(
+            await api.PatchAsync(other.CardId, new { fields = new { front = front.ToUpperInvariant(), back = "A" } }),
+            HttpStatusCode.Conflict,
+            "card.duplicate");
+        await api.AssertRefusedAsync(await api.PatchAsync(reverse.CardId, new { type = "basic" }), HttpStatusCode.Conflict, "card.duplicate");
+
+        Assert.Equal(before.UpdatedAt, (await api.GetAsync(other.CardId)).UpdatedAt);
+    }
+
+    [Fact]
     public async Task An_invalid_update_changes_nothing()
     {
         using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
