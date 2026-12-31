@@ -104,8 +104,10 @@ public sealed class CardsApi : IDisposable
         Assert.Equal(code, (await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation)).GetProperty("code").GetString());
     }
 
-    public async Task<IReadOnlyList<(string Action, JsonElement Diff)>> AuditAsync(Guid? cardId)
+    public async Task<IReadOnlyList<(string Action, JsonElement Diff)>> AuditAsync(Guid? cardId, int expectedEntries)
     {
+        await TestModuleServices.EventuallyAsync(async () =>
+            await CountAsync("AuditEntries", "EntityId = @id", ("@id", cardId!)) >= expectedEntries);
         var entries = new List<(string, JsonElement)>();
         await using var connection = await OpenAsync();
         await using var command = Command(
@@ -120,6 +122,9 @@ public sealed class CardsApi : IDisposable
 
         return entries;
     }
+
+    public Task<int> CountEventsAsync(Guid? cardId, string type) =>
+        CountAsync("OutboxMessages", "Type = @type AND JSON_VALUE(Payload, '$.cardId') = @id", ("@type", type), ("@id", cardId!.Value.ToString()));
 
     public Task<int> CountAsync(string table, string condition, params (string Name, object Value)[] parameters) =>
         ScalarAsync<int>($"SELECT COUNT(*) FROM learning.{table} WHERE UserId = @user AND {condition}", parameters);

@@ -523,10 +523,10 @@ The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). E
 
 Use cases are commands and queries sent through Mediator. Their messages are in `Contracts` and their handlers in `Application`, and a pipeline behavior in the API saves after each successful command ([ADR-0010](adr/0010-commands-and-queries-through-mediator.md)).
 
-When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset.
+When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset. A module can also handle its own events: Learning writes audit entries from `CardCreated`, `CardUpdated` and `CardDeleted`.
 
 `PromptCards.Messaging` carries the events ([ADR-0008](adr/0008-outbox-publisher-and-consumer.md)):
-- **Outbox:** a module's domain events are mapped to integration events and saved in its outbox table with the change that raised them.
+- **Outbox:** a module's domain events are mapped to integration events and saved in its outbox table with the change that raised them. A payload too large for a message stays there, and the consumer reads it from the row.
 - **Publisher:** the API sends unsent rows when it starts and right after a save. It retries every 30 seconds while sending fails, and doesn't poll the database otherwise.
 - **Consumer:** the API reads the queue and passes each message to every handler registered for its type. The message is completed only when all of them have succeeded.
 - **Inbox:** each consuming module records the messages it has handled, so a redelivered message has no second effect.
@@ -557,7 +557,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 - **Types** are `basic`, `basicReverse`, `basicOptionalReverse` and `cloze`.
 - **Update** changes only what is sent: deck, type, fields or tags. `fields` and `tags` each replace the whole set. The response has the new `updatedAt`, `resetPrompts`, `createdPrompts` and `removedPrompts`. An edit that would duplicate another card is refused with 409. If `expectedUpdatedAt` is sent and doesn't match, the answer is 409 and nothing is saved. Prompts are rendered again only when the type or fields are sent. An update that changes nothing leaves `updatedAt` alone and isn't audited.
 - **Preview** takes a type and fields, and the card's id when it already exists. It returns each prompt's HTML and whether saving would create, reset or keep it, the ordinals that would be removed, and `duplicateOf`: the id of another card that matches, or null.
-- **Audit:** every write adds one entry per card, with what was there before and after. An update lists only what changed.
+- **Audit:** every write adds one entry per card, with what was there before and after. An update lists only what changed. The entry is written from an event, so it appears shortly after the write, not within it.
 
 ### 9.3 Data (Azure SQL, EF Core)
 
@@ -577,7 +577,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | `InboxMessages` | One per consuming module, in its schema. `(MessageId, Handler)`, `ProcessedAt` |
 
 - **Tenancy:** every user-owned row carries `UserId`, and an EF Core global query filter enforces it. A query that runs without a user throws. Soft-deleted rows are filtered by default, and so are the prompts and tags of a card in Trash. See [ADR-0011](adr/0011-data-model.md).
-- **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, audit entry). An integration event's outbox row commits with the change that raised it, and a handler's changes commit with its inbox row. Optimistic concurrency uses `RowVersion`.
+- **Transactions:** one answer = one transaction (event insert + prompt update). One card save = one transaction (card, prompts, reset events, and the event its audit entry is written from). An integration event's outbox row commits with the change that raised it, and a handler's changes commit with its inbox row. Optimistic concurrency uses `RowVersion`.
 - **Schemas and roles:** each module's DbContext uses its own schema and keeps its migrations history there (`learning.__EFMigrationsHistory`). The Jobs identity `id-promptcards-jobs` is `db_owner`, granted by platform, because it runs the migrations. Learning's first migration adds the API identity `id-promptcards-api` to `db_datareader` and `db_datawriter`, so the API can't change the schema.
 
 ### 9.4 Non-functional requirements
@@ -638,7 +638,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
-| 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Duplicates are never allowed, by create or edit; cards in Trash don't count, and preview reports a duplicate (ADR-0011, amended). Data changed by someone else first gives 409 (ADR-0010, amended). | §4.2, §4.4, §5.2, §7.3, §9.2, §9.3 |
+| 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Duplicates are never allowed, by create or edit; cards in Trash don't count, and preview reports a duplicate (ADR-0011, amended). Data changed by someone else first gives 409 (ADR-0010, amended). Audit entries are written from events, in their own transaction, and events can be larger than a Service Bus message (ADR-0002, ADR-0008 and ADR-0011, proposed amendments). | §4.2, §4.4, §5.2, §7.3, §9.1, §9.2, §9.3 |
 | 2026-12-28 | PA-229, ADR-0004 (amended): the answer side of a Cloze card shows only the filled-in text and Extra. Revealed text is marked. Braces inside a deletion are paired, unlike in Anki, so TeX works. Malformed clozes, missing fields and fields of another card type are rejected. Links keep only `http`, `https` and `mailto` targets. | §4.1, §4.2 |
 | 2026-12-28 | PA-219: only the API can reach the Data Protection key ring and its wrapping key, because Jobs doesn't use them. Key authentication is off on the storage account and Application Insights, so their keys are accepted in Terraform state, where the provider always stores them. PA-348 connects the API to Application Insights. | §9.4 |
 | 2026-12-28 | PA-228: CI deploys the web app to Static Web Apps, reading the deployment token at run time. PR previews can't sign in, because their hostnames aren't registered redirect URIs. Only hashed files are cached for long, so a new service worker is found at once. | §8.3 |

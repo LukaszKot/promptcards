@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Messaging.Dispatch;
 using PromptCards.Messaging.Inbox;
+using PromptCards.Messaging.Outbox;
 using PromptCards.Messaging.UnitTests.TestModules;
 
 namespace PromptCards.Messaging.UnitTests;
@@ -138,6 +139,30 @@ public class IntegrationEventDispatcherTests
         };
 
         var outcome = await DispatchAsync(services, message);
+
+        Assert.Equal(DispatchOutcome.DeadLettered, outcome);
+        Assert.Empty(await HandledAsync(services));
+    }
+
+    [Fact]
+    public async Task A_message_without_a_payload_is_read_from_the_outbox()
+    {
+        await using var services = CreateServices(s => s.AddJournalHandler<RecordingHandler>());
+        var widget = await services.SaveWidgetAsync(UserId, DateTimeOffset.UnixEpoch);
+        var stored = await services.WidgetsAsync(context => context.Set<OutboxMessage>().SingleAsync());
+
+        var outcome = await DispatchAsync(services, Message() with { MessageId = stored.Id.ToString(), Payload = null! });
+
+        Assert.Equal(DispatchOutcome.Completed, outcome);
+        Assert.Equal(widget.Id, Assert.Single(await HandledAsync(services)).WidgetId);
+    }
+
+    [Fact]
+    public async Task A_message_whose_payload_is_nowhere_is_dead_lettered()
+    {
+        await using var services = CreateServices(s => s.AddJournalHandler<RecordingHandler>());
+
+        var outcome = await DispatchAsync(services, Message() with { Payload = null! });
 
         Assert.Equal(DispatchOutcome.DeadLettered, outcome);
         Assert.Empty(await HandledAsync(services));

@@ -183,7 +183,8 @@ public class UpdateCardTests(ApiFixture fixture)
 
         Assert.Equal(before.UpdatedAt, updated.UpdatedAt);
         Assert.Equal(before.UpdatedAt, (await api.GetAsync(card.CardId)).UpdatedAt);
-        Assert.Single(await api.AuditAsync(card.CardId));
+        Assert.Equal(1, await api.CountEventsAsync(card.CardId, "learning.card-created"));
+        Assert.Equal(0, await api.CountEventsAsync(card.CardId, "learning.card-updated"));
     }
 
     [Fact]
@@ -216,7 +217,8 @@ public class UpdateCardTests(ApiFixture fixture)
         var saved = responses.Count(response => response.StatusCode == HttpStatusCode.OK);
         Assert.Equal(saved + 1, (await api.GetAsync(card.CardId)).Prompts[0].ContentVersion);
         Assert.Equal(saved, await api.CountAsync("ReviewEvents", "PromptId = @prompt AND Kind = 'Reset'", ("@prompt", card.Prompts![0].Id)));
-        Assert.Equal(saved + 1, (await api.AuditAsync(card.CardId)).Count);
+        Assert.Equal(saved, await api.CountEventsAsync(card.CardId, "learning.card-updated"));
+        Assert.Equal(saved + 1, (await api.AuditAsync(card.CardId, saved + 1)).Count);
     }
 
     [Fact]

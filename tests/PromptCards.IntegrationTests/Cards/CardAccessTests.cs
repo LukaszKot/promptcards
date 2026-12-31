@@ -48,7 +48,7 @@ public class CardAccessTests(ApiFixture fixture)
         var card = await api.CreateOneAsync("basic", new { front, back = "A" }, "net", "dns");
         (await api.Client.DeleteAsync($"/api/cards/{card.CardId}", Cancellation)).EnsureSuccessStatusCode();
 
-        var audit = await api.AuditAsync(card.CardId);
+        var audit = await api.AuditAsync(card.CardId, 2);
 
         var content = $$"""{"deckId":"{{api.DeckId}}","type":"basic","front":"{{front}}","back":"A","tags":["dns","net"]}""";
         Assert.Equal(["create", "delete"], audit.Select(entry => entry.Action));
@@ -65,9 +65,39 @@ public class CardAccessTests(ApiFixture fixture)
 
         await api.UpdateAsync(card.CardId, new { fields = new { front, back = "B" }, tags = new[] { "net", "dns" } });
 
-        var audit = await api.AuditAsync(card.CardId);
+        var audit = await api.AuditAsync(card.CardId, 2);
         Assert.Equal(["create", "update"], audit.Select(entry => entry.Action));
         AssertJson("""{"before":{"back":"A","extra":"E","tags":["net"]},"after":{"back":"B","tags":["dns","net"]}}""", audit[1].Diff);
+    }
+
+    [Fact]
+    public async Task Every_write_publishes_one_event()
+    {
+        using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+        var front = CardsApi.Unique("Q");
+        var card = await api.CreateOneAsync("basic", new { front, back = "A" });
+        await api.UpdateAsync(card.CardId, new { fields = new { front, back = "B" }, tags = new[] { "net" } });
+        (await api.Client.DeleteAsync($"/api/cards/{card.CardId}", Cancellation)).EnsureSuccessStatusCode();
+
+        Assert.Equal(1, await api.CountEventsAsync(card.CardId, "learning.card-created"));
+        Assert.Equal(1, await api.CountEventsAsync(card.CardId, "learning.card-updated"));
+        Assert.Equal(1, await api.CountEventsAsync(card.CardId, "learning.card-deleted"));
+    }
+
+    [Fact]
+    public async Task An_edit_too_large_for_a_message_is_audited_in_full()
+    {
+        using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+        var front = CardsApi.Unique("Q");
+        var (before, after) = (new string('ą', 30_000), new string('ż', 30_000));
+        var card = await api.CreateOneAsync("basic", new { front, back = before });
+
+        await api.UpdateAsync(card.CardId, new { fields = new { front, back = after } });
+
+        var audit = await api.AuditAsync(card.CardId, 2);
+        Assert.Equal(1, await api.CountEventsAsync(card.CardId, "learning.card-updated"));
+        Assert.Equal(before, audit[1].Diff.GetProperty("before").GetProperty("back").GetString());
+        Assert.Equal(after, audit[1].Diff.GetProperty("after").GetProperty("back").GetString());
     }
 
     private static void AssertJson(string expected, JsonElement actual) =>

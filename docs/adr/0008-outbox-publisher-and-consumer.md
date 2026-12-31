@@ -41,6 +41,7 @@ A module's Domain, Application and Contracts don't reference `PromptCards.Messag
 - The module's Infrastructure maps its domain events to integration events. Domain events without a mapping are dropped.
 - An EF Core interceptor runs before every save. It maps the tracked aggregates' domain events and adds outbox rows to the same context, so they commit with the change or not at all.
 - The row's ID is a UUIDv7 and becomes the Service Bus message ID.
+- **Large payloads** *(Proposed amendment, PA-234)*: Basic refuses messages over 256 KB. A payload over 192 KB stays in its outbox row, and the message carries only its ID and a marker. The consumer then reads the payload from the outbox row, so an event can be any size.
 
 ### Publisher
 
@@ -62,6 +63,7 @@ A module's Domain, Application and Contracts don't reference `PromptCards.Messag
 | A handler failed | Left until its 1-minute lock expires, then delivered again. Handlers that succeeded are skipped. After 10 deliveries, Service Bus dead-letters it. |
 | No handler for the type | Logged, then treated like a failed handler. During a rollout the old revision can receive an event that only the new one handles, so completing it would lose the event. |
 | The payload, message ID or user ID can't be read, or the payload lacks a field | Dead-lettered at once |
+| A large payload's outbox row doesn't exist *(Proposed amendment, PA-234)* | Dead-lettered at once |
 
 ### Configuration
 
@@ -118,7 +120,8 @@ The jobs don't publish or consume.
 ### Risks
 - **Rows that miss the signal** wait for the next save or API start. The signal fires for EF Core's own saves and transactions. A transaction committed outside EF Core wouldn't trigger it.
 - **Rows left when a replica stops** wait until the API next starts. An unsent row can't wake the API itself.
-- **Rows that can never be sent**, such as a payload over 256 KB, are retried while a replica runs. If 50 of them pile up, newer rows wait behind them. Old outbox and inbox rows are never deleted either. A follow-up ticket covers both.
+- **Rows that can never be sent** are retried while a replica runs. If 50 of them pile up, newer rows wait behind them. Old outbox and inbox rows are never deleted either. A follow-up ticket covers both.
+- **Cleaning up outbox rows** (PA-545) must keep them longer than the queue's message time-to-live, because the consumer reads large payloads from them *(Proposed amendment, PA-234)*.
 - **An event that no module handles** ends up dead-lettered, so a module should map only events that have a handler.
 - **A handler that always fails** keeps a replica running for about 10 minutes, until the message is dead-lettered.
 - **A second replica** would send rows twice. The inbox makes that harmless, but rows need locking before `max_replicas` goes above 1.
