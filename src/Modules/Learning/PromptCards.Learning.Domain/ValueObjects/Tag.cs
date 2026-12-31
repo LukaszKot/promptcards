@@ -16,8 +16,8 @@ public sealed record Tag
 
     public static Result<Tag> Create(string? value) =>
         string.IsNullOrWhiteSpace(value) ? Empty
-        : value.Length > MaxLength ? TooLong
-        : new Tag(value);
+        : value.Trim().Length > MaxLength ? TooLong
+        : new Tag(value.Trim());
 
     public bool Equals(Tag? other) => other is not null && string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
 

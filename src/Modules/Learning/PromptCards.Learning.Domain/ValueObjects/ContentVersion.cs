@@ -13,4 +13,6 @@ public sealed record ContentVersion
     public int Value { get; }
 
     public static Result<ContentVersion> Create(int value) => value >= 1 ? new ContentVersion(value) : NotPositive;
+
+    public ContentVersion Next() => new(Value + 1);
 }

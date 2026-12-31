@@ -26,7 +26,7 @@ public class Result
         {
             [] => Success(),
             [var error] => Failure(error),
-            [var first, ..] => Failure(new Error(first.Code, string.Join(' ', errors.Select(error => error.Message)))),
+            [var first, ..] => Failure(first with { Message = string.Join(' ', errors.Select(error => error.Message)) }),
         };
     }
 }

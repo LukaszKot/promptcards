@@ -65,4 +65,41 @@ public sealed class Card : AggregateRoot<CardId>
 
         return card;
     }
+
+    public void ChangeContent(CardContent content, DateTimeOffset now)
+    {
+        if (content.Type == Type && content.Fields == Fields)
+        {
+            return;
+        }
+
+        Type = content.Type;
+        Fields = content.Fields;
+        FirstFieldHash = content.Fields.HashFirstField(content.Type);
+        UpdatedAt = now;
+    }
+
+    public void MoveTo(DeckId deckId, DateTimeOffset now)
+    {
+        if (deckId != DeckId)
+        {
+            DeckId = deckId;
+            UpdatedAt = now;
+        }
+    }
+
+    public void ReplaceTags(IEnumerable<Tag> tags, DateTimeOffset now)
+    {
+        var wanted = tags.ToHashSet();
+        var removed = _tags.RemoveAll(tag => !wanted.Contains(tag.Tag));
+        var added = wanted.Except(_tags.Select(tag => tag.Tag)).Select(tag => new CardTag(Id, UserId, tag)).ToList();
+        _tags.AddRange(added);
+
+        if (removed + added.Count > 0)
+        {
+            UpdatedAt = now;
+        }
+    }
+
+    public void Delete(DateTimeOffset now) => DeletedAt = now;
 }

@@ -6,6 +6,8 @@ public sealed record AuditedEntityType
 {
     public const int MaxLength = 50;
 
+    public static readonly AuditedEntityType Card = new("card");
+
     public static readonly Error Empty = new("audit.empty-entity-type", "An audited entity type can't be empty.");
 
     public static readonly Error TooLong = new("audit.entity-type-too-long", $"An audited entity type can't be longer than {MaxLength} characters.");
