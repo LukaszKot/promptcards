@@ -220,6 +220,42 @@ public class UpdateCardTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Simultaneous_edits_never_leave_prompts_that_do_not_match_the_card()
+    {
+        using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+        var suffix = CardsApi.Unique("");
+        string[] texts = ["{{c1::a}} {{c2::b}}" + suffix, "{{c1::a}} b" + suffix, "a {{c2::b}} {{c3::c}}" + suffix];
+        var card = await api.CreateOneAsync("cloze", new { text = texts[0] });
+
+        for (var round = 0; round < 5; round++)
+        {
+            var responses = await Task.WhenAll(Enumerable.Range(0, 12)
+                .Select(number => api.PatchAsync(card.CardId, new { fields = new { text = texts[number % texts.Length] } })));
+            Assert.All(responses, response => Assert.Contains(response.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }));
+
+            var saved = await api.GetAsync(card.CardId);
+            var expected = await api.PreviewAsync(new { type = "cloze", fields = saved.Fields });
+            Assert.Equal(
+                expected.Prompts.Select(prompt => (prompt.Ordinal, prompt.Question, prompt.Answer)),
+                saved.Prompts.Select(prompt => (prompt.Ordinal, prompt.Question, prompt.Answer)));
+        }
+    }
+
+    [Fact]
+    public async Task A_blank_optional_field_is_the_same_as_a_missing_one()
+    {
+        using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+        var front = CardsApi.Unique("Q");
+        var card = await api.CreateOneAsync("basic", new { front, back = "A" });
+        var before = await api.GetAsync(card.CardId);
+
+        var updated = await api.UpdateAsync(card.CardId, new { fields = new { front, back = "A", text = "", extra = " " } });
+
+        Assert.Equal(before.UpdatedAt, updated.UpdatedAt);
+        Assert.Null((await api.GetAsync(card.CardId)).Fields.Extra);
+    }
+
+    [Fact]
     public async Task An_invalid_update_changes_nothing()
     {
         using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);

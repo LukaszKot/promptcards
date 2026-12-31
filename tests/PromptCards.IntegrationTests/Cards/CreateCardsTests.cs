@@ -101,6 +101,16 @@ public class CreateCardsTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task A_missing_card_in_a_batch_is_invalid()
+    {
+        using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+
+        var results = await api.CreateAsync(false, null!, api.Card("basic", new { front = CardsApi.Unique("Q"), back = "A" }));
+
+        Assert.Equal(["invalid", "created"], results.Select(result => result.Status));
+    }
+
+    [Fact]
     public async Task Duplicates_can_be_let_through()
     {
         using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
