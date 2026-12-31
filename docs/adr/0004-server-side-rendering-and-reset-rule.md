@@ -40,7 +40,7 @@ Images load only from `media:<id>`. Other image URLs are removed, because they w
 
 The HTML is stored on the prompt, and study packs serve it from there. It keeps the `media:<id>` URLs. Signed URLs expire, so they're supplied separately (spec §6.1).
 
-### Cloze deletions *(amendment proposed by PA-229, awaiting sign-off)*
+### Cloze deletions *(Amended by PA-229.)*
 
 **Clozes are replaced in the Markdown before Markdig runs.** They have to work inside math and code, which a Markdig extension never sees, because those parsers take their content as it is.
 
