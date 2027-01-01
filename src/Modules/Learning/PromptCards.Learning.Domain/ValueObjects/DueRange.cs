@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using PromptCards.SharedKernel.Results;
 
 namespace PromptCards.Learning.Domain.ValueObjects;
@@ -13,7 +15,15 @@ public sealed record DueRange
 
     public int Last { get; }
 
-    public static Result<DueRange> Create(string? value) => throw new NotImplementedException();
+    public static Result<DueRange> Create(string? value)
+    {
+        var days = (value ?? string.Empty).Split('-').Select(Parse).ToList();
 
-    public int Pick(Random random) => throw new NotImplementedException();
+        return days is [{ } first, ..] and [.., { } last] && days.Count <= 2 && first <= last ? new DueRange(first, last) : InvalidError;
+    }
+
+    public int Pick(Random random) => random.Next(First, Last + 1);
+
+    private static int? Parse(string value) =>
+        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var days) && days <= MaximumInterval.MaxDays ? days : null;
 }

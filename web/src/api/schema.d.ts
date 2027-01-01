@@ -788,6 +788,65 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/prompts/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangePromptsCommand"];
+                    "text/json": components["schemas"]["ChangePromptsCommand"];
+                    "application/*+json": components["schemas"]["ChangePromptsCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangePromptsResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/study/pack": {
         parameters: {
             query?: never;
@@ -1017,6 +1076,18 @@ export interface components {
         CardProblem: {
             code: string;
             message: string;
+        };
+        ChangePromptsCommand: {
+            action: null | string;
+            promptIds?: null | string[];
+            cardIds?: null | string[];
+            due?: null | string;
+            position?: null | string;
+            /** Format: int32 */
+            flag?: null | number;
+        };
+        ChangePromptsResult: {
+            changedPromptIds: string[];
         };
         ChangeTimeZoneCommand: {
             timeZone: null | string;

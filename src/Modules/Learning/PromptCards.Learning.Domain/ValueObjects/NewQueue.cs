@@ -10,7 +10,7 @@ public sealed record NewQueue
 
     public static NewQueue Around(int? lowest, int? highest) => new((lowest ?? 1) - 1, (highest ?? 0) + 1);
 
-    public NewPosition FrontBefore(int cards) => throw new NotImplementedException();
+    public NewPosition FrontBefore(int cards) => new(Front.Value - cards);
 
     public NewPosition EndAfter(int cards) => new(End.Value + cards);
 }

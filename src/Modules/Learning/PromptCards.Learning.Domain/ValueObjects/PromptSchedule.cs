@@ -62,6 +62,7 @@ public sealed record PromptSchedule
             DueAt = after.DueAt,
             ScheduledDays = after.ScheduledDays,
             Memory = Memory ?? after.Memory,
+            LastReviewedAt = LastReviewedAt ?? after.LastReviewedAt,
             NewPosition = null,
         },
     };
