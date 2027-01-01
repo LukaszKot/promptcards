@@ -16,6 +16,9 @@ internal sealed class BlobMediaStorage(BlobContainerClient container, TimeProvid
             new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = image.Mime.Value } },
             cancellationToken);
 
+    public Task DeleteAsync(BlobPath path, CancellationToken cancellationToken) =>
+        container.GetBlobClient(path.Value).DeleteIfExistsAsync(cancellationToken: cancellationToken);
+
     public async Task<Uri> GetReadUrlAsync(BlobPath path, TimeSpan lifetime, CancellationToken cancellationToken)
     {
         var blob = container.GetBlobClient(path.Value);

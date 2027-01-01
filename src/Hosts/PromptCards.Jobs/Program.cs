@@ -1,3 +1,6 @@
+using Mediator;
+
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 using PromptCards.Identity.Infrastructure;
@@ -6,6 +9,7 @@ using PromptCards.Learning.Infrastructure;
 using PromptCards.Media.Infrastructure;
 
 var builder = Host.CreateApplicationBuilder();
+builder.Services.AddMediator((MediatorOptions options) => options.ServiceLifetime = ServiceLifetime.Scoped);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddLearningModule(builder.Configuration);
 builder.Services.AddMediaModule(builder.Configuration);
@@ -18,6 +22,7 @@ switch (args)
         await DatabaseMigrator.MigrateAsync(host.Services);
         return 0;
     case ["nightly"]:
+        await NightlyCleanup.RunAsync(host.Services);
         return 0;
     default:
         await Console.Error.WriteLineAsync("Usage: PromptCards.Jobs migrate|nightly");

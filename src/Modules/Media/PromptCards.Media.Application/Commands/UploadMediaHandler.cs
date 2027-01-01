@@ -32,9 +32,16 @@ public sealed class UploadMediaHandler(IMediaDbContext db, IMediaStorage storage
 
     private async Task<Result<MediaFile>> FindOrStoreAsync(ImageContent image, CancellationToken cancellationToken) =>
         await db.MediaFiles.SingleOrDefaultAsync(media => media.Sha256 == image.Sha256, cancellationToken) is { } existing
-            ? existing
+            ? UploadAgain(existing)
             : await MediaQuota.Check(await db.MediaFiles.SumAsync(media => media.Size.Bytes, cancellationToken), image.Size)
                 .OnSuccessAsync(_ => StoreAsync(image, cancellationToken));
+
+    private MediaFile UploadAgain(MediaFile media)
+    {
+        media.UploadAgain(timeProvider.GetUtcNow());
+
+        return media;
+    }
 
     private async Task<Result<MediaFile>> StoreAsync(ImageContent image, CancellationToken cancellationToken)
     {
