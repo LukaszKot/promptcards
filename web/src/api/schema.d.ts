@@ -844,10 +844,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AnswerPromptCommand"][];
+                    "text/json": components["schemas"]["AnswerPromptCommand"][];
+                    "application/*+json": components["schemas"]["AnswerPromptCommand"][];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnswerPromptResult"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/answers/{clientEventId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    clientEventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AnswerProblem: {
+            code: string;
+            message: string;
+        };
+        AnswerPromptCommand: {
+            /** Format: uuid */
+            clientEventId: string;
+            /** Format: uuid */
+            promptId: string;
+            /** Format: int32 */
+            contentVersion: number;
+            rating: null | string;
+            /** Format: date-time */
+            answeredAt: string;
+            /** Format: int32 */
+            durationMs: number;
+            deviceId: null | string;
+        };
+        AnswerPromptResult: {
+            /** Format: uuid */
+            clientEventId: string;
+            status: string;
+            newOutcomes?: null | components["schemas"]["PromptOutcomes"];
+            error?: null | components["schemas"]["AnswerProblem"];
+        };
         CardDetails: {
             /** Format: uuid */
             id: string;

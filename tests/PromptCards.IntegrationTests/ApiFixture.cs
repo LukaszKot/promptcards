@@ -35,8 +35,10 @@ public sealed class ApiFixture : IAsyncLifetime
     public static readonly TestUser Frances = new(Guid.NewGuid(), "Frances Allen");
     public static readonly TestUser Hedy = new(Guid.NewGuid(), "Hedy Lamarr");
     public static readonly TestUser Jean = new(Guid.NewGuid(), "Jean Bartik");
+    public static readonly TestUser Evelyn = new(Guid.NewGuid(), "Evelyn Boyd Granville");
+    public static readonly TestUser Joan = new(Guid.NewGuid(), "Joan Clarke");
 
-    private static readonly TestUser[] Users = [Ada, Grace, Katherine, Margaret, Dorothy, Annie, Mary, Radia, Barbara, Frances, Hedy, Jean];
+    private static readonly TestUser[] Users = [Ada, Grace, Katherine, Margaret, Dorothy, Annie, Mary, Radia, Barbara, Frances, Hedy, Jean, Evelyn, Joan];
 
     private const string Database = "promptcards";
     private const string Audience = "promptcards-api-test";

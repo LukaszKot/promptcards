@@ -8,6 +8,8 @@ public sealed record ReviewReason
 
     public static readonly ReviewReason ContentEdit = new("content-edit");
 
+    public static readonly ReviewReason Leech = new("leech");
+
     public static readonly Error EmptyError = new("review.empty-reason", "A review reason can't be empty.");
 
     public static readonly Error TooLongError = new("review.reason-too-long", $"A review reason can't be longer than {MaxLength} characters.");

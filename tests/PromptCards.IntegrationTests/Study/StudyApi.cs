@@ -41,6 +41,28 @@ public sealed class StudyApi : IDisposable
         return (await response.Content.ReadFromJsonAsync<StudyPackDownload>(Cancellation))!;
     }
 
+    public Task<HttpResponseMessage> PostAnswersAsync(params object[] answers) =>
+        Decks.Client.PostAsJsonAsync("/api/study/answers", answers, Cancellation);
+
+    public async Task<IReadOnlyList<AnswerRow>> AnswerAsync(params object[] answers)
+    {
+        var response = await PostAnswersAsync(answers);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        return (await response.Content.ReadFromJsonAsync<IReadOnlyList<AnswerRow>>(Cancellation))!;
+    }
+
+    public async Task AssertStatusesAsync(string[] expected, params object[] answers) =>
+        Assert.Equal(expected, (await AnswerAsync(answers)).Select(answer => answer.Status));
+
+    public Task<HttpResponseMessage> PostUndoAsync(Guid clientEventId) =>
+        Decks.Client.PostAsync($"/api/study/answers/{clientEventId}/undo", null, Cancellation);
+
+    public Task UndoAsync(Guid clientEventId) => DecksApi.AssertNoContentAsync(PostUndoAsync(clientEventId));
+
+    public async Task<CardPrompt> GetPromptAsync(Guid cardId, int ordinal = 1) =>
+        Assert.Single((await Cards.GetAsync(cardId)).Prompts, prompt => prompt.Ordinal == ordinal);
+
     public Task ReviewAsync(Guid cardId, DateTimeOffset dueAt, DateTimeOffset reviewedAt, int ordinal = 1) => Cards.ExecuteAsync(
         """
         UPDATE learning.Prompts
@@ -57,3 +79,5 @@ public sealed class StudyApi : IDisposable
 
     public void Dispose() => Decks.Dispose();
 }
+
+public sealed record AnswerRow(Guid ClientEventId, string Status, PromptOutcomes? NewOutcomes, CardsApi.Problem? Error);

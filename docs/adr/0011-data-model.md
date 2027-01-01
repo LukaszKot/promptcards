@@ -98,8 +98,9 @@ The index is unique outside Trash *(Amended by PA-234)*, because duplicates are 
 
 ### Review events are append-only
 
-- `ILearningDbContext` offers a readable `IQueryable<ReviewEvent>` and `Append`, but no `DbSet`. PA-241 adds the removal that undo needs.
+- `ILearningDbContext` offers a readable `IQueryable<ReviewEvent>` and `Append`, but no `DbSet`. `Remove` exists only for undo *(Amended by PA-241)*.
 - Every column except the two states throws when a saved event is changed. A replay may rewrite the states (ADR-0003).
+- An answer that added the `leech` tag to its card has the reason `leech`, so undo knows to remove the tag *(Amended by PA-241)*.
 - Events are deleted by cascade with their prompt: when an edit removes the prompt (spec §4.4), and when Trash is purged.
 
 ### Trash

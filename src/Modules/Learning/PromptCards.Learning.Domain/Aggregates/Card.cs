@@ -95,6 +95,12 @@ public sealed class Card : AggregateRoot<CardId>
 
     public void Organise(DeckId deckId, IEnumerable<Tag> tags, DateTimeOffset now) => Update(() => MoveTo(deckId) | ReplaceTags(tags), now);
 
+    public bool HasTag(Tag tag) => _tags.Exists(own => own.Tag == tag);
+
+    public void AddTag(Tag tag, DateTimeOffset now) => Update(() => ReplaceTags(_tags.Select(own => own.Tag).Append(tag)), now);
+
+    public void RemoveTag(Tag tag, DateTimeOffset now) => Update(() => ReplaceTags(_tags.Select(own => own.Tag).Where(own => own != tag)), now);
+
     public void Delete(DateTimeOffset now)
     {
         DeletedAt = now;

@@ -6,6 +6,8 @@ public sealed record Tag
 {
     public const int MaxLength = 200;
 
+    public static readonly Tag Leech = new("leech");
+
     public static readonly Error EmptyError = new("tag.empty-name", "A tag can't be empty.");
 
     public static readonly Error TooLongError = new("tag.name-too-long", $"A tag can't be longer than {MaxLength} characters.");

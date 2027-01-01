@@ -65,7 +65,7 @@ public static class QueueBuilder
             var gathered = new List<QueueCandidate>();
             foreach (var candidate in ordered)
             {
-                var isBuried = seenCards.Contains(candidate.CardId)
+                var isBuried = (candidate.SiblingAnsweredToday || seenCards.Contains(candidate.CardId))
                     && buriesSiblings(limits.OptionsOf(candidate.DeckId));
                 if (isBuried || !hasRoom(candidate.DeckId))
                 {
@@ -91,6 +91,7 @@ public static class QueueBuilder
     {
         var today = calendar.StudyDay(now);
         var withNothingDone = decks.Select(deck => deck with { NewDone = 0, ReviewsDone = 0 }).ToList();
+        var tomorrows = candidates.Select(candidate => candidate with { SiblingAnsweredToday = false }).ToList();
         var built = new List<DayQueue> { new(today, now, Build(studiedDeckId, decks, candidates, now, calendar)) };
 
         while (built.Count < days)
@@ -99,7 +100,7 @@ public static class QueueBuilder
             var taken = earlier.All.Select(c => c.PromptId).ToHashSet();
             var day = today.AddDays(built.Count);
             var start = calendar.DayStart(day);
-            var batch = Build(studiedDeckId, withNothingDone, candidates.Where(c => !taken.Contains(c.PromptId)), start, calendar);
+            var batch = Build(studiedDeckId, withNothingDone, tomorrows.Where(c => !taken.Contains(c.PromptId)), start, calendar);
             built.Add(new(day, start, Append(earlier, batch, start)));
         }
 

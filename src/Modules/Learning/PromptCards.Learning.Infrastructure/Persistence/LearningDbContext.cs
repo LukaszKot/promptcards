@@ -40,6 +40,8 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
 
     public void Append(params IEnumerable<ReviewEvent> reviewEvents) => Set<ReviewEvent>().AddRange(reviewEvents);
 
+    public void Remove(ReviewEvent reviewEvent) => Set<ReviewEvent>().Remove(reviewEvent);
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
