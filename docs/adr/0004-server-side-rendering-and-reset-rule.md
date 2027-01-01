@@ -51,9 +51,15 @@ The HTML is stored on the prompt, and study packs serve it from there. It keeps 
 - **Divider.** The `<hr class="answer">` between question and answer is added after sanitising, so a `---` typed by the author can't be mistaken for it.
 - **Control characters** that HTML doesn't allow are removed before rendering.
 
-### One shared bundle
+### One shared bundle *(Amended by PA-235.)*
 
 Both clients show the HTML with the same versioned bundle: the card CSS, KaTeX and a highlight.js theme (PA-235). KaTeX and highlight.js run in the client. The server's HTML contains the TeX and code source, so changing the bundle never changes the hash.
+
+- **One source, two builds.** The source is `web/src/card-renderer`. The web app imports it. iOS gets a standalone folder with an HTML page, one script and the fonts, because a `WKWebView` can't load module scripts from `file://`. The folder's version is a hash of its contents.
+- **Math** is drawn as KaTeX HTML, with MathML for screen readers. Browsers draw MathML on its own differently. Only elements with the class `math` are rendered, so other text that looks like TeX stays as typed. KaTeX's `trust` stays off, because card content is untrusted.
+- **Code** is highlighted only when its fence names a language in highlight.js's common set. The language is never guessed.
+- **Images:** the client passes a URL for each media id: a signed URL, or a local file when offline. An image without one shows its alt text. The HTML is parsed without being shown first, so a `media:` URL is never requested.
+- **Light and dark** use the CSS `light-dark()` function, which follows the page's `color-scheme`, so a theme change needs no new render. It needs Safari or iOS 17.5, Chrome 123 or Firefox 120.
 
 ### Content hash
 

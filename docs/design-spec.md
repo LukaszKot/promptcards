@@ -107,8 +107,8 @@ Users can't define their own fields or templates.
 ### 4.2 Content format
 
 - Fields hold **Markdown**: CommonMark + GFM tables, task lists and strikethrough.
-- Math uses `$…$` and `$$…$$` (KaTeX). Fenced code blocks get syntax highlighting.
-- Images use `![alt](media:<id>)`. Images from any other URL are removed.
+- Math uses `$…$` and `$$…$$` (KaTeX). Fenced code blocks get syntax highlighting when they name a language in highlight.js's common set.
+- Images use `![alt](media:<id>)`. Images from any other URL are removed. An image that isn't available shows its alt text.
 - Raw HTML is never interpreted. It is shown as the text the author typed, so `List<int>` stays readable.
 - **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4). See [ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md).
 - **Links** keep their target only for `http`, `https` and `mailto`.
@@ -510,14 +510,15 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
 ### 8.3 Platform notes
 
 - **Web:** React + TypeScript (Vite) with Material UI, installable PWA ([ADR-0012](adr/0012-web-app.md)).
-  - A service worker caches the app shell and media. A new version waits until the user reloads.
+  - Cards are shown with the same renderer as on iOS, `web/src/card-renderer` ([ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md)).
+  - A service worker caches the app shell, including the math fonts, and media. A new version waits until the user reloads.
   - The API client's types are generated from the committed OpenAPI document, `openapi/v1.json`. CI fails if either is out of date.
   - IndexedDB holds packs and the outbox.
   - Offline study only works for decks already opened while online.
   - Hosted on Azure Static Web Apps (Free). CI deploys it on merge to `main`, and each PR gets a preview that shows only the sign-in page.
   - Unknown paths return `index.html`. Hashed files in `/assets/` are cached for a year. Everything else, including the service worker, is revalidated on each use.
 - **iOS:** SwiftUI, iPhone only.
-  - Card HTML is shown in `WKWebView` with the shared CSS, KaTeX and highlight bundle.
+  - Card HTML is shown in `WKWebView` with the shared CSS, KaTeX and highlight bundle, copied into the app at build time. The bundle needs iOS 17.5 or later.
   - SQLite (GRDB) or SwiftData holds packs and the outbox.
   - MSAL for Entra External ID.
   - Background refresh downloads packs shortly after the day starts.
@@ -685,6 +686,7 @@ Newest first.
 | Date | Decision | Sections affected |
 |---|---|---|
 | 2027-01-01 | PA-241: answer events and undo. Answers are applied one at a time, each in its own transaction. Malformed ones get the status `invalid`. Fresh outcomes are sent only while the prompt stays in today's session. Siblings of a prompt answered today are buried without storing it. Undo takes back the `leech` tag if the answer added it (ADR-0003 and ADR-0011, amended). | §5.7, §6.2, §6.4, §9.3 |
+| 2027-01-01 | PA-235, ADR-0004 and ADR-0006 (amended): the shared card renderer has one source and two builds, one for the web app and a standalone folder for iOS. Math is KaTeX HTML with MathML. Code is highlighted only in a named, common language. Light and dark follow the page through CSS `light-dark()`, so iOS 17.5 is the minimum. Screenshots of the server's golden HTML are compared in Chromium and WebKit. | §4.2, §8.3 |
 | 2027-01-01 | PA-239: the study pack contract. A download holds one pack per day and each prompt's HTML once. The load balancer counts the user's whole schedule, and avoids siblings' days only when the preset buries review siblings. Labels follow Anki's buttons. API responses are compressed, because packs for several days repeat their outcomes. | §5.6, §6.1, §9.2 |
 | 2027-01-01 | PA-230: the Decks and Presets API. The deck list is flat, with parent ids. Its counts are today's study queue, with limits and burying applied. Deleting a deck takes its subdecks and cards with it, and is audited once per deck, not per card (ADR-0011, amended). The Default deck can't be deleted. Steps are written as `1m 10m 1d`, each at most 36,500 days. | §2, §4.5, §5.2, §9.2 |
 | 2027-01-01 | PA-231, ADR-0013 (accepted): media upload, redirect and cleanup. The type comes from the file's bytes, and SVG is rebuilt from an allowlist. The 30 days before an unused file is deleted count from when it was last referenced, or uploaded, and Trash counts as a reference. Storage CORS allows `GET` from any origin. Handlers never send through Mediator and use a provider for another module's data (ADR-0010 amended). The nightly job may list the users who have media, the one query that crosses users. | §2, §4.2, §4.5, §9.1, §9.2, §9.3, §9.4 |
