@@ -14,6 +14,8 @@ public sealed record BlobPath
 
     public string Value { get; }
 
+    public static BlobPath For(MediaFileId id) => new(id.ToString());
+
     public static Result<BlobPath> Create(string? value) =>
         string.IsNullOrWhiteSpace(value) ? Empty
         : value.Length > MaxLength ? TooLong

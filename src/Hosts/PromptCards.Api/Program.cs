@@ -10,6 +10,7 @@ using PromptCards.Api;
 using PromptCards.Api.Filters;
 using PromptCards.Identity.Infrastructure;
 using PromptCards.Learning.Infrastructure;
+using PromptCards.Media.Infrastructure;
 using PromptCards.Messaging;
 
 const string ApiUserPolicy = "ApiUser";
@@ -36,6 +37,7 @@ builder.Services.AddPromptCardsDataProtection(builder.Configuration);
 builder.Services.AddPromptCardsMessaging(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddLearningModule(builder.Configuration);
+builder.Services.AddMediaModule(builder.Configuration);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

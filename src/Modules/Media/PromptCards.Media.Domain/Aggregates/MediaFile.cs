@@ -28,6 +28,10 @@ public sealed class MediaFile : AggregateRoot<MediaFileId>
 
     public DateTimeOffset CreatedAt { get; private set; }
 
-    public static MediaFile Create(UserId userId, Sha256Hash sha256, MimeType mime, FileSize size, BlobPath blobPath, DateTimeOffset now) =>
-        new(MediaFileId.New(), userId, sha256, mime, blobPath, now) { Size = size };
+    public static MediaFile Create(UserId userId, ImageContent image, DateTimeOffset now)
+    {
+        var id = MediaFileId.New();
+
+        return new(id, userId, image.Sha256, image.Mime, BlobPath.For(id), now) { Size = image.Size };
+    }
 }
