@@ -172,6 +172,20 @@ public class PromptActionTests
         Assert.Equal(scheduled, prompt.Schedule);
     }
 
+    [Fact]
+    public void A_late_answer_before_a_due_date_keeps_the_interval_it_gave()
+    {
+        var prompt = Create(InReview);
+        var setDue = prompt.SetDue(5, Calendar, Now).Value;
+        var due = prompt.Schedule.DueAt;
+
+        var late = prompt.Answer(AnswerAt(Now.AddHours(-1), Rating.Good), [setDue], Rules, hasLeechTag: false).Value;
+
+        Assert.NotEqual(InReview.ScheduledDays, late.StateAfter!.Schedule.ScheduledDays.Value);
+        Assert.Equal(late.StateAfter.Schedule.ScheduledDays, prompt.Schedule.ScheduledDays);
+        Assert.Equal(due, prompt.Schedule.DueAt);
+    }
+
     private static void AssertRecorded(Prompt prompt, Func<DateTimeOffset, ReviewEvent> act, Func<PromptSnapshot, PromptSnapshot> change)
     {
         var (before, version) = (prompt.TakeSnapshot(), prompt.ContentVersion);
