@@ -271,7 +271,8 @@ weight(day) = 1                                                     if nothing i
 - `interval` is the candidate day's own interval, so among equally busy days the earlier ones are more likely.
 - `siblingModifier` is 1e-6 on a day where a sibling is due, rising 0.2, 0.4 … up to 1.0 at ±5 days. With several siblings, their modifiers multiply.
 - The seed is the same as fuzz: the chosen day is the first whose running total of weights exceeds `f · total weight`.
-- `dueCount` is read from the user's current schedule at answer time.
+- `dueCount` is read from the user's current schedule at answer time. It covers the whole schedule, not one preset as in Anki: every Review and interday learning prompt that isn't suspended or in Trash.
+- Siblings count only when the preset's "bury review siblings" is on, as in Anki, and only if they are due after the day of the answer.
 
 ### 5.7 Building the queue
 
@@ -315,16 +316,21 @@ Each action below writes a `manual` review event.
 Every study session, online or offline, works from a **study pack**. A pack is a server-built snapshot that contains **every outcome already computed**, so clients never need the scheduler ([ADR-0003](adr/0003-centralised-scheduler-and-study-packs.md)).
 
 ```
-GET /api/study/pack?deckId=…            →
+GET /api/study/pack?deckId=…&days=1..7     →       // days defaults to 1
 {
-  packId, generatedAt, studyDay, expiresAt (next day start),
-  counts: { new, learning, review },
-  queue: [ PackItem … ]             // main queue, in study order
-  learning: [ PackItem … ]          // intraday learning, with dueAt
+  packs: [ {                        // one per study day, today first
+    packId, generatedAt, studyDay, expiresAt (next day start),
+    counts: { new, learning, review },
+    queue: [ PackItem … ]           // main queue, in study order
+    learning: [ PackItem … ]        // intraday learning, by dueAt
+  } … ],
+  prompts: [ {                      // every prompt in the packs, once
+    promptId, cardId, contentVersion,
+    html: { question, answer }, media: [ { id, url (signed, 24 h) } ]
+  } … ]
 }
 PackItem = {
-  promptId, contentVersion, cardId, kind, dueAt,
-  html: { question, answer }, media: [ { id, url (signed, 24 h) } ],
+  promptId, kind: "new" | "learning" | "review", dueAt?,
   outcomes: { again: Outcome, hard: Outcome, good: Outcome, easy: Outcome }
 }
 Outcome = {
@@ -334,10 +340,18 @@ Outcome = {
 }
 ```
 
+- **Shape:** it's the same for one day and for several. Outcomes are in each pack, because they depend on the day. Values that don't apply are left out.
+- **Kind:** relearning counts as `learning`, as in the counts.
+- **Result:** `learning` with `delaySeconds` stays in today's session. `learning` with `dueDay` is a step that crosses the day start.
+- **Labels** follow Anki's buttons: whole seconds, minutes and days, and hours, months and years with at most one decimal, such as `10m`, `1.5h`, `3d`, `1.2mo` and `2.5y`. A year is 365 days and a month is a twelfth of that.
+- **When outcomes assume the answer is given:** at the time the pack is built, or at the day start for a later day. Each further answer is assumed to come when the prompt falls due.
 - **Outcome tree:** an outcome that keeps the prompt in intraday learning (Again, Hard, or Good before the last step) carries the next level of outcomes, down to **depth 3**, so three answers in a row have labels. Deeper than that, the client shows the buttons without interval labels and still records the answer. The prompt then leaves the session until the client gets fresh outcomes from the server.
+- **Errors:** a deck that doesn't exist, is in Trash or belongs to another user gives 404, and `days` outside 1–7 gives 400.
+- **Media URLs** are for downloading images together with the pack, so later days' packs don't get longer ones. Media that no longer exists is left out.
 - **Pack size:** a pack for today holds at most today's limits, roughly 220 items plus their outcome trees. For a typical deck this is under 2 MB without images. Images are downloaded separately and cached.
 - **"Download for offline"** on iOS also fetches packs for the next N days. The default is 3 and the maximum is 7. Each day's pack is computed for that day, so labels stay correct when the user studies on that day.
   - A later day's pack assumes nothing has been studied since it was built. It holds everything in the earlier days' packs, plus its own day's batch of reviews and new prompts. The daily limits apply to each batch, so after a skipped day a pack can exceed them.
+  - A prompt that is buried, left out by a limit or hidden by a sibling can join the next day's batch. Batches follow each other in the queue, oldest first.
   - The client skips prompts it has answered since the pack was built. They come back after the next sync.
 
 ### 6.2 Answer events
@@ -540,7 +554,7 @@ The shared projects are `PromptCards.SharedKernel`, `PromptCards.Scheduling` (no
 
 ### 9.2 REST API outline
 
-The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer token (Entra External ID) and are scoped to the caller.
+The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, compressed with Brotli or gzip when the client accepts it, require a bearer token (Entra External ID) and are scoped to the caller.
 
 | Resource | Endpoints |
 |---|---|
@@ -661,6 +675,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2027-01-01 | PA-239: the study pack contract. A download holds one pack per day and each prompt's HTML once. The load balancer counts the user's whole schedule, and avoids siblings' days only when the preset buries review siblings. Labels follow Anki's buttons. API responses are compressed, because packs for several days repeat their outcomes. | §5.6, §6.1, §9.2 |
 | 2027-01-01 | PA-230: the Decks and Presets API. The deck list is flat, with parent ids. Its counts are today's study queue, with limits and burying applied. Deleting a deck takes its subdecks and cards with it, and is audited once per deck, not per card (ADR-0011, amended). The Default deck can't be deleted. Steps are written as `1m 10m 1d`, each at most 36,500 days. | §2, §4.5, §5.2, §9.2 |
 | 2027-01-01 | PA-231, ADR-0013 (accepted): media upload, redirect and cleanup. The type comes from the file's bytes, and SVG is rebuilt from an allowlist. The 30 days before an unused file is deleted count from when it was last referenced, or uploaded, and Trash counts as a reference. Storage CORS allows `GET` from any origin. Handlers never send through Mediator and use a provider for another module's data (ADR-0010 amended). The nightly job may list the users who have media, the one query that crosses users. | §2, §4.2, §4.5, §9.1, §9.2, §9.3, §9.4 |
 | 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Duplicates are never allowed, by create or edit; cards in Trash don't count, and preview reports a duplicate (ADR-0011, amended). Data changed by someone else first gives 409 (ADR-0010, amended). Audit entries are written from events, in their own transaction, and events can be larger than a Service Bus message (ADR-0002, ADR-0008 and ADR-0011, amended). | §4.2, §4.4, §5.2, §7.3, §9.1, §9.2, §9.3 |
