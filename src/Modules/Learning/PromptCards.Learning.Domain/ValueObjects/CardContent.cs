@@ -21,11 +21,14 @@ public sealed class CardContent
         Type = type;
         Fields = fields;
         _cloze = cloze;
+        DuplicateKey = new DuplicateKey(type, fields.HashFirstField(type));
     }
 
     public CardType Type { get; }
 
     public CardFields Fields { get; }
+
+    public DuplicateKey DuplicateKey { get; }
 
     public static Result<CardContent> Create(CardType type, CardFields fields)
     {

@@ -30,18 +30,20 @@ public sealed class CreateCardsHandler(
         var drafts = command.Cards.Select(card => Parse(card, decks)).ToList();
         var valid = drafts.Where(draft => draft.IsSuccess).Select(draft => draft.Value).ToList();
         var existing = await FindExistingAsync(valid, cancellationToken);
-        var end = await db.GetEndOfNewQueueAsync(cancellationToken);
+        var queue = await db.GetNewQueueAsync(cancellationToken);
         var now = timeProvider.GetUtcNow();
         var added = valid
-            .Where(draft => !existing.ContainsKey(draft.Key))
-            .DistinctBy(draft => draft.Key)
-            .Select((draft, index) => Create(draft, new NewPosition(end.Value + index), now))
+            .Where(draft => !existing.ContainsKey(draft.Content.DuplicateKey))
+            .DistinctBy(draft => draft.Content.DuplicateKey)
+            .Select((draft, index) => Create(draft, queue.EndAfter(index), now))
             .ToArray();
 
         return Result.Combine(added).OnSuccess(() =>
         {
-            var created = added.Select(card => card.Value).ToDictionary(card => card.Draft);
-            var known = existing.Concat(created.Values.Select(card => KeyValuePair.Create(card.Draft.Key, card.Card.Id))).ToDictionary();
+            var created = added.Select(card => card.Value).ToDictionary(card => card.Draft, card => card.Saved);
+            var known = existing
+                .Concat(created.Select(card => KeyValuePair.Create(card.Key.Content.DuplicateKey, card.Value.Card.Id)))
+                .ToDictionary();
             db.Cards.AddRange(created.Values.Select(card => card.Card));
             db.Prompts.AddRange(created.Values.SelectMany(card => card.Prompts));
 
@@ -50,13 +52,13 @@ public sealed class CreateCardsHandler(
     }
 
     private static CreateCardResult Describe(
-        Result<Draft> draft, Dictionary<Draft, Created> created, Dictionary<(CardType, FirstFieldHash), CardId> known) =>
+        Result<Draft> draft, Dictionary<Draft, CardWithPrompts> created, Dictionary<DuplicateKey, CardId> known) =>
         draft.IsFailure ? new CreateCardResult(CreateCardResult.Invalid, Error: new CardProblem(draft.Error.Code, draft.Error.Message))
         : created.TryGetValue(draft.Value, out var card) ? new CreateCardResult(
             CreateCardResult.Created,
             card.Card.Id.Value,
             [.. card.Prompts.Select(prompt => new PromptReference(prompt.Id.Value, prompt.Ordinal.Value))])
-        : new CreateCardResult(CreateCardResult.Duplicate, known[draft.Value.Key].Value);
+        : new CreateCardResult(CreateCardResult.Duplicate, known[draft.Value.Content.DuplicateKey].Value);
 
     private Result<Draft> Parse(NewCard card, HashSet<DeckId> decks)
     {
@@ -81,29 +83,22 @@ public sealed class CreateCardsHandler(
         return db.Decks.Where(deck => ids.Contains(deck.Id)).Select(deck => deck.Id).ToHashSetAsync(cancellationToken);
     }
 
-    private async Task<Dictionary<(CardType, FirstFieldHash), CardId>> FindExistingAsync(List<Draft> drafts, CancellationToken cancellationToken)
+    private async Task<Dictionary<DuplicateKey, CardId>> FindExistingAsync(List<Draft> drafts, CancellationToken cancellationToken)
     {
-        var hashes = drafts.Select(draft => draft.Key.Hash).Distinct().ToList();
+        var hashes = drafts.Select(draft => draft.Content.DuplicateKey.Hash).Distinct().ToList();
         var cards = await db.Cards
             .Where(card => hashes.Contains(card.FirstFieldHash))
             .Select(card => new { card.Id, card.Type, card.FirstFieldHash })
             .ToListAsync(cancellationToken);
 
-        return cards.ToDictionary(card => (card.Type, card.FirstFieldHash), card => card.Id);
+        return cards.ToDictionary(card => new DuplicateKey(card.Type, card.FirstFieldHash), card => card.Id);
     }
 
-    private Result<Created> Create(Draft draft, NewPosition position, DateTimeOffset now)
-    {
-        var card = Card.Create(user.Id, draft.DeckId, draft.Content, draft.Tags, CardSource.Ui, now);
-        var prompts = draft.Prompts.Select(prompt => Prompt.Create(card, prompt.Ordinal, prompt.Content, position)).ToArray();
+    private Result<Created> Create(Draft draft, NewPosition position, DateTimeOffset now) =>
+        Card.Create(user.Id, draft.DeckId, draft.Content, draft.Prompts, draft.Tags, CardSource.Ui, position, now)
+            .OnSuccess(saved => new Created(draft, saved));
 
-        return Result.Combine(prompts).OnSuccess(() => new Created(draft, card, [.. prompts.Select(prompt => prompt.Value)]));
-    }
+    private sealed record Draft(DeckId DeckId, CardContent Content, List<Tag> Tags, IReadOnlyList<RenderedPrompt> Prompts);
 
-    private sealed record Draft(DeckId DeckId, CardContent Content, List<Tag> Tags, IReadOnlyList<RenderedPrompt> Prompts)
-    {
-        public (CardType Type, FirstFieldHash Hash) Key { get; } = (Content.Type, Content.Fields.HashFirstField(Content.Type));
-    }
-
-    private sealed record Created(Draft Draft, Card Card, IReadOnlyList<Prompt> Prompts);
+    private sealed record Created(Draft Draft, CardWithPrompts Saved);
 }

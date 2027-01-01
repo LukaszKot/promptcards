@@ -22,21 +22,21 @@ internal static class CardQueries
     public static async Task<Guid?> FindDuplicateAsync(
         this ILearningDbContext db, CardContent content, Guid? editedCardId, CancellationToken cancellationToken)
     {
-        var hash = content.Fields.HashFirstField(content.Type);
+        var (type, hash) = content.DuplicateKey;
         var match = await db.Cards
-            .Where(card => card.Type == content.Type && card.FirstFieldHash == hash)
+            .Where(card => card.Type == type && card.FirstFieldHash == hash)
             .Select(card => card.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
         return match?.Value == editedCardId ? null : match?.Value;
     }
 
-    public static async Task<NewPosition> GetEndOfNewQueueAsync(this ILearningDbContext db, CancellationToken cancellationToken) =>
-        new((await db.NewPositions().MaxAsync(cancellationToken) ?? 0) + 1);
+    public static async Task<NewQueue> GetNewQueueAsync(this ILearningDbContext db, CancellationToken cancellationToken)
+    {
+        var positions = db.Prompts
+            .Where(prompt => prompt.Schedule.State == PromptPhase.New)
+            .Select(prompt => (int?)prompt.Schedule.NewPosition!.Value);
 
-    public static async Task<NewPosition> GetFrontOfNewQueueAsync(this ILearningDbContext db, CancellationToken cancellationToken) =>
-        new((await db.NewPositions().MinAsync(cancellationToken) ?? 1) - 1);
-
-    private static IQueryable<int?> NewPositions(this ILearningDbContext db) =>
-        db.Prompts.Where(prompt => prompt.Schedule.State == PromptPhase.New).Select(prompt => (int?)prompt.Schedule.NewPosition!.Value);
+        return NewQueue.Around(await positions.MinAsync(cancellationToken), await positions.MaxAsync(cancellationToken));
+    }
 }

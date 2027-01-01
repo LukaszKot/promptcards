@@ -143,7 +143,7 @@ public class PromptTests
     private static Prompt Create()
     {
         var fields = CardContent.Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }).Value;
-        var card = Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), fields, [], CardSource.Ui, DateTimeOffset.UnixEpoch);
+        var card = Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), fields, [], [], CardSource.Ui, new NewPosition(7), DateTimeOffset.UnixEpoch).Value.Card;
 
         var html = new StubHtmlValidator(true);
         var content = new PromptContent(HtmlFragment.Create("Q", html).Value, HtmlFragment.Create("A", html).Value);

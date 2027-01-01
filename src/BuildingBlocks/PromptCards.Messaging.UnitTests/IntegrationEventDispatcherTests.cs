@@ -145,24 +145,24 @@ public class IntegrationEventDispatcherTests
     }
 
     [Fact]
-    public async Task A_message_without_a_payload_is_read_from_the_outbox()
+    public async Task A_payload_left_in_the_outbox_is_read_from_there()
     {
         await using var services = CreateServices(s => s.AddJournalHandler<RecordingHandler>());
         var widget = await services.SaveWidgetAsync(UserId, DateTimeOffset.UnixEpoch);
         var stored = await services.WidgetsAsync(context => context.Set<OutboxMessage>().SingleAsync());
 
-        var outcome = await DispatchAsync(services, Message() with { MessageId = stored.Id.ToString(), Payload = null });
+        var outcome = await DispatchAsync(services, Message() with { MessageId = stored.Id.ToString(), Payload = "", PayloadInOutbox = true });
 
         Assert.Equal(DispatchOutcome.Completed, outcome);
         Assert.Equal(widget.Id, Assert.Single(await HandledAsync(services)).WidgetId);
     }
 
     [Fact]
-    public async Task A_message_whose_payload_is_nowhere_is_dead_lettered()
+    public async Task A_payload_missing_from_the_outbox_is_dead_lettered()
     {
         await using var services = CreateServices(s => s.AddJournalHandler<RecordingHandler>());
 
-        var outcome = await DispatchAsync(services, Message() with { Payload = null });
+        var outcome = await DispatchAsync(services, Message() with { Payload = "", PayloadInOutbox = true });
 
         Assert.Equal(DispatchOutcome.DeadLettered, outcome);
         Assert.Empty(await HandledAsync(services));

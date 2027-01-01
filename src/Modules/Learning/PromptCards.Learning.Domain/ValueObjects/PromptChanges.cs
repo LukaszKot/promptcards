@@ -24,6 +24,9 @@ public sealed record PromptChanges
         return Result.Combine(old, current).OnSuccess(() => Compare(old.Value, current.Value));
     }
 
+    public bool FitStoredPrompts(IEnumerable<PromptOrdinal> stored) =>
+        Reset.Concat(Unchanged).Select(prompt => prompt.Ordinal).Concat(Removed).ToHashSet().SetEquals(stored);
+
     private static PromptChanges Compare(IReadOnlyList<RenderedPrompt> before, IReadOnlyList<RenderedPrompt> after)
     {
         var hashes = before.ToDictionary(prompt => prompt.Ordinal, prompt => prompt.Content.Hash());

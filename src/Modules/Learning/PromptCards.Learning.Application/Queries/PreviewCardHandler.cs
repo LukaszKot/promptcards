@@ -1,7 +1,6 @@
 using Mediator;
 
 using PromptCards.Learning.Contracts;
-using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.Learning.Domain.Services;
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.SharedKernel.Results;
@@ -15,7 +14,7 @@ public sealed class PreviewCardHandler(ILearningDbContext db, IMarkdownRenderer 
         await CardInput.ParseContent(query.Type, query.Fields).OnSuccessAsync(async Task<Result<CardPreview>> (content) =>
         {
             var changes = query.CardId is { } id
-                ? (await db.FindCardAsync(id, cancellationToken)).OnSuccess(card => Compare(card, content))
+                ? (await db.FindCardAsync(id, cancellationToken)).OnSuccess(card => card.CompareWith(content, renderer, validator))
                 : PromptChanges.ForNew(content, renderer, validator);
             var duplicate = await db.FindDuplicateAsync(content, query.CardId, cancellationToken);
 
@@ -36,7 +35,4 @@ public sealed class PreviewCardHandler(ILearningDbContext db, IMarkdownRenderer 
 
     private static IEnumerable<PromptPreview> Describe(IEnumerable<RenderedPrompt> prompts, string change) =>
         prompts.Select(prompt => new PromptPreview(prompt.Ordinal.Value, prompt.Content.Question.Value, prompt.Content.Answer.Value, change));
-
-    private Result<PromptChanges> Compare(Card card, CardContent content) =>
-        CardContent.Create(card.Type, card.Fields).OnSuccess(current => PromptChanges.Between(current, content, renderer, validator));
 }
