@@ -82,7 +82,7 @@ The index is unique outside Trash *(Amended by PA-234)*, because duplicates are 
 
 ### Audit entries come from events
 
-*(Proposed amendment, PA-234)*
+*(Amended by PA-234)*
 
 - A card raises `CardCreated`, `CardUpdated` or `CardDeleted`, with its content before and after. The event goes through Learning's own outbox and the queue (ADR-0008), and a Learning handler writes the audit entry in its own transaction.
 - The outbox row commits with the card, so every saved write gets its entry, and a refused one gets none. The inbox keeps a redelivered event from adding a second.

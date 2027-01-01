@@ -11,7 +11,7 @@ Spec §9.1 calls the backend a modular monolith, but it lists layered projects: 
 
 PromptCards' core is tightly coupled, though. Spec §9.3 makes several writes single transactions:
 
-- one card save is the card, its prompts, any reset events and an audit entry *(Proposed amendment, PA-234: the audit entry is written later, from an event; ADR-0011)*;
+- one card save is the card, its prompts, any reset events and an audit entry *(Amended by PA-234: the audit entry is written later, from an event; ADR-0011)*;
 - one answer is a review event insert and a prompt update.
 
 A module boundary that cut through either transaction would need a shared DbContext, which is a fake boundary, or eventual consistency between modules, which is extra machinery for one user.
