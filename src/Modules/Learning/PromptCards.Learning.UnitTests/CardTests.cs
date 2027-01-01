@@ -1,5 +1,7 @@
 using PromptCards.Learning.Domain.Aggregates;
+using PromptCards.Learning.Domain.Events;
 using PromptCards.Learning.Domain.ValueObjects;
+using PromptCards.Learning.Infrastructure.Html;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Learning.UnitTests;
@@ -36,8 +38,106 @@ public class CardTests
         Assert.Equal(["net", "dns"], card.Tags.Select(tag => tag.Tag.Value));
     }
 
+    [Fact]
+    public void Changing_the_content_updates_the_type_the_fields_and_the_hash()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" });
+        var content = CardContent.Create(CardType.Cloze, new CardFields { Text = "{{c1::a}}" }).Value;
+
+        Edit(card, content, card.DeckId, []);
+
+        Assert.Equal(CardType.Cloze, card.Type);
+        Assert.Equal(content.Fields, card.Fields);
+        Assert.Equal(content.Fields.HashFirstField(CardType.Cloze), card.FirstFieldHash);
+        Assert.Equal(Later, card.UpdatedAt);
+    }
+
+    [Fact]
+    public void Replacing_the_tags_adds_and_removes_only_what_differs()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }, "net", "dns");
+        var kept = card.Tags[1];
+
+        card.Organise(card.DeckId, [Tag.Create("DNS").Value, Tag.Create("ip").Value, Tag.Create("IP").Value], Later);
+
+        Assert.Equal(["dns", "ip"], card.Tags.Select(tag => tag.Tag.Value));
+        Assert.Same(kept, card.Tags[0]);
+        Assert.Equal(Later, card.UpdatedAt);
+    }
+
+    [Fact]
+    public void A_card_can_be_moved_to_another_deck()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" });
+        var deck = DeckId.New();
+
+        card.Organise(deck, [], Later);
+
+        Assert.Equal(deck, card.DeckId);
+        Assert.Equal(Later, card.UpdatedAt);
+    }
+
+    [Fact]
+    public void Setting_what_the_card_already_has_is_not_an_update()
+    {
+        var fields = new CardFields { Front = "Q", Back = "A" };
+        var card = Create(CardType.Basic, fields, "net", "dns");
+
+        Edit(card, CardContent.Create(CardType.Basic, fields with { }).Value, card.DeckId, [Tag.Create("dns").Value, Tag.Create("net").Value]);
+
+        Assert.Equal(DateTimeOffset.UnixEpoch, card.UpdatedAt);
+        Assert.IsType<CardCreated>(Assert.Single(card.DomainEvents));
+    }
+
+    [Fact]
+    public void A_deleted_card_keeps_the_time_it_was_deleted()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" });
+
+        card.Delete(Later);
+
+        Assert.Equal(Later, card.DeletedAt);
+    }
+
+    [Fact]
+    public void An_edit_raises_one_event_with_the_card_before_and_after()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }, "net");
+        var (oldDeck, newDeck) = (card.DeckId, DeckId.New());
+        card.ClearDomainEvents();
+
+        Edit(card, CardContent.Create(CardType.Basic, new CardFields { Front = "Q", Back = "B" }).Value, newDeck, [Tag.Create("dns").Value]);
+
+        var updated = Assert.IsType<CardUpdated>(Assert.Single(card.DomainEvents));
+        Assert.Equal((oldDeck, "A", "net"), (updated.Before.DeckId, updated.Before.Fields.Back, Assert.Single(updated.Before.Tags).Value));
+        Assert.Equal((newDeck, "B", "dns"), (updated.After.DeckId, updated.After.Fields.Back, Assert.Single(updated.After.Tags).Value));
+        Assert.Equal(Later, updated.OccurredAt);
+    }
+
+    private static readonly DateTimeOffset Later = DateTimeOffset.UnixEpoch.AddDays(1);
+
     private static FirstFieldHash HashOf(CardType type, string front) => Create(type, new CardFields { Front = front, Back = "A" }).FirstFieldHash;
 
+    private static void Edit(Card card, CardContent content, DeckId deckId, IEnumerable<Tag> tags)
+    {
+        var prompts = CardContent.Create(card.Type, card.Fields).Value.Render(Renderer, Validator).Value
+            .Select(prompt => Prompt.Create(card, prompt.Ordinal, prompt.Content, new NewPosition(1)).Value)
+            .ToList();
+
+        Assert.True(card.Edit(content, deckId, tags, prompts, NewQueue.Around(1, 1), Renderer, Validator, Later).IsSuccess);
+    }
+
+    private static readonly MarkdigRenderer Renderer = new();
+    private static readonly AngleSharpHtmlValidator Validator = new();
+
     private static Card Create(CardType type, CardFields fields, params string[] tags) =>
-        Card.Create(new UserId(Guid.NewGuid()), DeckId.New(), CardContent.Create(type, fields).Value, tags.Select(tag => Tag.Create(tag).Value), CardSource.Ui, DateTimeOffset.UnixEpoch);
+        Card.Create(
+            new UserId(Guid.NewGuid()),
+            DeckId.New(),
+            CardContent.Create(type, fields).Value,
+            [],
+            tags.Select(tag => Tag.Create(tag).Value),
+            CardSource.Ui,
+            new NewPosition(1),
+            DateTimeOffset.UnixEpoch).Value.Card;
 }

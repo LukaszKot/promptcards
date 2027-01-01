@@ -4,6 +4,252 @@
  */
 
 export interface paths {
+    "/api/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCardsCommand"];
+                    "text/json": components["schemas"]["CreateCardsCommand"];
+                    "application/*+json": components["schemas"]["CreateCardsCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreateCardsResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCardRequest"];
+                    "text/json": components["schemas"]["UpdateCardRequest"];
+                    "application/*+json": components["schemas"]["UpdateCardRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpdateCardResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/cards/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PreviewCardQuery"];
+                    "text/json": components["schemas"]["PreviewCardQuery"];
+                    "application/*+json": components["schemas"]["PreviewCardQuery"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardPreview"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -75,8 +321,54 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CardDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            deckId: string;
+            type: string;
+            fields: components["schemas"]["CardFieldSet"];
+            tags: string[];
+            source: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            prompts: components["schemas"]["PromptDetails"][];
+        };
+        CardFieldSet: {
+            front?: null | string;
+            back?: null | string;
+            text?: null | string;
+            extra?: null | string;
+            /** @default false */
+            addReverse: boolean;
+        };
+        CardPreview: {
+            prompts: components["schemas"]["PromptPreview"][];
+            removedOrdinals: number[];
+            /** Format: uuid */
+            duplicateOf: null | string;
+        };
+        CardProblem: {
+            code: string;
+            message: string;
+        };
         ChangeTimeZoneCommand: {
             timeZone: null | string;
+        };
+        CreateCardResult: {
+            status: string;
+            /** Format: uuid */
+            cardId?: null | string;
+            prompts?: null | components["schemas"]["PromptReference"][];
+            error?: null | components["schemas"]["CardProblem"];
+        };
+        CreateCardsCommand: {
+            cards: components["schemas"]["NewCard"][];
+        };
+        CreateCardsResult: {
+            results: components["schemas"]["CreateCardResult"][];
         };
         Me: {
             /** Format: uuid */
@@ -86,6 +378,19 @@ export interface components {
             /** Format: int32 */
             dayStartHour: number;
         };
+        NewCard: {
+            /** Format: uuid */
+            deckId: string;
+            type: null | string;
+            fields: null | components["schemas"]["CardFieldSet"];
+            tags?: null | string[];
+        };
+        PreviewCardQuery: {
+            type: null | string;
+            fields: null | components["schemas"]["CardFieldSet"];
+            /** Format: uuid */
+            cardId?: null | string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -93,6 +398,59 @@ export interface components {
             status?: null | number;
             detail?: null | string;
             instance?: null | string;
+        };
+        PromptDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordinal: number;
+            /** Format: int32 */
+            contentVersion: number;
+            question: string;
+            answer: string;
+            state: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int32 */
+            scheduledDays: number;
+            /** Format: int32 */
+            reps: number;
+            /** Format: int32 */
+            lapses: number;
+            suspended: boolean;
+            /** Format: date-time */
+            buriedUntil: null | string;
+            /** Format: int32 */
+            flag: number;
+        };
+        PromptPreview: {
+            /** Format: int32 */
+            ordinal: number;
+            question: string;
+            answer: string;
+            change: string;
+        };
+        PromptReference: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordinal: number;
+        };
+        UpdateCardRequest: {
+            /** Format: uuid */
+            deckId?: null | string;
+            type?: null | string;
+            fields?: null | components["schemas"]["CardFieldSet"];
+            tags?: null | string[];
+            /** Format: date-time */
+            expectedUpdatedAt?: null | string;
+        };
+        UpdateCardResult: {
+            /** Format: date-time */
+            updatedAt: string;
+            resetPrompts: components["schemas"]["PromptReference"][];
+            createdPrompts: components["schemas"]["PromptReference"][];
+            removedPrompts: components["schemas"]["PromptReference"][];
         };
     };
     responses: never;

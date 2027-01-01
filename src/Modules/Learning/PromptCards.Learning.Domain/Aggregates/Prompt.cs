@@ -1,3 +1,4 @@
+using PromptCards.Learning.Domain.Entities;
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Scheduling;
 using PromptCards.SharedKernel.Domain;
@@ -38,6 +39,34 @@ public sealed class Prompt : AggregateRoot<PromptId>
 
     public Result Reschedule(PromptState state) =>
         PromptSchedule.From(state, Schedule.NewPosition).OnSuccess(schedule => { Schedule = schedule; });
+
+    public Result<ReviewEvent> Reset(PromptContent content, NewPosition position, DateTimeOffset now)
+    {
+        var before = TakeSnapshot();
+
+        return PromptSchedule.From(PromptState.New, position).OnSuccess(schedule =>
+        {
+            ContentVersion = ContentVersion.Next();
+            Content = content;
+            Schedule = schedule;
+
+            var reset = new ReviewEvent(ReviewEventId.New())
+            {
+                UserId = UserId,
+                PromptId = Id,
+                ContentVersion = ContentVersion,
+                Kind = ReviewKind.Reset,
+                Reason = ReviewReason.ContentEdit,
+                AnsweredAt = now,
+                ReceivedAt = now,
+            };
+            reset.SetStates(before, TakeSnapshot());
+
+            return reset;
+        });
+    }
+
+    public void Refresh(PromptContent content) => Content = content;
 
     public PromptSnapshot TakeSnapshot() => new() { Schedule = Schedule, Overrides = Overrides };
 }

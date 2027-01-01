@@ -39,6 +39,7 @@ public static class MessagingServiceCollectionExtensions
         services.AddSingleton<IIntegrationEventMapper<TContext>, TMapper>();
         services.AddSingleton<OutboxSignal<TContext>>();
         services.AddSingleton<OutboxInterceptor<TContext>>();
+        services.AddSingleton<IOutboxPayloadReader, OutboxPayloadReader<TContext>>();
         services.AddHostedService<OutboxPublisherService<TContext>>();
 
         return services;

@@ -21,14 +21,7 @@ public sealed class MeController(ISender sender) : ControllerBase
     public async Task<IActionResult> Update(ChangeTimeZoneCommand command, CancellationToken cancellationToken)
     {
         var result = await sender.Send(command, cancellationToken);
-        if (result.IsFailure)
-        {
-            return Problem(
-                detail: result.Error.Message,
-                statusCode: StatusCodes.Status400BadRequest,
-                extensions: new Dictionary<string, object?> { ["code"] = result.Error.Code });
-        }
 
-        return NoContent();
+        return result.IsSuccess ? NoContent() : this.Refused(result.Error);
     }
 }

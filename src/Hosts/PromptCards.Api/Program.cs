@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 using Mediator;
 
@@ -8,6 +9,7 @@ using Microsoft.OpenApi;
 
 using PromptCards.Api;
 using PromptCards.Api.Filters;
+using PromptCards.Api.Json;
 using PromptCards.Identity.Infrastructure;
 using PromptCards.Learning.Infrastructure;
 using PromptCards.Messaging;
@@ -18,8 +20,17 @@ const string ApiScope = "access_as_user";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
-    .AddControllers(options => options.Filters.Add<UserFilter>())
-    .AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+    .AddControllers(options =>
+    {
+        options.Filters.Add<WriteConflictFilter>();
+        options.Filters.Add<UserFilter>();
+    })
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+        options.JsonSerializerOptions.TypeInfoResolver =
+            new DefaultJsonTypeInfoResolver().WithAddedModifier(NullItemsModifier.RefuseNullItems);
+    });
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 builder.Services.AddOpenApi(options => options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1);
 builder.Services.AddMediator((MediatorOptions options) =>

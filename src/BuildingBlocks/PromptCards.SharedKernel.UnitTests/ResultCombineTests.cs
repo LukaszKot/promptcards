@@ -22,6 +22,12 @@ public class ResultCombineTests
             Result.Combine(Result.Failure(First), Result.Failure(Second), Result.Failure(First)).Error);
 
     [Fact]
+    public void Several_failures_keep_the_first_type() =>
+        Assert.Equal(
+            ErrorType.NotFound,
+            Result.Combine(Result.Failure(First with { Type = ErrorType.NotFound }), Result.Failure(Second)).Error.Type);
+
+    [Fact]
     public void A_value_is_built_only_after_a_success()
     {
         var calls = 0;

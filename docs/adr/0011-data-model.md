@@ -78,6 +78,16 @@ A sign-in name that is blank or over 256 characters is dropped, so it can't bloc
 
 `Cards.FirstFieldHash` replaces `FirstFieldNorm`. It's the SHA-256 of the first field with whitespace collapsed and case ignored, in `binary(32)`, indexed as `(UserId, Type, FirstFieldHash)`.
 
+The index is unique outside Trash *(Amended by PA-234)*, because duplicates are never allowed. Of two simultaneous creates, the second gets a 409.
+
+### Audit entries come from events
+
+*(Amended by PA-234)*
+
+- A card raises `CardCreated`, `CardUpdated` or `CardDeleted`, with its content before and after. The event goes through Learning's own outbox and the queue (ADR-0008), and a Learning handler writes the audit entry in its own transaction.
+- The outbox row commits with the card, so every saved write gets its entry, and a refused one gets none. The inbox keeps a redelivered event from adding a second.
+- An entry appears shortly after the write, not with it. `At` is the time of the write, so entries keep their order whenever they arrive.
+
 ### Scheduling state
 
 - `Prompts` has one column per field of spec §5.1, grouped in the model as `PromptSchedule` and `PromptOverrides`. `PromptSchedule` converts to and from the scheduler's `PromptState`, refuses a state with an invalid value, and keeps a queue position only while the prompt is New.

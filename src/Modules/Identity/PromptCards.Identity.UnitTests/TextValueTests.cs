@@ -7,11 +7,11 @@ public class TextValueTests
 {
     [Fact]
     public void A_display_name_must_have_text_that_fits_its_column() =>
-        AssertRules(DisplayName.Create, value => value.Value, DisplayName.MaxLength, DisplayName.Empty, DisplayName.TooLong);
+        AssertRules(DisplayName.Create, value => value.Value, DisplayName.MaxLength, DisplayName.EmptyError, DisplayName.TooLongError);
 
     [Fact]
     public void An_MCP_client_name_must_have_text_that_fits_its_column() =>
-        AssertRules(McpClientName.Create, value => value.Value, McpClientName.MaxLength, McpClientName.Empty, McpClientName.TooLong);
+        AssertRules(McpClientName.Create, value => value.Value, McpClientName.MaxLength, McpClientName.EmptyError, McpClientName.TooLongError);
 
     private static void AssertRules<T>(
         Func<string?, Result<T>> create, Func<T, string> valueOf, int maxLength, Error empty, Error tooLong)

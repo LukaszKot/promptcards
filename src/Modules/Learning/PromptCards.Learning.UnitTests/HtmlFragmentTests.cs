@@ -10,5 +10,5 @@ public class HtmlFragmentTests
 
     [Fact]
     public void HTML_the_validator_rejects_is_refused() =>
-        Assert.Equal(HtmlFragment.Invalid, HtmlFragment.Create("<p>Q</p>", new StubHtmlValidator(false)).Error);
+        Assert.Equal(HtmlFragment.InvalidError, HtmlFragment.Create("<p>Q</p>", new StubHtmlValidator(false)).Error);
 }

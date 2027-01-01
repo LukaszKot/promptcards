@@ -20,6 +20,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 - **Handlers** live in the module's Application project under `Commands/` and `Queries/`. They're public, because the source generator runs in the API host and must see them.
 - **Controllers and filters send messages through `ISender`.** An architecture test fails if a controller depends on anything in a module except its Contracts.
 - **Expected failures** are returned as a `Result`, which the message declares as its response. Exceptions are for bugs and infrastructure faults.
+- **An error has a type** *(Amended by PA-234)*: `Validation` (the default), `NotFound` or `Conflict`, as in TaskHive and Meal Math. Controllers turn it into 400, 404 or 409.
 - **Value objects** check their own rules in a `Create` factory that returns `Result<T>`, as in Tempo. `IanaTimeZone` and `DayStartHour` are the first.
 - **IDs have their own types** in the domain, such as `DeckId` and `PresetId`, with `New()` for new rows. An architecture test fails on a raw `Guid` property in a Domain project. Messages still carry `Guid`.
 - **Handlers and domain code chain steps with `OnSuccess`** (`PromptCards.SharedKernel/Results`), which runs the next step only on success and otherwise carries the error through. Code that acts on the failure itself, such as a controller or `UnitOfWorkBehavior`, checks `IsFailure` instead.
@@ -31,10 +32,11 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 - **A command that returns a failed `Result` isn't saved.** Queries never save.
 - **Integration event handlers** aren't Mediator messages. The dispatcher runs them and saves their changes with the inbox row (ADR-0008).
 - **A lost unique-key race** surfaces as a `DbUpdateException` from the save. Only the host matches SQL Server error numbers. Today the one case is concurrent first requests in `UserFilter` (ADR-0009), which counts as success.
+- **Any other lost race** *(Amended by PA-234)*, on a unique key or a `RowVersion`, becomes 409 in `WriteConflictFilter`, as in Tempo. A content edit reads the prompts before the card, so an edit saved in between is always noticed, by `RowVersion` or because the two no longer match.
 
 ### Differences from Tempo
 
-Tempo also has `OnSuccess` overloads for a next step and for async code. Nothing here needs them yet, so each comes with the first use case that does. `Result.Combine` and the mapping overloads came with PA-225.
+Tempo also has `OnSuccess` overloads for a next step and for async code. Nothing here needs them yet, so each comes with the first use case that does. `Result.Combine` and the mapping overloads came with PA-225. The first async overloads came with PA-234.
 
 ## Alternatives Considered
 

@@ -23,7 +23,7 @@ public class IanaTimeZoneTests
     [InlineData("")]
     [InlineData(null)]
     public void Anything_else_is_refused(string? name) =>
-        Assert.Equal(IanaTimeZone.Unknown, IanaTimeZone.Create(name).Error);
+        Assert.Equal(IanaTimeZone.UnknownError, IanaTimeZone.Create(name).Error);
 
     [Fact]
     public void Time_zones_with_the_same_name_are_equal() =>

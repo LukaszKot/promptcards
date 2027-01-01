@@ -238,7 +238,7 @@ public class DataModelTests(IsolationFixture fixture)
     [InlineData("Prompts", false, "UserId,Suspended,State,DueAt")]
     [InlineData("ReviewEvents", false, "PromptId,AnsweredAt")]
     [InlineData("ReviewEvents", true, "UserId,ClientEventId")]
-    [InlineData("Cards", false, "UserId,Type,FirstFieldHash")]
+    [InlineData("Cards", true, "UserId,Type,FirstFieldHash")]
     [InlineData("Media", true, "UserId,Sha256")]
     public async Task The_required_index_exists(string table, bool unique, string columns)
     {
