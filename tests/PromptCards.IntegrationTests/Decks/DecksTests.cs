@@ -222,10 +222,10 @@ public class DecksTests(ApiFixture fixture)
         var rootAudit = await api.AuditAsync(rootId, 2);
 
         Assert.Equal(["create", "update", "delete"], audit.Select(entry => entry.Action));
-        AssertJson($$"""{"after":{"parentId":"{{rootId}}","name":"A","description":"Text","presetId":"{{child.PresetId}}"}}""", audit[0].Diff);
+        AssertJson($$$"""{"after":{"parentId":"{{{rootId}}}","name":"A","description":"Text","presetId":"{{{child.PresetId}}}"}}""", audit[0].Diff);
         AssertJson("""{"before":{"name":"A","description":"Text"},"after":{"name":"B"}}""", audit[1].Diff);
-        AssertJson($$"""{"before":{"parentId":"{{rootId}}","name":"B","presetId":"{{child.PresetId}}"},"cards":1}""", audit[2].Diff);
-        AssertJson($$"""{"before":{"name":"{{root}}","presetId":"{{child.PresetId}}"},"cards":0}""", rootAudit[1].Diff);
+        AssertJson($$$"""{"before":{"parentId":"{{{rootId}}}","name":"B","presetId":"{{{child.PresetId}}}"},"cards":1}""", audit[2].Diff);
+        AssertJson($$$"""{"before":{"name":"{{{root}}}","presetId":"{{{child.PresetId}}}"},"cards":0}""", rootAudit[1].Diff);
         Assert.Equal(0, await api.Cards.CountEventsAsync(cardId, "learning.card-deleted"));
     }
 
