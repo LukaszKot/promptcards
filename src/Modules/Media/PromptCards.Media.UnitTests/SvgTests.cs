@@ -27,6 +27,7 @@ public class SvgTests
     [InlineData("<unknown><script>alert(1)</script></unknown>")]
     [InlineData("<!-- comment --><?xml-stylesheet href=\"https://example.com/a.css\"?>")]
     [InlineData("<style>@import 'https://example.com/a.css';</style>")]
+    [InlineData("<style>@im<unknown>x</unknown>port 'https://example.com/a.css';</style>")]
     [InlineData("<style>@IMPORT 'https://example.com/a.css';</style>")]
     [InlineData("<style>.a { fill: url(https://example.com/a.svg#b) }</style>")]
     [InlineData("<style>.a { fill: url(  \"https://example.com/a.svg\") }</style>")]
