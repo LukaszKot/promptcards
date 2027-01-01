@@ -17,13 +17,13 @@ public sealed class CreateCardsHandler(
 {
     public const int MaxCards = 100;
 
-    public static readonly Error BatchSize = new("cards.batch-size", $"Send between 1 and {MaxCards} cards at a time.");
+    public static readonly Error BatchSizeError = new("cards.batch-size", $"Send between 1 and {MaxCards} cards at a time.");
 
     public async ValueTask<Result<CreateCardsResult>> Handle(CreateCardsCommand command, CancellationToken cancellationToken)
     {
         if (command.Cards.Count is < 1 or > MaxCards)
         {
-            return BatchSize;
+            return BatchSizeError;
         }
 
         var decks = await FindDecksAsync(command.Cards, cancellationToken);
@@ -63,7 +63,7 @@ public sealed class CreateCardsHandler(
     private Result<Draft> Parse(NewCard card, HashSet<DeckId> decks)
     {
         var deckId = DeckId.Create(card.DeckId)
-            .OnSuccess(id => decks.Contains(id) ? (Result<DeckId>)id : CardQueries.UnknownDeck);
+            .OnSuccess(id => decks.Contains(id) ? (Result<DeckId>)id : CardQueries.UnknownDeckError);
         var content = CardInput.ParseContent(card.Type, card.Fields);
         var tags = CardInput.ParseTags(card.Tags);
 

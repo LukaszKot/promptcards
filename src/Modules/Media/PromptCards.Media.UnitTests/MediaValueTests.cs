@@ -12,7 +12,7 @@ public class MediaValueTests
     [InlineData(31)]
     [InlineData(33)]
     public void A_hash_that_is_not_32_bytes_is_refused(int length) =>
-        Assert.Equal(Sha256Hash.WrongLength, Sha256Hash.Create(new byte[length]).Error);
+        Assert.Equal(Sha256Hash.WrongLengthError, Sha256Hash.Create(new byte[length]).Error);
 
     [Theory]
     [InlineData(1)]
@@ -23,7 +23,7 @@ public class MediaValueTests
     [InlineData(0)]
     [InlineData((5 * 1024 * 1024) + 1)]
     public void An_empty_file_or_one_over_5_MB_is_refused(long bytes) =>
-        Assert.Equal(FileSize.OutOfRange, FileSize.Create(bytes).Error);
+        Assert.Equal(FileSize.OutOfRangeError, FileSize.Create(bytes).Error);
 
     [Fact]
     public void A_type_with_a_subtype_is_accepted() => Assert.Equal("image/png", MimeType.Create("image/png").Value.Value);
@@ -33,9 +33,9 @@ public class MediaValueTests
     [InlineData("")]
     [InlineData("png")]
     public void Text_that_is_not_a_MIME_type_is_refused(string? value) =>
-        Assert.Equal(MimeType.Invalid, MimeType.Create(value).Error);
+        Assert.Equal(MimeType.InvalidError, MimeType.Create(value).Error);
 
     [Fact]
     public void A_MIME_type_that_does_not_fit_its_column_is_refused() =>
-        Assert.Equal(MimeType.Invalid, MimeType.Create("image/" + new string('a', MimeType.MaxLength)).Error);
+        Assert.Equal(MimeType.InvalidError, MimeType.Create("image/" + new string('a', MimeType.MaxLength)).Error);
 }

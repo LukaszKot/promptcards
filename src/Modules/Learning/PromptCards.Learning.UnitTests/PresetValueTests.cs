@@ -15,7 +15,7 @@ public class PresetValueTests
     public void A_daily_limit_of_0_or_more_is_accepted(int value) => Assert.Equal(value, DailyLimit.Create(value).Value.Value);
 
     [Fact]
-    public void A_negative_daily_limit_is_refused() => Assert.Equal(DailyLimit.Negative, DailyLimit.Create(-1).Error);
+    public void A_negative_daily_limit_is_refused() => Assert.Equal(DailyLimit.NegativeError, DailyLimit.Create(-1).Error);
 
     [Theory]
     [InlineData(1)]
@@ -27,7 +27,7 @@ public class PresetValueTests
     [InlineData(0)]
     [InlineData(36501)]
     public void A_maximum_interval_outside_the_range_is_refused(int value) =>
-        Assert.Equal(MaximumInterval.OutOfRange, MaximumInterval.Create(value).Error);
+        Assert.Equal(MaximumInterval.OutOfRangeError, MaximumInterval.Create(value).Error);
 
     [Theory]
     [InlineData(0)]
@@ -37,7 +37,7 @@ public class PresetValueTests
 
     [Fact]
     public void A_negative_leech_threshold_is_refused() =>
-        Assert.Equal(LeechThreshold.Negative, LeechThreshold.Create(-1).Error);
+        Assert.Equal(LeechThreshold.NegativeError, LeechThreshold.Create(-1).Error);
 
     [Theory]
     [InlineData(0.7)]
@@ -50,13 +50,13 @@ public class PresetValueTests
     [InlineData(0.98)]
     [InlineData(double.NaN)]
     public void A_desired_retention_outside_the_range_is_refused(double value) =>
-        Assert.Equal(DesiredRetention.OutOfRange, DesiredRetention.Create(value).Error);
+        Assert.Equal(DesiredRetention.OutOfRangeError, DesiredRetention.Create(value).Error);
 
     [Fact]
     public void Learning_needs_at_least_one_step()
     {
         Assert.Equal([Minute], LearningSteps.Create([Minute]).Value.Values);
-        Assert.Equal(LearningSteps.Empty, LearningSteps.Create([]).Error);
+        Assert.Equal(LearningSteps.EmptyError, LearningSteps.Create([]).Error);
     }
 
     [Fact]
@@ -66,19 +66,19 @@ public class PresetValueTests
     [MemberData(nameof(NotLongerThanZero))]
     public void A_step_that_is_not_longer_than_zero_is_refused(TimeSpan step)
     {
-        Assert.Equal(LearningSteps.NotPositive, LearningSteps.Create([Minute, step]).Error);
-        Assert.Equal(RelearningSteps.NotPositive, RelearningSteps.Create([Minute, step]).Error);
+        Assert.Equal(LearningSteps.NotPositiveError, LearningSteps.Create([Minute, step]).Error);
+        Assert.Equal(RelearningSteps.NotPositiveError, RelearningSteps.Create([Minute, step]).Error);
     }
 
     [Theory]
     [InlineData(20)]
     [InlineData(22)]
     public void FSRS_parameters_that_are_not_21_numbers_are_refused(int count) =>
-        Assert.Equal(FsrsParameters.Invalid, FsrsParameters.Create(new double[count]).Error);
+        Assert.Equal(FsrsParameters.InvalidError, FsrsParameters.Create(new double[count]).Error);
 
     [Fact]
     public void FSRS_parameters_must_be_finite() =>
-        Assert.Equal(FsrsParameters.Invalid, FsrsParameters.Create([.. Fsrs6.DefaultParameters.Take(20), double.NaN]).Error);
+        Assert.Equal(FsrsParameters.InvalidError, FsrsParameters.Create([.. Fsrs6.DefaultParameters.Take(20), double.NaN]).Error);
 
     [Fact]
     public void Lists_with_the_same_values_are_equal()

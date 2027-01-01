@@ -15,12 +15,12 @@ public class OAuthClientIdTests
     [InlineData("")]
     [InlineData("  ")]
     public void An_empty_ID_is_refused(string? value) =>
-        Assert.Equal(OAuthClientId.Empty, OAuthClientId.Create(value).Error);
+        Assert.Equal(OAuthClientId.EmptyError, OAuthClientId.Create(value).Error);
 
     [Fact]
     public void An_ID_that_does_not_fit_the_column_is_refused()
     {
         Assert.True(OAuthClientId.Create(new string('a', OAuthClientId.MaxLength)).IsSuccess);
-        Assert.Equal(OAuthClientId.TooLong, OAuthClientId.Create(new string('a', OAuthClientId.MaxLength + 1)).Error);
+        Assert.Equal(OAuthClientId.TooLongError, OAuthClientId.Create(new string('a', OAuthClientId.MaxLength + 1)).Error);
     }
 }

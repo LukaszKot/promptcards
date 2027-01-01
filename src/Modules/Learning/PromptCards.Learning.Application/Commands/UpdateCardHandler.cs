@@ -13,7 +13,7 @@ namespace PromptCards.Learning.Application.Commands;
 public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer renderer, IHtmlValidator validator, TimeProvider timeProvider)
     : ICommandHandler<UpdateCardCommand, Result<UpdateCardResult>>
 {
-    public static readonly Error Duplicate = new(
+    public static readonly Error DuplicateError = new(
         "card.duplicate", "Another card of this type already has the same first field.", ErrorType.Conflict);
 
     public async ValueTask<Result<UpdateCardResult>> Handle(UpdateCardCommand command, CancellationToken cancellationToken)
@@ -41,10 +41,10 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
     }
 
     private async Task<Result<Edit>> CheckDeckAsync(Edit edit, CancellationToken cancellationToken) =>
-        await db.Decks.AnyAsync(deck => deck.Id == edit.DeckId, cancellationToken) ? edit : CardQueries.UnknownDeck;
+        await db.Decks.AnyAsync(deck => deck.Id == edit.DeckId, cancellationToken) ? edit : CardQueries.UnknownDeckError;
 
     private async Task<Result<Edit>> CheckDuplicateAsync(Guid cardId, Edit edit, CancellationToken cancellationToken) =>
-        await db.FindDuplicateAsync(edit.Content, cardId, cancellationToken) is null ? edit : Duplicate;
+        await db.FindDuplicateAsync(edit.Content, cardId, cancellationToken) is null ? edit : DuplicateError;
 
     private async Task<Result<UpdateCardResult>> ApplyAsync(Card card, Edit edit, List<Prompt>? prompts, CancellationToken cancellationToken)
     {

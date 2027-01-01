@@ -38,7 +38,7 @@ public sealed class CardContent
                 CheckUse("Front", fields.Front, !isCloze),
                 CheckUse("Back", fields.Back, !isCloze),
                 CheckUse("Text", fields.Text, isCloze),
-                fields.AddReverse && type != CardType.BasicOptionalReverse ? Result.Failure(NotUsed("Add-Reverse")) : Result.Success(),
+                fields.AddReverse && type != CardType.BasicOptionalReverse ? Result.Failure(NotUsedError("Add-Reverse")) : Result.Success(),
                 CheckLength("Front", fields.Front),
                 CheckLength("Back", fields.Back),
                 CheckLength("Text", fields.Text),
@@ -60,14 +60,14 @@ public sealed class CardContent
 
     private static Result CheckUse(string field, string? value, bool used) =>
         string.IsNullOrWhiteSpace(value) == !used ? Result.Success()
-        : Result.Failure(used ? new Error(CodeFor(field, "required"), $"{field} is required.") : NotUsed(field));
+        : Result.Failure(used ? new Error(CodeFor(field, "required"), $"{field} is required.") : NotUsedError(field));
 
     private static Result CheckLength(string field, string? value) =>
         Encoding.UTF8.GetByteCount(value ?? "") <= MaxFieldBytes
             ? Result.Success()
             : Result.Failure(new Error(CodeFor(field, "too-long"), $"{field} must be at most 64 KB."));
 
-    private static Error NotUsed(string field) => new(CodeFor(field, "not-used"), $"{field} isn't used by this card type.");
+    private static Error NotUsedError(string field) => new(CodeFor(field, "not-used"), $"{field} isn't used by this card type.");
 
     private static string CodeFor(string field, string problem) => $"card.{field.ToLowerInvariant()}-{problem}";
 

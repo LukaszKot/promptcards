@@ -33,7 +33,7 @@ public class CardRenderingTests
     {
         var fields = new CardFields { Front = "Q", Back = new string('>', 5000) + "x" };
 
-        Assert.Equal(MarkdigRenderer.TooDeeplyNested, CardContent.Create(CardType.Basic, fields).Value.Render(Renderer, Validator).Error);
+        Assert.Equal(MarkdigRenderer.TooDeeplyNestedError, CardContent.Create(CardType.Basic, fields).Value.Render(Renderer, Validator).Error);
     }
 
     [Theory]

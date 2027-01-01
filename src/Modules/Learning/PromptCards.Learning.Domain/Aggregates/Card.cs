@@ -10,7 +10,7 @@ namespace PromptCards.Learning.Domain.Aggregates;
 
 public sealed class Card : AggregateRoot<CardId>
 {
-    public static readonly Error Changed = new("card.changed", "The card was changed after you read it.", ErrorType.Conflict);
+    public static readonly Error ChangeError = new("card.changed", "The card was changed after you read it.", ErrorType.Conflict);
 
     private readonly List<CardTag> _tags = [];
 
@@ -75,7 +75,7 @@ public sealed class Card : AggregateRoot<CardId>
     }
 
     public Result CheckNotChangedSince(DateTimeOffset? readAt) =>
-        readAt is null || readAt == UpdatedAt ? Result.Success() : Result.Failure(Changed);
+        readAt is null || readAt == UpdatedAt ? Result.Success() : Result.Failure(ChangeError);
 
     public Result<PromptChanges> CompareWith(CardContent content, IMarkdownRenderer renderer, IHtmlValidator validator) =>
         CardContent.Create(Type, Fields).OnSuccess(current => PromptChanges.Between(current, content, renderer, validator));
@@ -118,7 +118,7 @@ public sealed class Card : AggregateRoot<CardId>
         var stored = prompts.ToDictionary(prompt => prompt.Ordinal);
         if (!changes.FitStoredPrompts(stored.Keys))
         {
-            return Changed;
+            return ChangeError;
         }
 
         var resets = changes.Reset.Select(prompt => stored[prompt.Ordinal].Reset(prompt.Content, queue.Front, now)).ToArray();

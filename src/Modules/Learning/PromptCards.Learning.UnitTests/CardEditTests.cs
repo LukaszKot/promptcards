@@ -69,7 +69,7 @@ public class CardEditTests
 
         var edit = Edit(card, [prompts[0]], "{{c1::x}}");
 
-        Assert.Equal(Card.Changed, edit.Error);
+        Assert.Equal(Card.ChangeError, edit.Error);
         Assert.Equal("{{c1::a}} {{c2::b}}", card.Fields.Text);
         Assert.Equal(Reviewed, prompts[0].Schedule.ToPromptState());
     }
@@ -81,7 +81,7 @@ public class CardEditTests
 
         Assert.True(card.CheckNotChangedSince(null).IsSuccess);
         Assert.True(card.CheckNotChangedSince(card.UpdatedAt).IsSuccess);
-        Assert.Equal(Card.Changed, card.CheckNotChangedSince(Later).Error);
+        Assert.Equal(Card.ChangeError, card.CheckNotChangedSince(Later).Error);
     }
 
     [Theory]

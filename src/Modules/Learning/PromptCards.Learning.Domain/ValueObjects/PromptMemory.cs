@@ -5,10 +5,10 @@ namespace PromptCards.Learning.Domain.ValueObjects;
 
 public sealed record PromptMemory
 {
-    public static readonly Error StabilityOutOfRange = new(
+    public static readonly Error StabilityOutOfRangeError = new(
         "prompt.stability-out-of-range", $"Stability must be between {Fsrs6.MinStability} and {Fsrs6.MaxStability} days.");
 
-    public static readonly Error DifficultyOutOfRange = new(
+    public static readonly Error DifficultyOutOfRangeError = new(
         "prompt.difficulty-out-of-range", $"Difficulty must be between {Fsrs6.MinDifficulty} and {Fsrs6.MaxDifficulty}.");
 
     private PromptMemory(double stability, double difficulty)
@@ -22,7 +22,7 @@ public sealed record PromptMemory
     public double Difficulty { get; private init; }
 
     public static Result<PromptMemory> Create(double stability, double difficulty) =>
-        stability is not (>= Fsrs6.MinStability and <= Fsrs6.MaxStability) ? StabilityOutOfRange
-        : difficulty is not (>= Fsrs6.MinDifficulty and <= Fsrs6.MaxDifficulty) ? DifficultyOutOfRange
+        stability is not (>= Fsrs6.MinStability and <= Fsrs6.MaxStability) ? StabilityOutOfRangeError
+        : difficulty is not (>= Fsrs6.MinDifficulty and <= Fsrs6.MaxDifficulty) ? DifficultyOutOfRangeError
         : new PromptMemory(stability, difficulty);
 }

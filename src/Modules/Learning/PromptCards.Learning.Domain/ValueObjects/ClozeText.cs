@@ -11,10 +11,10 @@ public sealed partial class ClozeText
     public const string StartMarker = "\u2E28\uE000\u2E28";
     public const string EndMarker = "\u2E29\uE000\u2E29";
 
-    public static readonly Error NoDeletion = new("cloze.no-deletion", "A Cloze card needs at least one deletion, such as {{c1::answer}}.");
-    public static readonly Error Unclosed = new("cloze.unclosed", "A cloze deletion isn't closed. Braces inside a deletion must be in pairs, and it must end with }}.");
-    public static readonly Error Empty = new("cloze.empty", "A cloze deletion has no text.");
-    public static readonly Error NumberOutOfRange = new("cloze.number-out-of-range", "A cloze number must be between 1 and 50.");
+    public static readonly Error NoDeletionError = new("cloze.no-deletion", "A Cloze card needs at least one deletion, such as {{c1::answer}}.");
+    public static readonly Error UnclosedError = new("cloze.unclosed", "A cloze deletion isn't closed. Braces inside a deletion must be in pairs, and it must end with }}.");
+    public static readonly Error EmptyError = new("cloze.empty", "A cloze deletion has no text.");
+    public static readonly Error NumberOutOfRangeError = new("cloze.number-out-of-range", "A cloze number must be between 1 and 50.");
 
     private readonly IReadOnlyList<Part> _parts;
 
@@ -60,7 +60,7 @@ public sealed partial class ClozeText
             {
                 if (string.IsNullOrWhiteSpace(text[current.Start..(current.AnswerEnd ?? position)]))
                 {
-                    return Empty;
+                    return EmptyError;
                 }
 
                 AddLiteral();
@@ -85,9 +85,9 @@ public sealed partial class ClozeText
 
         AddLiteral();
 
-        return open.Count > 0 ? Unclosed
+        return open.Count > 0 ? UnclosedError
             : parts.OfType<Deletion>().Any() ? new ClozeText(parts)
-            : NoDeletion;
+            : NoDeletionError;
 
         bool StartsWith(string value) => text.AsSpan(position).StartsWith(value, StringComparison.Ordinal);
 
@@ -147,7 +147,7 @@ public sealed partial class ClozeText
     private static Result<PromptOrdinal> ParseNumber(string number) =>
         int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var value) && PromptOrdinal.Create(value) is { IsSuccess: true } ordinal
             ? ordinal
-            : NumberOutOfRange;
+            : NumberOutOfRangeError;
 
     [GeneratedRegex(@"\G\{\{c([0-9]+(?:,[0-9]+)*)::")]
     private static partial Regex Opening();
