@@ -44,7 +44,7 @@ public sealed partial class IntegrationEventDispatcher(
         string? payload;
         try
         {
-            payload = message.Payload ?? await FindInOutboxesAsync(messageId, cancellationToken);
+            payload = message.PayloadInOutbox ? await FindInOutboxesAsync(messageId, cancellationToken) : message.Payload;
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {

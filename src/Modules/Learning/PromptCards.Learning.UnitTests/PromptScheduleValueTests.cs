@@ -17,9 +17,9 @@ public class PromptScheduleValueTests
     [Fact]
     public void Step_indexes_and_counters_cannot_be_negative()
     {
-        Assert.Equal(StepIndex.Negative, StepIndex.Create(-1).Error);
-        Assert.Equal(ReviewCount.Negative, ReviewCount.Create(-1).Error);
-        Assert.Equal(LapseCount.Negative, LapseCount.Create(-1).Error);
+        Assert.Equal(StepIndex.NegativeError, StepIndex.Create(-1).Error);
+        Assert.Equal(ReviewCount.NegativeError, ReviewCount.Create(-1).Error);
+        Assert.Equal(LapseCount.NegativeError, LapseCount.Create(-1).Error);
     }
 
     [Theory]
@@ -32,5 +32,5 @@ public class PromptScheduleValueTests
     [InlineData(-1)]
     [InlineData(36501)]
     public void An_interval_outside_0_to_36500_days_is_refused(int value) =>
-        Assert.Equal(ScheduledDays.OutOfRange, ScheduledDays.Create(value).Error);
+        Assert.Equal(ScheduledDays.OutOfRangeError, ScheduledDays.Create(value).Error);
 }

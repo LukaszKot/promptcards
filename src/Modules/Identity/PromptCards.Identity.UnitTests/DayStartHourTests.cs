@@ -19,7 +19,7 @@ public class DayStartHourTests
         var dayStartHour = DayStartHour.Create(hour);
 
         Assert.True(dayStartHour.IsFailure);
-        Assert.Equal(DayStartHour.OutOfRange, dayStartHour.Error);
+        Assert.Equal(DayStartHour.OutOfRangeError, dayStartHour.Error);
     }
 
     [Fact]

@@ -48,7 +48,8 @@ internal sealed partial class ServiceBusConsumer(
             message.ApplicationProperties.TryGetValue(ServiceBusProperties.UserId, out var userId)
                 ? userId as string
                 : null,
-            message.ApplicationProperties.ContainsKey(ServiceBusProperties.PayloadInOutbox) ? null : message.Body.ToString());
+            message.Body.ToString(),
+            message.ApplicationProperties.ContainsKey(ServiceBusProperties.PayloadInOutbox));
 
         var outcome = await dispatcher.DispatchAsync(incoming, args.CancellationToken);
         switch (outcome)

@@ -8,17 +8,17 @@ public sealed record DeckName
 
     public static readonly DeckName Default = new("Default");
 
-    public static readonly Error Empty = new("deck.empty-name", "A deck name can't be empty.");
+    public static readonly Error EmptyError = new("deck.empty-name", "A deck name can't be empty.");
 
-    public static readonly Error TooLong = new("deck.name-too-long", $"A deck name can't be longer than {MaxLength} characters.");
+    public static readonly Error TooLongError = new("deck.name-too-long", $"A deck name can't be longer than {MaxLength} characters.");
 
     private DeckName(string value) => Value = value;
 
     public string Value { get; }
 
     public static Result<DeckName> Create(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? Empty
-        : value.Length > MaxLength ? TooLong
+        string.IsNullOrWhiteSpace(value) ? EmptyError
+        : value.Length > MaxLength ? TooLongError
         : new DeckName(value);
 
     public override string ToString() => Value;

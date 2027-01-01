@@ -13,9 +13,7 @@ namespace PromptCards.Learning.Application.Commands;
 public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer renderer, IHtmlValidator validator, TimeProvider timeProvider)
     : ICommandHandler<UpdateCardCommand, Result<UpdateCardResult>>
 {
-    public static readonly Error Changed = new("card.changed", "The card was changed after you read it.", ErrorType.Conflict);
-
-    public static readonly Error Duplicate = new(
+    public static readonly Error DuplicateError = new(
         "card.duplicate", "Another card of this type already has the same first field.", ErrorType.Conflict);
 
     public async ValueTask<Result<UpdateCardResult>> Handle(UpdateCardCommand command, CancellationToken cancellationToken)
@@ -23,9 +21,8 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
         var rendersAgain = command.Type is not null || command.Fields is not null;
         var prompts = rendersAgain ? await CardId.Create(command.Id).OnSuccessAsync(id => LoadPromptsAsync(id, cancellationToken)) : null;
         var card = await db.FindCardAsync(command.Id, cancellationToken);
-        var edit = card
-            .OnSuccess(found => (command.ExpectedUpdatedAt ?? found.UpdatedAt) == found.UpdatedAt ? card : Changed)
-            .OnSuccess(found => Parse(found, command));
+        var edit = card.OnSuccess(found =>
+            found.CheckNotChangedSince(command.ExpectedUpdatedAt).OnSuccess(() => Parse(found, command)));
         var inKnownDeck = await edit.OnSuccessAsync(value => CheckDeckAsync(value, cancellationToken));
         var unique = await inKnownDeck.OnSuccessAsync(value => CheckDuplicateAsync(command.Id, value, cancellationToken));
 
@@ -44,61 +41,34 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
     }
 
     private async Task<Result<Edit>> CheckDeckAsync(Edit edit, CancellationToken cancellationToken) =>
-        await db.Decks.AnyAsync(deck => deck.Id == edit.DeckId, cancellationToken) ? edit : CardQueries.UnknownDeck;
+        await db.Decks.AnyAsync(deck => deck.Id == edit.DeckId, cancellationToken) ? edit : CardQueries.UnknownDeckError;
 
     private async Task<Result<Edit>> CheckDuplicateAsync(Guid cardId, Edit edit, CancellationToken cancellationToken) =>
-        await db.FindDuplicateAsync(edit.Content, cardId, cancellationToken) is null ? edit : Duplicate;
+        await db.FindDuplicateAsync(edit.Content, cardId, cancellationToken) is null ? edit : DuplicateError;
 
-    private async Task<Result<UpdateCardResult>> ApplyAsync(
-        Card card, Edit edit, Dictionary<PromptOrdinal, Prompt>? prompts, CancellationToken cancellationToken)
+    private async Task<Result<UpdateCardResult>> ApplyAsync(Card card, Edit edit, List<Prompt>? prompts, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
-        var result = prompts is null
-            ? new UpdateCardResult(card.UpdatedAt, [], [], [])
-            : await ChangePromptsAsync(card, edit.Content, prompts, now, cancellationToken);
-
-        return result.OnSuccess(changed =>
+        if (prompts is null)
         {
-            card.Edit(edit.Content, edit.DeckId, edit.Tags, now);
+            card.Organise(edit.DeckId, edit.Tags, now);
+            return new UpdateCardResult(card.UpdatedAt, [], [], []);
+        }
 
-            return changed with { UpdatedAt = card.UpdatedAt };
+        var queue = await db.GetNewQueueAsync(cancellationToken);
+
+        return card.Edit(edit.Content, edit.DeckId, edit.Tags, prompts, queue, renderer, validator, now).OnSuccess(changed =>
+        {
+            db.Append(changed.ResetEvents);
+            db.Prompts.AddRange(changed.Created);
+            db.Prompts.RemoveRange(changed.Removed);
+
+            return new UpdateCardResult(card.UpdatedAt, Refer(changed.Reset), Refer(changed.Created), Refer(changed.Removed));
         });
     }
 
-    private async Task<Result<UpdateCardResult>> ChangePromptsAsync(
-        Card card, CardContent content, Dictionary<PromptOrdinal, Prompt> prompts, DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        var front = await db.GetFrontOfNewQueueAsync(cancellationToken);
-        var end = await db.GetEndOfNewQueueAsync(cancellationToken);
-
-        return CardContent.Create(card.Type, card.Fields)
-            .OnSuccess(current => PromptChanges.Between(current, content, renderer, validator))
-            .OnSuccess(changes => Matches(changes, prompts.Keys) ? changes : (Result<PromptChanges>)Changed)
-            .OnSuccess(changes =>
-            {
-                var resets = changes.Reset.Select(prompt => prompts[prompt.Ordinal].Reset(prompt.Content, front, now)).ToArray();
-                var created = changes.Created.Select(prompt => Prompt.Create(card, prompt.Ordinal, prompt.Content, end)).ToArray();
-                var removed = changes.Removed.Select(ordinal => prompts[ordinal]).ToList();
-                changes.Unchanged.ToList().ForEach(prompt => prompts[prompt.Ordinal].Refresh(prompt.Content));
-
-                return Result.Combine([.. resets, .. created]).OnSuccess(() =>
-                {
-                    var added = created.Select(prompt => prompt.Value).ToList();
-                    db.Append(resets.Select(reset => reset.Value));
-                    db.Prompts.AddRange(added);
-                    db.Prompts.RemoveRange(removed);
-
-                    return new UpdateCardResult(
-                        card.UpdatedAt, Refer(changes.Reset.Select(prompt => prompts[prompt.Ordinal])), Refer(added), Refer(removed));
-                });
-            });
-    }
-
-    private static bool Matches(PromptChanges changes, IEnumerable<PromptOrdinal> stored) =>
-        changes.Reset.Concat(changes.Unchanged).Select(prompt => prompt.Ordinal).Concat(changes.Removed).ToHashSet().SetEquals(stored);
-
-    private async Task<Result<Dictionary<PromptOrdinal, Prompt>>> LoadPromptsAsync(CardId cardId, CancellationToken cancellationToken) =>
-        await db.Prompts.Where(prompt => prompt.CardId == cardId).ToDictionaryAsync(prompt => prompt.Ordinal, cancellationToken);
+    private async Task<Result<List<Prompt>>> LoadPromptsAsync(CardId cardId, CancellationToken cancellationToken) =>
+        await db.Prompts.Where(prompt => prompt.CardId == cardId).ToListAsync(cancellationToken);
 
     private static List<PromptReference> Refer(IEnumerable<Prompt> prompts) =>
         [.. prompts.Select(prompt => new PromptReference(prompt.Id.Value, prompt.Ordinal.Value))];

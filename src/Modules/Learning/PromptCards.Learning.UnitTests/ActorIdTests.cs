@@ -15,12 +15,12 @@ public class ActorIdTests
     [InlineData("")]
     [InlineData("  ")]
     public void An_empty_ID_is_refused(string? value) =>
-        Assert.Equal(ActorId.Empty, ActorId.Create(value).Error);
+        Assert.Equal(ActorId.EmptyError, ActorId.Create(value).Error);
 
     [Fact]
     public void An_ID_that_does_not_fit_the_column_is_refused()
     {
         Assert.True(ActorId.Create(new string('a', ActorId.MaxLength)).IsSuccess);
-        Assert.Equal(ActorId.TooLong, ActorId.Create(new string('a', ActorId.MaxLength + 1)).Error);
+        Assert.Equal(ActorId.TooLongError, ActorId.Create(new string('a', ActorId.MaxLength + 1)).Error);
     }
 }

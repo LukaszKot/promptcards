@@ -8,17 +8,17 @@ public sealed record AuditedEntityType
 
     public static readonly AuditedEntityType Card = new("card");
 
-    public static readonly Error Empty = new("audit.empty-entity-type", "An audited entity type can't be empty.");
+    public static readonly Error EmptyError = new("audit.empty-entity-type", "An audited entity type can't be empty.");
 
-    public static readonly Error TooLong = new("audit.entity-type-too-long", $"An audited entity type can't be longer than {MaxLength} characters.");
+    public static readonly Error TooLongError = new("audit.entity-type-too-long", $"An audited entity type can't be longer than {MaxLength} characters.");
 
     private AuditedEntityType(string value) => Value = value;
 
     public string Value { get; }
 
     public static Result<AuditedEntityType> Create(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? Empty
-        : value.Length > MaxLength ? TooLong
+        string.IsNullOrWhiteSpace(value) ? EmptyError
+        : value.Length > MaxLength ? TooLongError
         : new AuditedEntityType(value);
 
     public override string ToString() => Value;

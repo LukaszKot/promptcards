@@ -20,7 +20,7 @@ namespace PromptCards.Learning.Infrastructure.Html;
 
 public sealed partial class MarkdigRenderer : IMarkdownRenderer
 {
-    public static readonly Error TooDeeplyNested = new("markdown.too-deeply-nested", "The Markdown is nested too deeply.");
+    public static readonly Error TooDeeplyNestedError = new("markdown.too-deeply-nested", "The Markdown is nested too deeply.");
 
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .DisableHtml()
@@ -43,7 +43,7 @@ public sealed partial class MarkdigRenderer : IMarkdownRenderer
         }
         catch (ArgumentException)
         {
-            return TooDeeplyNested;
+            return TooDeeplyNestedError;
         }
 
         using var sanitized = Sanitizer.SanitizeDom(html);

@@ -52,7 +52,7 @@ public class ClozeTextTests
     [InlineData("")]
     [InlineData("No deletion")]
     [InlineData("{{c::x}} {{c1:x}} {c1::x} {{C1::x}}")]
-    public void Text_without_a_deletion_is_refused(string text) => Assert.Equal(ClozeText.NoDeletion, ClozeText.Parse(text).Error);
+    public void Text_without_a_deletion_is_refused(string text) => Assert.Equal(ClozeText.NoDeletionError, ClozeText.Parse(text).Error);
 
     [Theory]
     [InlineData("{{c1::a")]
@@ -60,21 +60,21 @@ public class ClozeTextTests
     [InlineData("{{c1::a}} {{c2::b")]
     [InlineData("{{c1::if (x) {}}")]
     [InlineData("{{c1::a {{c2::b}}")]
-    public void An_unclosed_deletion_is_refused(string text) => Assert.Equal(ClozeText.Unclosed, ClozeText.Parse(text).Error);
+    public void An_unclosed_deletion_is_refused(string text) => Assert.Equal(ClozeText.UnclosedError, ClozeText.Parse(text).Error);
 
     [Theory]
     [InlineData("{{c1::}}")]
     [InlineData("{{c1:: \n }}")]
     [InlineData("{{c1::::hint}}")]
     [InlineData("{{c2::a {{c1::}}}}")]
-    public void An_empty_deletion_is_refused(string text) => Assert.Equal(ClozeText.Empty, ClozeText.Parse(text).Error);
+    public void An_empty_deletion_is_refused(string text) => Assert.Equal(ClozeText.EmptyError, ClozeText.Parse(text).Error);
 
     [Theory]
     [InlineData("{{c0::a}}")]
     [InlineData("{{c51::a}}")]
     [InlineData("{{c1,51::a}}")]
     [InlineData("{{c99999999999999999999::a}}")]
-    public void A_number_outside_1_to_50_is_refused(string text) => Assert.Equal(ClozeText.NumberOutOfRange, ClozeText.Parse(text).Error);
+    public void A_number_outside_1_to_50_is_refused(string text) => Assert.Equal(ClozeText.NumberOutOfRangeError, ClozeText.Parse(text).Error);
 
     [Fact]
     public void Deep_nesting_is_parsed()

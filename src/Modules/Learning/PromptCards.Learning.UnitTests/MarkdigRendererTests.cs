@@ -113,7 +113,7 @@ public class MarkdigRendererTests
 
     [Fact]
     public void Markdown_nested_too_deeply_is_refused() =>
-        Assert.Equal(MarkdigRenderer.TooDeeplyNested, _renderer.Render(new string('>', 5000) + "x").Error);
+        Assert.Equal(MarkdigRenderer.TooDeeplyNestedError, _renderer.Render(new string('>', 5000) + "x").Error);
 
     [Fact]
     public void Random_Markdown_renders_as_valid_HTML()
