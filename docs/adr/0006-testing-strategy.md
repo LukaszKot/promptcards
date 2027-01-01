@@ -64,7 +64,7 @@ Testcontainers starts and stops everything, so `dotnet test` needs only Docker.
 Everything runs end to end, the way a user sees it:
 
 - **Web:** Playwright against the full stack in Docker (SQL Server, `migrate`, the API image) and the built web app.
-- **How the web tests run** *(amendment proposed by PA-554)*:
+- **How the web tests run** *(amended by PA-554)*:
   - They're in `web/full-stack`. Testcontainers for Node starts the same containers as `PromptCards.IntegrationTests`, including the Service Bus emulator and Azurite, so they need only Docker.
   - Playwright answers the Entra requests, as in the smoke test, but the access token comes from `mock-oauth2-server`. The API validates its signature, issuer, audience and scope. A real redirect to the mock was rejected: MSAL accepts only `https` authorities and asks `login.microsoftonline.com` about unknown hosts, so it would need certificates and a fake answer anyway.
   - Each test signs in as a new user, so tests share one stack without sharing data.
