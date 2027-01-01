@@ -98,13 +98,18 @@ public class CreateCardsTests(ApiFixture fixture)
     }
 
     [Fact]
-    public async Task A_missing_card_in_a_batch_is_invalid()
+    public async Task A_batch_with_a_null_in_a_list_is_refused_and_saves_nothing()
     {
         using var api = await CardsApi.ForAsync(fixture, ApiFixture.Annie);
+        var front = CardsApi.Unique("Q");
+        var card = api.Card("basic", new { front, back = "A" });
+        var cardWithNullTag = api.Card("basic", new { front = CardsApi.Unique("Q"), back = "A" }, "net", null!);
 
-        var results = await api.CreateAsync(null!, api.Card("basic", new { front = CardsApi.Unique("Q"), back = "A" }));
+        var nullCard = await api.Client.PostAsJsonAsync("/api/cards", new { cards = new[] { card, null } }, TestContext.Current.CancellationToken);
+        var nullTag = await api.Client.PostAsJsonAsync("/api/cards", new { cards = new[] { card, cardWithNullTag } }, TestContext.Current.CancellationToken);
 
-        Assert.Equal(["invalid", "created"], results.Select(result => result.Status));
+        Assert.Equal([HttpStatusCode.BadRequest, HttpStatusCode.BadRequest], [nullCard.StatusCode, nullTag.StatusCode]);
+        Assert.Equal(0, await api.CountAsync("Cards", "JSON_VALUE(FieldsJson, '$.Front') = @front", ("@front", front)));
     }
 
     [Fact]

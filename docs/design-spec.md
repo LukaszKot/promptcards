@@ -550,7 +550,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | Trash, Activity | `GET /api/trash`, `POST /api/trash/restore`, `DELETE /api/trash/{id}`, `GET /api/activity` |
 | MCP clients | `GET /api/mcp-clients`, `DELETE /api/mcp-clients/{id}` |
 
-**Errors** are problem details with a `code`: 400 for invalid input, 404 for something that doesn't exist, is in Trash or belongs to another user, and 409 when something else changed the data first. A request whose JSON can't be read as the expected shape gets a 400 without a code. A reference inside a request, such as an unknown `deckId`, is invalid input, so it gives 400.
+**Errors** are problem details with a `code`: 400 for invalid input, 404 for something that doesn't exist, is in Trash or belongs to another user, and 409 when something else changed the data first. A request whose JSON can't be read as the expected shape, including a null inside a list, gets a 400 without a code. A reference inside a request, such as an unknown `deckId`, is invalid input, so it gives 400.
 
 **Cards:**
 - **Create** takes 1–100 cards and answers 200 with one result per card, in the same order: `created` (card id, prompt ids and ordinals), `duplicate` (the existing card's id) or `invalid` (a code and message).
