@@ -19,7 +19,9 @@ export default function PresetUsage({
 
   if (users.length === 0) {
     return (
-      <Typography color="text.secondary">No deck uses this preset.</Typography>
+      <Typography sx={{ color: 'text.secondary' }}>
+        No deck uses this preset.
+      </Typography>
     )
   }
   return (
@@ -41,7 +43,7 @@ export default function PresetUsage({
         ))}
       </Box>
       {users.length > 1 && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Changes apply to all of them.
         </Typography>
       )}

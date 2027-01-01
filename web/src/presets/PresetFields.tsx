@@ -127,7 +127,7 @@ export default function PresetFields({
       <Group title="Order">
         {choice('newMix', 'New prompts', mixes)}
         {choice('interdayLearningMix', 'Interday learning', mixes)}
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           New prompts come in the order their cards were created. Reviews come
           by due date, then at random.
         </Typography>

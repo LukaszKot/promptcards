@@ -69,7 +69,11 @@ type CountProps = { label: string; count: number; color: string }
 function Count({ label, count, color }: CountProps) {
   return (
     <div>
-      <Typography component="dt" variant="body2" color="text.secondary">
+      <Typography
+        component="dt"
+        variant="body2"
+        sx={{ color: 'text.secondary' }}
+      >
         {label}
       </Typography>
       <Typography

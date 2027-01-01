@@ -33,7 +33,9 @@ test('a nested deck follows the limits of its new preset', async ({
   )
   await page.getByRole('textbox', { name: 'New prompts per day' }).fill('1')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await expect(
+    page.getByRole('button', { name: 'Discard changes' }),
+  ).toBeHidden()
 
   await page.goto('/decks')
   await expectNew(page, 'Languages', 1)

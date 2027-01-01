@@ -20,7 +20,7 @@ export default function PresetsSetting() {
       <Typography component="h2" sx={{ fontWeight: 600 }}>
         Presets
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         Scheduling options shared by decks.
       </Typography>
       {error && <Alert severity="error">{error.message}</Alert>}

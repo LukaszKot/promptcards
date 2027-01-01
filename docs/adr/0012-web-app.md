@@ -26,6 +26,8 @@ Tempo answered most of the tooling questions in its ADR-0007 and ADR-0008. This 
 | Screen | Path |
 |---|---|
 | Decks | `/decks`, and `/` redirects there |
+| Deck overview, Deck options *(amendment proposed by PA-236)* | `/decks/:deckId`, `/decks/:deckId/options` |
+| Preset *(amendment proposed by PA-236)* | `/presets/:presetId` |
 | Study | `/decks/:deckId/study` |
 | Add, Edit | `/cards/new`, `/cards/:cardId/edit` |
 | Browse, Stats, Activity, Trash, Settings | `/browse`, `/stats`, `/activity`, `/trash`, `/settings` |
@@ -38,6 +40,12 @@ Tempo answered most of the tooling questions in its ADR-0007 and ADR-0008. This 
 - The document is committed as `openapi/v1.json`, for the web and iOS clients. An integration test fails when it differs from what the API image serves.
 - `openapi-typescript` generates `web/src/api/schema.d.ts` from it, and `openapi-fetch` is the runtime client. The web workflow generates the file again and fails if it changes.
 - The generator has its own package, `web/codegen`, with TypeScript 5. It uses the compiler's JavaScript API, which TypeScript 7 no longer has.
+
+### Server data *(amendment proposed by PA-236)*
+
+- **TanStack Query** loads and caches API data, as in Meal Math. Several screens show the same decks and presets, and a write has to refresh all of them.
+- Each signed-in account has its own cache, in memory only.
+- Failed reads are retried up to three times, except when the API refused them (4xx) or the user has to sign in. Writes aren't retried.
 
 ### Sign-in
 
