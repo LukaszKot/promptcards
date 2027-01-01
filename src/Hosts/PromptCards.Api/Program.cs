@@ -40,6 +40,7 @@ builder.Services.AddMediator((MediatorOptions options) =>
     options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
 });
 builder.Services.AddHealthChecks();
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddPromptCardsDataProtection(builder.Configuration);
 builder.Services.AddPromptCardsMessaging(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
@@ -65,6 +66,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 var app = builder.Build();
 
+app.UseResponseCompression();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

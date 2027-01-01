@@ -10,13 +10,13 @@ namespace PromptCards.Learning.Application;
 public sealed class StudyQueueLoader(ILearningDbContext db, IStudyDaySettingsProvider settingsProvider, TimeProvider timeProvider)
 {
     public async Task<StudyQueues> LoadAsync(
-        DeckTree tree, IReadOnlyDictionary<PresetId, Preset> presets, CancellationToken cancellationToken)
+        DeckTree tree, IReadOnlyDictionary<PresetId, Preset> presets, int days, CancellationToken cancellationToken)
     {
         var settings = await settingsProvider.GetAsync(cancellationToken);
         var calendar = new StudyCalendar(TimeZoneInfo.FindSystemTimeZoneById(settings.TimeZone), settings.DayStartHour);
         var now = timeProvider.GetUtcNow();
         var today = calendar.StudyDay(now);
-        var candidates = await LoadCandidatesAsync(now, calendar.DayStart(today.AddDays(1)), cancellationToken);
+        var candidates = await LoadCandidatesAsync(calendar.DayStart(today.AddDays(days)), cancellationToken);
         var answered = await LoadAnsweredAsync(calendar.DayStart(today), cancellationToken);
         var decks = tree.InOrder().Select(deck => new QueueDeck(
             deck.Id.Value,
@@ -28,13 +28,12 @@ public sealed class StudyQueueLoader(ILearningDbContext db, IStudyDaySettingsPro
         return new StudyQueues(tree, decks, candidates, now, calendar);
     }
 
-    private async Task<List<QueueCandidate>> LoadCandidatesAsync(
-        DateTimeOffset now, DateTimeOffset tomorrow, CancellationToken cancellationToken)
+    private async Task<List<QueueCandidate>> LoadCandidatesAsync(DateTimeOffset end, CancellationToken cancellationToken)
     {
         var prompts = await db.Prompts.AsNoTracking()
-            .Where(prompt => !prompt.Overrides.Suspended && (prompt.Overrides.BuriedUntil == null || prompt.Overrides.BuriedUntil <= now))
-            .Where(prompt => prompt.Schedule.State == PromptPhase.New || prompt.Schedule.DueAt < tomorrow)
-            .Select(prompt => new { prompt.Id, prompt.CardId, prompt.Card.DeckId, prompt.Ordinal, prompt.Schedule })
+            .Where(prompt => !prompt.Overrides.Suspended && (prompt.Overrides.BuriedUntil == null || prompt.Overrides.BuriedUntil < end))
+            .Where(prompt => prompt.Schedule.State == PromptPhase.New || prompt.Schedule.DueAt < end)
+            .Select(prompt => new { prompt.Id, prompt.CardId, prompt.Card.DeckId, prompt.Ordinal, prompt.Schedule, prompt.Overrides.BuriedUntil })
             .ToListAsync(cancellationToken);
 
         return
@@ -47,7 +46,7 @@ public sealed class StudyQueueLoader(ILearningDbContext db, IStudyDaySettingsPro
                 prompt.Schedule.NewPosition?.Value,
                 prompt.Schedule.ToPromptState(),
                 Suspended: false,
-                BuriedUntil: null,
+                prompt.BuriedUntil,
                 Trashed: false)),
         ];
     }

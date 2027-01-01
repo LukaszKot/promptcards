@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../Identity/PromptCards.Identity.Contracts/PromptCards.Identity.Contracts.csproj" />
+    <ProjectReference Include="../../Media/PromptCards.Media.Contracts/PromptCards.Media.Contracts.csproj" />
     <ProjectReference Include="../PromptCards.Learning.Domain/PromptCards.Learning.Domain.csproj" />
     <ProjectReference Include="../PromptCards.Learning.Contracts/PromptCards.Learning.Contracts.csproj" />
   </ItemGroup>

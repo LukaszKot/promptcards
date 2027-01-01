@@ -33,6 +33,7 @@ public static class LearningModule
         services.AddSingleton<IHtmlValidator, AngleSharpHtmlValidator>();
         services.AddSingleton<IMarkdownRenderer, MarkdigRenderer>();
         services.AddScoped<StudyQueueLoader>();
+        services.AddScoped<DueScheduleLoader>();
         services.AddIntegrationEventHandler<UserCreatedEvent, CreateDefaultDeckAndPreset, LearningDbContext>();
         services.AddIntegrationEventHandler<CardCreatedEvent, WriteCardAudit, LearningDbContext>();
         services.AddIntegrationEventHandler<CardUpdatedEvent, WriteCardAudit, LearningDbContext>();

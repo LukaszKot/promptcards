@@ -459,6 +459,55 @@ public class QueueBuilderTests
         Assert.Equal(1, queue.Counts.Learning);
     }
 
+    [Fact]
+    public void Each_day_adds_its_own_batch_within_the_limits_to_the_days_before()
+    {
+        var days = BuildDays(
+            3,
+            [Deck(Options with { NewPerDay = 2, ReviewsPerDay = 3 })],
+            [.. Many(5, i => New(i)), Review(10), Review(11, overdueDays: -1), Review(12, overdueDays: -2), Review(13, overdueDays: -3)]);
+
+        Assert.Equal([Today, Today.AddDays(1), Today.AddDays(2)], days.Select(day => day.StudyDay));
+        Assert.Equal([Now, DayStart(1), DayStart(2)], days.Select(day => day.StartsAt));
+        Assert.Equal(Prompts([10, 1, 2]), Prompts(days[0].Queue.Main));
+        Assert.Equal(Prompts([10, 1, 2, 11, 3, 4]), Prompts(days[1].Queue.Main));
+        Assert.Equal(Prompts([10, 1, 2, 11, 3, 4, 12, 5]), Prompts(days[2].Queue.Main));
+        Assert.Equal([new(2, 0, 1), new(4, 0, 2), new(5, 0, 3)], days.Select(day => day.Queue.Counts));
+    }
+
+    [Fact]
+    public void Work_done_today_lowers_only_todays_limits()
+    {
+        var days = BuildDays(2, [Deck(Options with { NewPerDay = 2 }, newDone: 2)], Many(5, i => New(i)));
+
+        Assert.Equal([0, 2], days.Select(day => day.Queue.Counts.New));
+    }
+
+    [Fact]
+    public void Siblings_and_buried_prompts_join_the_next_days_batch()
+    {
+        var days = BuildDays(2, [Deck()], [New(1, card: 1), New(2, card: 1), New(3) with { BuriedUntil = DayStart(1) }]);
+
+        Assert.Equal(Prompts([1]), Prompts(days[0].Queue.Main));
+        Assert.Equal(Prompts([1, 2, 3]), Prompts(days[1].Queue.Main));
+    }
+
+    [Fact]
+    public void Later_days_keep_intraday_learning_by_due_time_and_count_all_of_it()
+    {
+        var days = BuildDays(
+            2, [Deck()], [Intraday(1, 60), Intraday(2, 5) with { BuriedUntil = DayStart(1) }, Interday(3, overdueDays: -1)]);
+
+        Assert.Equal(Prompts([1]), Prompts(days[0].Queue.IntradayLearning));
+        Assert.Equal(0, days[0].Queue.Counts.Learning);
+        Assert.Equal(Prompts([2, 1]), Prompts(days[1].Queue.IntradayLearning));
+        Assert.Equal(Prompts([3]), Prompts(days[1].Queue.Main));
+        Assert.Equal(3, days[1].Queue.Counts.Learning);
+    }
+
+    private static IReadOnlyList<DayQueue> BuildDays(int days, QueueDeck[] decks, QueueCandidate[] candidates) =>
+        QueueBuilder.BuildDays(Root, decks, candidates, Now, Calendar, days);
+
     private static StudyQueue Build(QueueDeck[] decks, QueueCandidate[] candidates) =>
         QueueBuilder.Build(Root, decks, candidates, Now, Calendar);
 

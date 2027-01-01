@@ -81,6 +81,47 @@ public static class QueueBuilder
         }
     }
 
+    public static IReadOnlyList<DayQueue> BuildDays(
+        Guid studiedDeckId,
+        IReadOnlyCollection<QueueDeck> decks,
+        IReadOnlyCollection<QueueCandidate> candidates,
+        DateTimeOffset now,
+        StudyCalendar calendar,
+        int days)
+    {
+        var today = calendar.StudyDay(now);
+        var withNothingDone = decks.Select(deck => deck with { NewDone = 0, ReviewsDone = 0 }).ToList();
+        var built = new List<DayQueue> { new(today, now, Build(studiedDeckId, decks, candidates, now, calendar)) };
+
+        while (built.Count < days)
+        {
+            var earlier = built[^1].Queue;
+            var taken = earlier.All.Select(c => c.PromptId).ToHashSet();
+            var day = today.AddDays(built.Count);
+            var start = calendar.DayStart(day);
+            var batch = Build(studiedDeckId, withNothingDone, candidates.Where(c => !taken.Contains(c.PromptId)), start, calendar);
+            built.Add(new(day, start, Append(earlier, batch, start)));
+        }
+
+        return built;
+    }
+
+    private static StudyQueue Append(StudyQueue earlier, StudyQueue batch, DateTimeOffset now)
+    {
+        var main = earlier.Main.Concat(batch.Main).ToList();
+        var intraday = earlier.IntradayLearning.Concat(batch.IntradayLearning)
+            .OrderBy(c => c.State.DueAt)
+            .ThenBy(c => c.PromptId)
+            .ToList();
+        var interday = main.Count(c => c.State.State is PromptPhase.Learning or PromptPhase.Relearning);
+        var dueIntraday = intraday.Count(c => c.State.DueAt <= now + LearnAheadLimit);
+
+        return new(
+            main,
+            intraday,
+            new(earlier.Counts.New + batch.Counts.New, interday + dueIntraday, earlier.Counts.Review + batch.Counts.Review));
+    }
+
     private static List<QueueCandidate> Mix(List<QueueCandidate> main, List<QueueCandidate> added, QueueMix mix) =>
         mix switch
         {
