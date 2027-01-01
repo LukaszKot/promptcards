@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:card-renderer": "vite build -c vite.card-renderer.config.ts",
     "lint": "oxlint --deny-warnings",
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate:api": "npm --prefix codegen ci && npm --prefix codegen run generate",
     "e2e": "playwright test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:cards": "npm run build:card-renderer && playwright test -c card-snapshots/playwright.config.ts"
   },
   "engines": {
     "node": ">=24"
@@ -24,6 +26,8 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.8",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

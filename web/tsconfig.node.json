@@ -15,5 +15,13 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
+  "include": [
+    "vite.config.ts",
+    "vite.card-renderer.config.ts",
+    "css-targets.ts",
+    "playwright.config.ts",
+    "e2e",
+    "card-snapshots",
+    "src/card-renderer/global.d.ts"
+  ]
 }

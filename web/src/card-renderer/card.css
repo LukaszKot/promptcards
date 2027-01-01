@@ -1,0 +1,5 @@
+@import 'katex/dist/katex.min.css';
+
+.card-content {
+  color: light-dark(#1f2328, #e6e8eb);
+}

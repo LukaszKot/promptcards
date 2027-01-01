@@ -6,12 +6,14 @@ on:
     paths:
       - "web/**"
       - "openapi/**"
+      - "src/Modules/Learning/PromptCards.Learning.UnitTests/Golden/**"
       - ".github/workflows/web.yml"
   push:
     branches: [main]
     paths:
       - "web/**"
       - "openapi/**"
+      - "src/Modules/Learning/PromptCards.Learning.UnitTests/Golden/**"
       - ".github/workflows/web.yml"
 
 permissions:
@@ -73,8 +75,33 @@ jobs:
           path: web/playwright-report
           retention-days: 7
 
+  card-renderer:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install
+        run: npm ci
+
+      - name: Card snapshots
+        run: npm run test:cards
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: card-renderer-report
+          path: web/playwright-report
+          retention-days: 7
+
   deploy:
-    needs: build-test
+    needs: [build-test, card-renderer]
     if: >-
       github.event_name == 'push' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&

@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { cssTarget } from './css-targets.ts'
 
 export default defineConfig({
   plugins: [
@@ -29,6 +30,7 @@ export default defineConfig({
       },
     }),
   ],
+  build: { cssTarget },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
