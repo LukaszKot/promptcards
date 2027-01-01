@@ -71,7 +71,7 @@ az identity show -g rg-promptcards -n id-promptcards-jobs --query clientId -o ts
 
 Both jobs run the Jobs image under the `id-promptcards-jobs` identity. The API runs under `id-promptcards-api`.
 
-The API gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-promptcards-api`. It also gets `Authentication__Authority` and `Authentication__Audience` (`promptcards-api`'s client ID), so it accepts only tokens issued for it, and the CORS origins: the Static Web App's and `http://localhost:5173`. `DataProtection__BlobUri`, `DataProtection__KeyIdentifier` and `DataProtection__ClientId` tell it where to keep its Data Protection key ring, which key wraps it, and which identity to use. Without `DataProtection__BlobUri`, as in local runs and tests, the keys aren't persisted there.
+The API gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-promptcards-api`. It also gets `Authentication__Authority` and `Authentication__Audience` (`promptcards-api`'s client ID), so it accepts only tokens issued for it, and the CORS origins: the Static Web App's and `http://localhost:5173`. `DataProtection__BlobUri`, `DataProtection__KeyIdentifier` and `DataProtection__ClientId` tell it where to keep its Data Protection key ring, which key wraps it, and which identity to use. Without `DataProtection__BlobUri`, as in local runs and tests, the keys aren't persisted there. `Media__ContainerUri` and `Media__ClientId` tell it where media is stored and which identity to use. The nightly job gets the same two, with its own identity.
 
 It has two scale rules (ADR-0007):
 
@@ -157,6 +157,8 @@ Each person uses either Apple or email, not both. Adding an Apple identity to an
 `storage.tf` creates `stpromptcards<suffix>` with two private containers: `media` (PA-231), and `data-protection`, which holds the key ring in `keys.xml`.
 
 - **No account keys.** Shared key authorization is off, so the only SAS links that work are user-delegation ones. For that, `id-promptcards-api` has Storage Blob Delegator on the account, and Storage Blob Data Contributor on each container. The provider still stores the account keys in Terraform state, an accepted exception (spec §9.4). Never output them.
+- **Jobs** has Storage Blob Data Contributor on `media` only, because the nightly job deletes unused media (ADR-0013).
+- **CORS** allows `GET` from any origin. After the API's redirect to a signed URL, browsers send `Origin: null`, so a list of sites can't work. Every read still needs a signature.
 - **Provider settings.** `storage_use_azuread = true` and `data_plane_available = false`, because the provider's default storage calls use an account key.
 - **Soft delete** keeps deleted blobs and containers for 7 days.
 

@@ -19,6 +19,7 @@ Tempo (ADR-0014), TaskHive (ADR-0008) and Meal Math (ADR-0004) dispatch commands
 - **Messages** are records in the module's Contracts project and carry primitives, for example `ChangeTimeZoneCommand` and `GetMeQuery`.
 - **Handlers** live in the module's Application project under `Commands/` and `Queries/`. They're public, because the source generator runs in the API host and must see them.
 - **Controllers and filters send messages through `ISender`.** An architecture test fails if a controller depends on anything in a module except its Contracts.
+- **Handlers never send through Mediator** *(Amended by PA-231)*. Only hosts do. A handler reads its own module's data with LINQ. For another module's data it calls a provider, an interface in that module's Contracts such as `IReferencedMediaProvider`, implemented in its Application project as in TaskHive. An architecture test fails if a module uses `ISender`, `IMediator` or `IPublisher`.
 - **Expected failures** are returned as a `Result`, which the message declares as its response. Exceptions are for bugs and infrastructure faults.
 - **An error has a type** *(Amended by PA-234)*: `Validation` (the default), `NotFound` or `Conflict`, as in TaskHive and Meal Math. Controllers turn it into 400, 404 or 409.
 - **Value objects** check their own rules in a `Create` factory that returns `Result<T>`, as in Tempo. `IanaTimeZone` and `DayStartHour` are the first.

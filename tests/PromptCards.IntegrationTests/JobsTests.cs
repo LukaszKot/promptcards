@@ -41,9 +41,10 @@ public class JobsTests(SqlServerFixture fixture) : IClassFixture<SqlServerFixtur
     }
 
     [Fact]
-    public async Task Nightly_exits_zero()
+    public async Task Nightly_exits_zero_when_there_is_nothing_to_clean_up()
     {
         await CreateDatabaseAsync("nightly");
+        Assert.Equal(0, await RunJobsAsync("migrate", fixture.NetworkConnectionString("nightly")));
 
         Assert.Equal(0, await RunJobsAsync("nightly", fixture.NetworkConnectionString("nightly")));
     }

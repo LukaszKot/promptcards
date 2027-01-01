@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -62,13 +60,7 @@ public static class TestRows
         user, deck, CardContent.Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }).Value, [], [Tag.Create("net::dns").Value], CardSource.Ui, new NewPosition(1), Now).Value.Card;
 
     public static MediaFile Media(UserId user) =>
-        MediaFile.Create(
-        user,
-        Sha256Hash.Create(SHA256.HashData("image"u8)).Value,
-        MimeType.Create("image/png").Value,
-        FileSize.Create(5).Value,
-        BlobPath.Create("blob").Value,
-        Now);
+        MediaFile.Create(user, ImageContent.Create("GIF89a"u8.ToArray()).Value, Now);
 
     public static ReviewEvent Answer(Prompt prompt, Guid clientEventId)
     {

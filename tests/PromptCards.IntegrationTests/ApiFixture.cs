@@ -3,12 +3,15 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using Azure.Storage.Blobs;
+
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Images;
 
 using Microsoft.Data.SqlClient;
 
+using Testcontainers.Azurite;
 using Testcontainers.MsSql;
 using Testcontainers.ServiceBus;
 
@@ -27,18 +30,28 @@ public sealed class ApiFixture : IAsyncLifetime
     public static readonly TestUser Annie = new(Guid.NewGuid(), "Annie Easley");
     public static readonly TestUser Mary = new(Guid.NewGuid(), "Mary Jackson");
 
-    private static readonly TestUser[] Users = [Ada, Grace, Katherine, Margaret, Dorothy, Annie, Mary];
+    public static readonly TestUser Radia = new(Guid.NewGuid(), "Radia Perlman");
+    public static readonly TestUser Barbara = new(Guid.NewGuid(), "Barbara Liskov");
+    public static readonly TestUser Frances = new(Guid.NewGuid(), "Frances Allen");
+
+    private static readonly TestUser[] Users = [Ada, Grace, Katherine, Margaret, Dorothy, Annie, Mary, Radia, Barbara, Frances];
 
     private const string Database = "promptcards";
     private const string Audience = "promptcards-api-test";
     private const string ServiceBusAlias = "servicebus";
     private const string IssuerAlias = "issuer";
+    private const string AzuriteAlias = "azurite";
     private const int IssuerPort = 8080;
     private const int ApiPort = 8080;
+
+    private const string MediaConnectionString =
+        $"DefaultEndpointsProtocol=http;AccountName={AzuriteBuilder.AccountName};AccountKey={AzuriteBuilder.AccountKey};"
+        + $"BlobEndpoint=http://{AzuriteAlias}:10000/{AzuriteBuilder.AccountName}";
 
     private readonly SqlServerFixture _sqlServer = new();
     private readonly ServiceBusContainer _serviceBus;
     private readonly IContainer _issuer;
+    private readonly AzuriteContainer _azurite;
     private readonly IFutureDockerImage _apiImage;
     private IContainer? _api;
 
@@ -58,6 +71,11 @@ public sealed class ApiFixture : IAsyncLifetime
             .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =>
                 r.ForPort(IssuerPort).ForPath("/default/.well-known/openid-configuration")))
             .Build();
+        _azurite = new AzuriteBuilder("mcr.microsoft.com/azure-storage/azurite:3.35.0")
+            .WithCommand("--skipApiVersionCheck")
+            .WithNetwork(_sqlServer.Network)
+            .WithNetworkAliases(AzuriteAlias)
+            .Build();
         _apiImage = new ImageFromDockerfileBuilder()
             .WithDockerfileDirectory(CommonDirectoryPath.GetGitDirectory(), string.Empty)
             .WithDockerfile("src/Hosts/PromptCards.Api/Dockerfile")
@@ -69,8 +87,12 @@ public sealed class ApiFixture : IAsyncLifetime
     public string DatabaseConnectionString =>
         new SqlConnectionStringBuilder(_sqlServer.ConnectionString) { InitialCatalog = Database }.ConnectionString;
 
+    public Uri BlobEndpoint => new(_azurite.GetBlobEndpoint());
+
+    public BlobContainerClient MediaContainer => new(_azurite.GetConnectionString(), "media");
+
     public HttpClient CreateClient() =>
-        new() { BaseAddress = new Uri($"http://{_api!.Hostname}:{_api.GetMappedPublicPort(ApiPort)}") };
+        new(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri($"http://{_api!.Hostname}:{_api.GetMappedPublicPort(ApiPort)}") };
 
     public async Task<HttpClient> CreateClientAsync(TestUser user)
     {
@@ -111,11 +133,27 @@ public sealed class ApiFixture : IAsyncLifetime
         return stdout;
     }
 
+    public async Task RunNightlyAsync()
+    {
+        await using var nightly = new ContainerBuilder(_sqlServer.JobsImage)
+            .WithNetwork(_sqlServer.Network)
+            .WithCommand("nightly")
+            .WithEnvironment("ConnectionStrings__PromptCards", _sqlServer.NetworkConnectionString(Database))
+            .WithEnvironment("Media__ConnectionString", MediaConnectionString)
+            .Build();
+        await nightly.StartAsync(TestContext.Current.CancellationToken);
+        var exitCode = await nightly.GetExitCodeAsync(TestContext.Current.CancellationToken);
+        var (stdout, stderr) = await nightly.GetLogsAsync(ct: TestContext.Current.CancellationToken);
+
+        Assert.True(exitCode == 0, $"{stdout}\n{stderr}");
+    }
+
     public async ValueTask InitializeAsync()
     {
         var createApiImage = _apiImage.CreateAsync();
         await _sqlServer.InitializeAsync();
-        await Task.WhenAll(_serviceBus.StartAsync(), _issuer.StartAsync(), createApiImage, MigrateAsync());
+        await Task.WhenAll(_serviceBus.StartAsync(), _issuer.StartAsync(), _azurite.StartAsync(), createApiImage, MigrateAsync());
+        await MediaContainer.CreateAsync();
 
         _api = new ContainerBuilder(_apiImage)
             .WithNetwork(_sqlServer.Network)
@@ -129,6 +167,7 @@ public sealed class ApiFixture : IAsyncLifetime
                 "ServiceBus__ConnectionString",
                 $"Endpoint=sb://{ServiceBusAlias};SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;")
             .WithEnvironment("ServiceBus__QueueName", QueueName)
+            .WithEnvironment("Media__ConnectionString", MediaConnectionString)
             .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =>
                 r.ForPort(ApiPort).ForPath("/health")))
             .Build();
@@ -142,6 +181,7 @@ public sealed class ApiFixture : IAsyncLifetime
             await _api.DisposeAsync();
         }
 
+        await _azurite.DisposeAsync();
         await _issuer.DisposeAsync();
         await _serviceBus.DisposeAsync();
         await _apiImage.DisposeAsync();
