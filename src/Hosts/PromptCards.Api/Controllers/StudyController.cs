@@ -43,13 +43,7 @@ public sealed class StudyController(ISender sender) : ControllerBase
         var results = new List<AnswerPromptResult>();
         foreach (var answer in answers)
         {
-            var result = await sender.Send(answer, cancellationToken);
-            if (result.IsFailure)
-            {
-                return this.Refused(result.Error);
-            }
-
-            results.Add(result.Value);
+            results.Add(await sender.Send(answer, cancellationToken));
         }
 
         return results;

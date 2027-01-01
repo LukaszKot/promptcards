@@ -366,7 +366,7 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
 ```
 
 - **One at a time:** answers are applied in the order sent, each in its own transaction. If one fails because something else changed the same data (409), those before it stay applied. The client sends the batch again, and they come back as `duplicate`.
-- **Invalid:** an answer with a missing or impossible value, such as an unknown rating, isn't stored, and `error` says why. The others are still applied, so one bad answer can't block an outbox.
+- **Invalid:** an answer with a missing or impossible value, such as an unknown rating, or one that would give an impossible schedule, changes nothing, and `error` says why. The others are still applied, so one bad answer can't block an outbox.
 - **Fresh outcomes** come with an applied answer only while the prompt stays in today's session: in intraday learning and not suspended. They assume the next answer comes when the prompt falls due.
 
 - **Online:** the client posts each answer straight away. The response carries fresh outcomes for that prompt, so labels are always exact.

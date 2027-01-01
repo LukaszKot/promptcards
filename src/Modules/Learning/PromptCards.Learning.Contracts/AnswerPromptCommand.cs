@@ -1,7 +1,5 @@
 using Mediator;
 
-using PromptCards.SharedKernel.Results;
-
 namespace PromptCards.Learning.Contracts;
 
 public sealed record AnswerPromptCommand(
@@ -11,4 +9,4 @@ public sealed record AnswerPromptCommand(
     string? Rating,
     DateTimeOffset AnsweredAt,
     int DurationMs,
-    string? DeviceId) : ICommand<Result<AnswerPromptResult>>;
+    string? DeviceId) : ICommand<AnswerPromptResult>;

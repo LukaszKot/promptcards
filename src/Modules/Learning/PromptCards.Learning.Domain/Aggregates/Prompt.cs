@@ -71,9 +71,13 @@ public sealed class Prompt : AggregateRoot<PromptId>
         var before = later.Count > 0 ? later[0].StateBefore! : TakeSnapshot();
 
         return rules.Answer(Id, before, answer.Rating, answer.AnsweredAt).OnSuccess(answered => later
-            .Aggregate((Result<Replayed>)answered, (previous, next) => previous.OnSuccess(state => next.Replay(state, rules)))
-            .OnSuccess(latest =>
+            .Aggregate(
+                (Result<List<Replayed>>)new List<Replayed> { answered },
+                (replayed, next) => replayed.OnSuccess(steps => next.Replay(steps[^1], rules).OnSuccess(step => steps.Append(step).ToList())))
+            .OnSuccess(steps =>
             {
+                later.Index().ToList().ForEach(next => next.Item.SetStates(steps[next.Index].State, steps[next.Index + 1].State));
+                var latest = steps[^1];
                 Restore(latest.State);
                 var recorded = Record(answer, KindOf(before), latest.IsNewLeech && !hasLeechTag ? ReviewReason.Leech : null);
                 recorded.SetStates(before, answered.State);

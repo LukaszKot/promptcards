@@ -14,12 +14,12 @@ namespace PromptCards.Learning.Application.Commands;
 
 public sealed class AnswerPromptHandler(
     ILearningDbContext db, IStudyDaySettingsProvider settingsProvider, DueScheduleLoader dueScheduleLoader, TimeProvider timeProvider)
-    : ICommandHandler<AnswerPromptCommand, Result<AnswerPromptResult>>
+    : ICommandHandler<AnswerPromptCommand, AnswerPromptResult>
 {
     public static readonly Error UnknownRatingError = new(
         "answer.unknown-rating", $"The rating must be one of: {WireName.List<Rating>()}.");
 
-    public async ValueTask<Result<AnswerPromptResult>> Handle(AnswerPromptCommand command, CancellationToken cancellationToken)
+    public async ValueTask<AnswerPromptResult> Handle(AnswerPromptCommand command, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
         var promptId = PromptId.Create(command.PromptId);
@@ -27,8 +27,7 @@ public sealed class AnswerPromptHandler(
         var valid = Result.Combine(promptId, parsed);
         if (valid.IsFailure)
         {
-            return new AnswerPromptResult(
-                command.ClientEventId, AnswerPromptResult.Invalid, Error: new AnswerProblem(valid.Error.Code, valid.Error.Message));
+            return Refuse(command, valid.Error);
         }
 
         var (id, answer) = (promptId.Value, parsed.Value);
@@ -49,8 +48,13 @@ public sealed class AnswerPromptHandler(
             return new AnswerPromptResult(command.ClientEventId, AnswerPromptResult.Stale);
         }
 
-        return await ApplyAsync(answer, prompt, card, now, cancellationToken);
+        var applied = await ApplyAsync(answer, prompt, card, now, cancellationToken);
+
+        return applied.IsFailure ? Refuse(command, applied.Error) : applied.Value;
     }
+
+    private static AnswerPromptResult Refuse(AnswerPromptCommand command, Error error) =>
+        new(command.ClientEventId, AnswerPromptResult.Invalid, Error: new AnswerProblem(error.Code, error.Message));
 
     private static Result<Answer> Parse(AnswerPromptCommand command, DateTimeOffset now)
     {

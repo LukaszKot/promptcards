@@ -48,10 +48,6 @@ public sealed class ReviewEvent(ReviewEventId id) : Entity<ReviewEventId>(id)
             : new Replayed(previous.State.Repeat(before, after), false);
 
         return replayed.OnSuccess(current =>
-        {
-            SetStates(previous.State, current.State);
-
-            return current with { IsNewLeech = previous.IsNewLeech || (current.IsNewLeech && !rules.WasLeech(before, after)) };
-        });
+            current with { IsNewLeech = previous.IsNewLeech || (current.IsNewLeech && !rules.WasLeech(before, after)) });
     }
 }
