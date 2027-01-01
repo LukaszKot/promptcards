@@ -46,4 +46,16 @@ public sealed record PresetOptions
         NewMix = QueueMix.Mixed,
         InterdayLearningMix = QueueMix.Mixed,
     };
+
+    public QueueOptions ToQueueOptions() => new()
+    {
+        NewPerDay = NewPerDay.Value,
+        ReviewsPerDay = ReviewsPerDay.Value,
+        NewIgnoresReviewLimit = NewIgnoresReviewLimit,
+        BuryNew = BuryNew,
+        BuryReviews = BuryReviews,
+        BuryInterdayLearning = BuryInterdayLearning,
+        NewMix = NewMix,
+        InterdayLearningMix = InterdayLearningMix,
+    };
 }

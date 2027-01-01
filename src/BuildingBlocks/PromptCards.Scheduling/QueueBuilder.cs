@@ -48,7 +48,7 @@ public static class QueueBuilder
         {
             PromptPhase.New => Kind.New,
             PromptPhase.Review => Kind.Review,
-            _ when DueDay(candidate) > calendar.StudyDay(candidate.State.LastReviewedAt!.Value) => Kind.InterdayLearning,
+            _ when calendar.IsInterdayLearning(candidate.State) => Kind.InterdayLearning,
             _ => Kind.IntradayLearning,
         };
 

@@ -101,6 +101,8 @@ public sealed class Card : AggregateRoot<CardId>
         Raise(new CardDeleted(Id, UserId, TakeSnapshot(), now));
     }
 
+    public void DeleteWithDeck(DateTimeOffset now) => DeletedAt = now;
+
     private CardSnapshot TakeSnapshot() => new(DeckId, Type, Fields, [.. _tags.Select(tag => tag.Tag)]);
 
     private void Update(Func<bool> change, DateTimeOffset now)

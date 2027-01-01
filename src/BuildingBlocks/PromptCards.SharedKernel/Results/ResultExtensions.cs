@@ -2,6 +2,18 @@ namespace PromptCards.SharedKernel.Results;
 
 public static class ResultExtensions
 {
+    public static Result OnSuccess(this Result result, Func<Result> next) => result.IsSuccess ? next() : result;
+
+    public static Result OnSuccess(this Result result, Action action)
+    {
+        if (result.IsSuccess)
+        {
+            action();
+        }
+
+        return result;
+    }
+
     public static Result<TOut> OnSuccess<TOut>(this Result result, Func<TOut> map) =>
         result.IsSuccess ? map() : result.Error;
 

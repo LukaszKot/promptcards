@@ -229,7 +229,7 @@ public class DataModelTests(IsolationFixture fixture)
         Task<int> AddDeckAsync(UserId user, bool underDefault) => InLearningAsync(user, async db =>
         {
             var parent = await db.Decks.SingleAsync(d => d.IsDefault, Cancellation);
-            db.Add(Deck.Create(user, underDefault ? parent.Id : null, networks, parent.PresetId, TestRows.Now));
+            db.Add(Deck.Create(user, underDefault ? parent.Id : null, networks, parent.PresetId, null, TestRows.Now));
             return await db.SaveChangesAsync(Cancellation);
         });
     }

@@ -17,9 +17,14 @@ public sealed record LearningSteps
     public static Result<LearningSteps> Create(IReadOnlyList<TimeSpan> values) =>
         values.Count == 0 ? EmptyError
         : values.Any(step => step <= TimeSpan.Zero) ? NotPositiveError
+        : values.Any(step => step > StepList.MaxStep) ? StepList.TooLongError
         : new LearningSteps(values);
+
+    public static Result<LearningSteps> Parse(string? text) => StepList.Parse(text).OnSuccess(Create);
 
     public bool Equals(LearningSteps? other) => other is not null && Values.SequenceEqual(other.Values);
 
     public override int GetHashCode() => Values.Aggregate(0, HashCode.Combine);
+
+    public override string ToString() => StepList.Format(Values);
 }

@@ -1,11 +1,14 @@
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.SharedKernel.Domain;
+using PromptCards.SharedKernel.Results;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Learning.Domain.Aggregates;
 
 public sealed class Preset : AggregateRoot<PresetId>
 {
+    public static readonly Error DefaultError = new("preset.default", "The Default preset can't be deleted.");
+
     private Preset(PresetId id, UserId userId, PresetName name, bool isDefault)
         : base(id)
     {
@@ -27,4 +30,16 @@ public sealed class Preset : AggregateRoot<PresetId>
     public DesiredRetention DesiredRetention { get; private set; } = DesiredRetention.Default;
 
     public static Preset CreateDefault(UserId userId) => new(PresetId.New(), userId, PresetName.Default, true);
+
+    public static Preset Create(UserId userId, PresetName name) => new(PresetId.New(), userId, name, false);
+
+    public void Change(PresetName name, PresetOptions options, FsrsParameters fsrsParams, DesiredRetention desiredRetention)
+    {
+        Name = name;
+        Options = options;
+        FsrsParams = fsrsParams;
+        DesiredRetention = desiredRetention;
+    }
+
+    public Result CheckDeletable() => IsDefault ? Result.Failure(DefaultError) : Result.Success();
 }
