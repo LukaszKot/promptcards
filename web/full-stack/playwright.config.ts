@@ -5,6 +5,7 @@ const outDir = 'dist-full-stack'
 
 export default defineConfig({
   testDir: '.',
+  globalSetup: './stack.ts',
   outputDir: '../test-results',
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI
