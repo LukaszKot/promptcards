@@ -1,7 +1,7 @@
 # ADR-0013: Media storage, SVG sanitising and cleanup
 
 **Date**: 2027-01-01
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-231
 
