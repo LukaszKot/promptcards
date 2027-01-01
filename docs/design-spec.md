@@ -112,7 +112,7 @@ Users can't define their own fields or templates.
 - Raw HTML is never interpreted. It is shown as the text the author typed, so `List<int>` stays readable.
 - **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4). See [ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md).
 - **Links** keep their target only for `http`, `https` and `mailto`.
-- **Image files** are PNG, JPEG, GIF, WebP or SVG, recognised by their bytes. SVG is sanitised on upload: scripts, handlers, animations and anything loaded from outside the file are removed. See [ADR-0013](adr/0013-media-storage-and-cleanup.md).
+- **Image files** are PNG, JPEG, GIF, WebP or SVG, recognised by their bytes. SVG is sanitised on upload: scripts, handlers, SVG animation elements and anything loaded from outside the file are removed, and one nested more than 256 levels deep is refused. See [ADR-0013](adr/0013-media-storage-and-cleanup.md).
 - **Limits:** 64 KB (65,536 bytes of UTF-8) per field. Images up to 5 MB each. 1 GB (1,073,741,824 bytes) of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
 - **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. Cards in Trash don't count. Duplicates are never allowed. Creating cards skips them (§7.3, §9.2), including a second equal card in the same batch. An edit that would make one is refused, and the editor warns before saving.
 
@@ -145,7 +145,7 @@ The rule applies to every edit, whether it comes from MCP, web or iOS.
 
 - Deleting cards or decks, from any surface, is a **soft delete** into Trash for **30 days**, then a nightly job purges them.
 - Trash can restore whole cards with their schedule and history. A deck that is restored brings back its cards that are still in Trash.
-- **Media** that no prompt has shown for 30 days is deleted by the nightly job. Cards in Trash still count. Uploading the same file again restarts the 30 days.
+- **Media** that no prompt has shown in any nightly run for 30 days is deleted by that job. Cards in Trash still count. Uploading the same file again restarts the 30 days.
 - **Why:** MCP lets an AI delete content. Trash plus the Activity log makes AI mistakes recoverable.
 
 ---

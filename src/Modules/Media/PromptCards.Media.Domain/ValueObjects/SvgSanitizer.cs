@@ -10,6 +10,8 @@ namespace PromptCards.Media.Domain.ValueObjects;
 
 internal static partial class SvgSanitizer
 {
+    private const int MaxDepth = 256;
+
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
 
     private static readonly XNamespace XLink = "http://www.w3.org/1999/xlink";
@@ -70,6 +72,11 @@ internal static partial class SvgSanitizer
         XDocument document;
         try
         {
+            if (IsTooDeep(bytes))
+            {
+                return ImageContent.InvalidSvg;
+            }
+
             using var reader = OpenReader(bytes);
             document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
         }
@@ -83,12 +90,22 @@ internal static partial class SvgSanitizer
             return ImageContent.InvalidSvg;
         }
 
-        document.DescendantNodes().Where(node => node is XComment or XProcessingInstruction).Remove();
-        document.Descendants().Where(element => !IsAllowed(element)).Remove();
-        document.Descendants().Attributes().Where(attribute => !IsAllowed(attribute)).Remove();
-
-        return Write(document.Root);
+        return Write(new XElement(
+            Svg + "svg",
+            new XAttribute("xmlns", Svg.NamespaceName),
+            new XAttribute(XNamespace.Xmlns + "xlink", XLink.NamespaceName),
+            AllowedContent(document.Root)));
     }
+
+    private static IEnumerable<XObject> AllowedContent(XElement element) =>
+        element.Attributes().Where(IsAllowed).Concat<XObject>(element.Nodes().Select(AllowedNode).OfType<XNode>());
+
+    private static XNode? AllowedNode(XNode node) => node switch
+    {
+        XElement element when IsAllowed(element) => new XElement(element.Name, AllowedContent(element)),
+        XText text => text,
+        _ => null,
+    };
 
     private static bool HasSvgRoot(ReadOnlyMemory<byte> bytes)
     {
@@ -102,6 +119,20 @@ internal static partial class SvgSanitizer
         {
             return false;
         }
+    }
+
+    private static bool IsTooDeep(ReadOnlyMemory<byte> bytes)
+    {
+        using var reader = OpenReader(bytes);
+        while (reader.Read())
+        {
+            if (reader.Depth > MaxDepth)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static XmlReader OpenReader(ReadOnlyMemory<byte> bytes) => XmlReader.Create(new MemoryStream(bytes.ToArray()), ReaderSettings);
@@ -121,16 +152,15 @@ internal static partial class SvgSanitizer
         Elements.Contains(element.Name) && (element.Name.LocalName != "style" || (!element.HasElements && !UnsafeCss().IsMatch(element.Value)));
 
     private static bool IsAllowed(XAttribute attribute) =>
-        attribute.IsNamespaceDeclaration
-        || (attribute.Name == "href" || attribute.Name == XLink + "href"
+        attribute.Name == "href" || attribute.Name == XLink + "href"
             ? IsAllowedReference(attribute)
-            : Attributes.Contains(attribute.Name) && !UnsafeCss().IsMatch(attribute.Value));
+            : Attributes.Contains(attribute.Name) && !UnsafeCss().IsMatch(attribute.Value);
 
     private static bool IsAllowedReference(XAttribute attribute) =>
         attribute.Value.StartsWith('#')
         || (attribute.Parent!.Name == Svg + "image" && EmbeddedImage().IsMatch(attribute.Value));
 
-    [GeneratedRegex(@"@import|\\|image-set\s*\(|\bsrc\s*\(|url\((?>\s*)(?![""']?#)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"@import|\\|image(-set)?\s*\(|\bsrc\s*\(|url\((?>[ \t\r\n\f]*)(?![""']?#)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UnsafeCss();
 
     [GeneratedRegex(@"\Adata:image/(png|jpe?g|gif|webp);base64,", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

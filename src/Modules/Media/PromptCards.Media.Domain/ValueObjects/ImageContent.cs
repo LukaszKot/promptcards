@@ -8,7 +8,7 @@ public sealed class ImageContent
 {
     public static readonly Error Unsupported = new("media.unsupported-type", "An image must be a PNG, JPEG, GIF, WebP or SVG file.");
 
-    public static readonly Error InvalidSvg = new("media.invalid-svg", "The SVG must be well-formed XML in the SVG namespace, without entities of its own.");
+    public static readonly Error InvalidSvg = new("media.invalid-svg", "The SVG must be well-formed XML in the SVG namespace, without entities of its own or more than 256 levels of nesting.");
 
     private ImageContent(ReadOnlyMemory<byte> bytes, MimeType mime, FileSize size, Sha256Hash sha256)
     {

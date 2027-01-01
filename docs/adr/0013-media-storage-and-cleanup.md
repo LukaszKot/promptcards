@@ -30,9 +30,10 @@ Cards show images from `media:<id>` (ADR-0004). ADR-0001 keeps them in a private
 SVG is parsed as XML and only what's on an allowlist is kept. It uses the .NET runtime alone, so it lives in the Domain project.
 
 - **DTDs** are skipped and nothing external is loaded. A file that uses an entity from its DTD is refused.
-- **Elements and attributes** outside the allowlist are removed. That covers scripts, `on…` handlers, `foreignObject` and animations. Links lose their target but keep what's inside them.
+- **Nesting** deeper than 256 levels is refused, and the file is rebuilt in one pass. Otherwise a small crafted file could keep the API busy for minutes.
+- **Elements and attributes** outside the allowlist are removed. That covers scripts, `on…` handlers, `foreignObject` and SVG animation elements. CSS animations stay, because they can't run a script or load a file. Namespace declarations are replaced with the two SVG needs. Links lose their target but keep what's inside them.
 - **References** may point only inside the file (`#id`) or, for `<image>`, to an embedded PNG, JPEG, GIF or WebP.
-- **CSS** is removed when it contains `@import`, a backslash, or `image-set()`, `src()` or a `url()` that isn't `url(#…)`. A backslash can spell `url` in a way that a text search misses.
+- **CSS** is removed when it contains `@import`, a backslash, or `image()`, `image-set()`, `src()` or a `url()` that isn't `url(#…)`. A backslash can spell `url` in a way that a text search misses.
 
 Browsers already refuse to run scripts or load files for an SVG in an `<img>`. Sanitising covers the other case, when someone opens the signed URL itself.
 
@@ -50,6 +51,7 @@ Browsers already refuse to run scripts or load files for an SVG in an `<img>`. S
 ### Cleanup
 
 - `Media.UnreferencedSince` is when the file stopped being used. It's set on upload, cleared by the nightly job when a prompt shows the file, and set again when none does. Uploading the file again restarts it.
+- **The clock is as fine as the nightly run.** A card that shows a file and drops it again between two runs isn't noticed, so the clock keeps its earlier start.
 - The nightly job deletes files that have been unreferenced for 30 days. Blob soft delete keeps the bytes for another 7 days.
 - **Cards in Trash count as references**, because they can be restored.
 - **References are read from the prompts' HTML**, through `GetReferencedMediaQuery` in `Learning.Contracts`. Everything a card shows is in the HTML of one of its prompts.
@@ -88,14 +90,15 @@ Browsers already refuse to run scripts or load files for an SVG in an `<img>`. S
 
 ### Positive
 - Images are served straight from Blob Storage, and no storage key exists.
-- A user has at least 30 days to use an image again.
+- A user has 30 days to use an image again, counted by the nightly runs.
 
 ### Negative
-- An SVG that relies on something removed, such as an external font, an animation or text drawn as HTML, looks different after upload.
+- An SVG that relies on something removed, such as an external font, an SVG animation element or text drawn as HTML, looks different after upload.
 - The nightly job reads the HTML of every prompt that has an image.
 
 ### Risks
 - **Blobs without a row** use storage until someone deletes them by hand. They need a failure between two writes, or two identical uploads at once.
-- **A card saved with an old image while the nightly job is deleting it** shows a broken image. The image must have been unused for 30 days.
+- **A card saved with an old image while the nightly job is deleting it** shows a broken image. The image must have been unreferenced in every nightly run for 30 days.
+- **An old image used only between two nightly runs**, and already dropped by the second, can be deleted that night even though a card showed it hours before. The same can happen to an image used only while the nightly job was failing. Uploading it again gives it a new id.
 - **Showing media outside a prompt's HTML** later, such as in a deck description, must extend `GetReferencedMediaQuery`, or the cleanup deletes files in use.
 - **Anyone with a signed URL** can read that one image until it expires.
