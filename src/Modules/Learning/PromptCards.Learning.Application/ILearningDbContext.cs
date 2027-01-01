@@ -21,4 +21,6 @@ public interface ILearningDbContext : IUnitOfWork
     IQueryable<ReviewEvent> ReviewEvents { get; }
 
     void Append(params IEnumerable<ReviewEvent> reviewEvents);
+
+    void Remove(ReviewEvent reviewEvent);
 }

@@ -331,6 +331,23 @@ public class AnswersTests(ApiFixture fixture, ITestOutputHelper output)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Fact]
+    public async Task An_answer_with_missing_values_is_invalid_and_null_is_refused()
+    {
+        using var api = await StudyApi.ForAsync(fixture, ApiFixture.Evelyn);
+        var (card, prompt) = await CreateAsync(api);
+
+        await api.AssertStatusesAsync(
+            ["invalid", "invalid", "invalid", "applied"],
+            new { },
+            new { clientEventId = Guid.NewGuid(), promptId = prompt, contentVersion = 1, rating = "good", answeredAt = Now, durationMs = 1 },
+            new { clientEventId = Guid.NewGuid(), promptId = prompt, contentVersion = 1, rating = "good", durationMs = 1, deviceId = "phone" },
+            Answer(prompt, Now, "good"));
+        Assert.Equal(HttpStatusCode.BadRequest, (await api.PostAnswersAsync(Answer(prompt, Now, "good"), null!)).StatusCode);
+
+        Assert.Equal(1, (await api.GetPromptAsync(card)).Reps);
+    }
+
     private static AnswerBody Answer(
         Guid promptId, DateTimeOffset answeredAt, string rating, string deviceId = "phone", int contentVersion = 1, int durationMs = 1500) =>
         new(Guid.NewGuid(), promptId, contentVersion, rating, answeredAt, durationMs, deviceId);

@@ -45,7 +45,7 @@ public sealed record Answer
             ClientEventId = eventId.Value,
             ContentVersion = version.Value,
             Rating = rating,
-            AnsweredAt = answeredAt,
+            AnsweredAt = answeredAt < receivedAt ? answeredAt : receivedAt,
             ReceivedAt = receivedAt,
             Duration = duration.Value,
             DeviceId = device.Value,

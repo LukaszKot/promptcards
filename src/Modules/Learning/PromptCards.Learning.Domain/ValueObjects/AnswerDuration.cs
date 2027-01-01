@@ -12,5 +12,6 @@ public sealed record AnswerDuration
 
     public int Milliseconds { get; private init; }
 
-    public static Result<AnswerDuration> Create(int milliseconds) => milliseconds >= 0 ? new AnswerDuration(milliseconds) : NegativeError;
+    public static Result<AnswerDuration> Create(int milliseconds) =>
+        milliseconds >= 0 ? new AnswerDuration(Math.Min(milliseconds, MaxMilliseconds)) : NegativeError;
 }

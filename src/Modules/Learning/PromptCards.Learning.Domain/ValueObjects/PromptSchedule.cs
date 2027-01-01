@@ -50,6 +50,22 @@ public sealed record PromptSchedule
             });
     }
 
+    public PromptSchedule Repeat(PromptSchedule before, PromptSchedule after) => (before.State, after.State) switch
+    {
+        _ when before == after => this,
+        (PromptPhase.New, PromptPhase.New) => State == PromptPhase.New ? this with { NewPosition = after.NewPosition } : this,
+        (_, PromptPhase.New) => after,
+        _ => this with
+        {
+            State = after.State,
+            Step = after.Step,
+            DueAt = after.DueAt,
+            ScheduledDays = after.ScheduledDays,
+            Memory = Memory ?? after.Memory,
+            NewPosition = null,
+        },
+    };
+
     public PromptState ToPromptState() => new(
         State,
         Step?.Value,

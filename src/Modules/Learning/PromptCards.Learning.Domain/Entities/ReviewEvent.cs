@@ -1,6 +1,7 @@
 using PromptCards.Learning.Domain.ValueObjects;
 using PromptCards.Scheduling;
 using PromptCards.SharedKernel.Domain;
+using PromptCards.SharedKernel.Results;
 using PromptCards.SharedKernel.Users;
 
 namespace PromptCards.Learning.Domain.Entities;
@@ -37,5 +38,20 @@ public sealed class ReviewEvent(ReviewEventId id) : Entity<ReviewEventId>(id)
     {
         StateBefore = before;
         StateAfter = after;
+    }
+
+    public Result<Replayed> Replay(Replayed previous, ReplayRules rules)
+    {
+        var (before, after) = (StateBefore!, StateAfter!);
+        var replayed = Rating is { } rating
+            ? rules.Answer(PromptId, previous.State, rating, AnsweredAt)
+            : new Replayed(previous.State.Repeat(before, after), false);
+
+        return replayed.OnSuccess(current =>
+        {
+            SetStates(previous.State, current.State);
+
+            return current with { IsNewLeech = previous.IsNewLeech || (current.IsNewLeech && !rules.WasLeech(before, after)) };
+        });
     }
 }

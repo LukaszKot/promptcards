@@ -286,6 +286,7 @@ The server builds the queue for a selected deck and its subdecks:
    - Suspended prompts, buried prompts and prompts in Trash are skipped.
    - Sibling burying: once a prompt from a card is gathered, its siblings of the buried kinds are buried until tomorrow. Whatever is gathered first wins.
    - A prompt in intraday learning also buries its siblings, but is never buried itself.
+   - An answer buries the card's other prompts of the buried kinds until tomorrow, so they don't come back when a pack is rebuilt the same day. This is worked out from today's answers, not stored in `buriedUntil`, so undoing the answer brings them back.
    - A prompt left out because of burying doesn't use up a limit, and one left out because of a limit doesn't bury its siblings.
 3. **Order:** interday learning is mixed with reviews, then new prompts are mixed with that. "Mix" interleaves evenly. The selected deck's preset decides both mixes.
 4. **Intraday learning** is a separate list sorted by due time. Its prompts are shown as soon as they are due, ahead of the main queue. When nothing else is left, they are shown up to 20 minutes early. The server returns both lists, and the client applies this rule. A step left unfinished on an earlier day stays in this list.
@@ -357,10 +358,16 @@ Outcome = {
 ### 6.2 Answer events
 
 ```
-POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion, rating,
-                                  answeredAt, durationMs, deviceId } … ]
-→ [ { clientEventId, status: applied | duplicate | stale | deleted, newOutcomes? } … ]
+POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion,
+                                  rating: again | hard | good | easy,
+                                  answeredAt, durationMs, deviceId } … ]        // 1 to 100
+→ [ { clientEventId, status: applied | duplicate | stale | deleted | invalid,
+      newOutcomes?, error?: { code, message } } … ]
 ```
+
+- **One at a time:** answers are applied in the order sent, each in its own transaction. If one fails because something else changed the same data (409), those before it stay applied. The client sends the batch again, and they come back as `duplicate`.
+- **Invalid:** an answer with a missing or impossible value, such as an unknown rating, isn't stored, and `error` says why. The others are still applied, so one bad answer can't block an outbox.
+- **Fresh outcomes** come with an applied answer only while the prompt stays in today's session: in intraday learning and not suspended. They assume the next answer comes when the prompt falls due.
 
 - **Online:** the client posts each answer straight away. The response carries fresh outcomes for that prompt, so labels are always exact.
 - **Offline:** answers wait in a local outbox (IndexedDB on web, SQLite on iOS) and are posted in order when the connection returns.
@@ -371,8 +378,10 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
   - `answeredAt` is clamped to no later than the receive time.
   - An event older than the prompt's latest applied event (two devices studied the same prompt offline) is inserted in time order. The prompt's state is then recomputed from that point forward, using the stored events. Both reviews are kept, as in Anki.
   - The replay rewrites the stored states before and after each later event. Ratings, times, durations and content versions never change.
-  - Manual events are replayed by their recorded effect, so a random due date isn't drawn again.
+  - Manual events are replayed by their recorded effect, so a random due date isn't drawn again. Only what the event changed is repeated. A new due date keeps the replayed memory state and counters, and a new queue position applies only if the prompt is still New.
+  - An event's kind (learn, review, relearn) also stays as recorded. Its state before says which phase the replayed answer was given in.
   - The replay uses the current preset and due counts.
+- **Leeches:** when an answer makes the prompt a leech (§5.3), its card is tagged `leech` and the prompt is suspended, or only tagged, as the preset says. A late answer can also turn a later lapse into a leech.
 - **Daily limits:** limits are enforced when packs are built. Offline answers are always accepted, even if they push past a limit.
 
 ### 6.3 Study screen
@@ -390,7 +399,7 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
 ### 6.4 Undo
 
 - **Never sent:** the answer is removed from the outbox.
-- **Sent, even if no response came back:** the undo is added to the outbox after the answer, and sent as `POST /api/study/answers/{clientEventId}/undo`. It is allowed only if this is the prompt's latest event. The server deletes the event and restores the stored state from before it. Undoing an event the server doesn't have succeeds and does nothing.
+- **Sent, even if no response came back:** the undo is added to the outbox after the answer, and sent as `POST /api/study/answers/{clientEventId}/undo`. It is allowed only if this is the prompt's latest event, manual actions and resets included; otherwise it gives 409. The server deletes the event and restores the stored state from before it. If the answer added the `leech` tag, the tag is removed too. A `stale` event is only deleted. Undoing an event the server doesn't have succeeds and does nothing.
 - In both cases, the item goes back to the front of the queue.
 - Undo works across several steps, back to the start of the session.
 
@@ -606,7 +615,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, compressed with Brotl
 | `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldHash` (SHA-256 of the normalised first field, for duplicates; index `(UserId, Type, FirstFieldHash)`, unique outside Trash), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
 | `CardTags` | `(CardId, Tag)`, `UserId` |
 | `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
-| `ReviewEvents` | `UserId`, `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Reason` (such as `content-edit`), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson` (§5.1 state, overrides included; null for stale events). Index `(PromptId, AnsweredAt)`. |
+| `ReviewEvents` | `UserId`, `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Reason` (`content-edit`, or `leech` when the answer added the tag), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson` (§5.1 state, overrides included; null for stale events). Index `(PromptId, AnsweredAt)`. |
 | `Media` | In the `media` schema. `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath`, `CreatedAt`, `UnreferencedSince` (null while a prompt shows it) |
 | `AuditEntries` | `UserId`, `ActorType`, `ActorId`, `ActorName`, `Action`, `EntityType`, `EntityId`, `DiffJson`, `At` |
 | `McpClients` | In the `identity` schema. Registered OAuth clients per user: `UserId`, `ClientId` (unique per user), `Name`, `LastUsedAt`, `RevokedAt` |
@@ -675,6 +684,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2027-01-01 | PA-241: answer events and undo. Answers are applied one at a time, each in its own transaction. Malformed ones get the status `invalid`. Fresh outcomes are sent only while the prompt stays in today's session. Siblings of a prompt answered today are buried without storing it. Undo takes back the `leech` tag if the answer added it (ADR-0003 and ADR-0011, amended). | §5.7, §6.2, §6.4, §9.3 |
 | 2027-01-01 | PA-239: the study pack contract. A download holds one pack per day and each prompt's HTML once. The load balancer counts the user's whole schedule, and avoids siblings' days only when the preset buries review siblings. Labels follow Anki's buttons. API responses are compressed, because packs for several days repeat their outcomes. | §5.6, §6.1, §9.2 |
 | 2027-01-01 | PA-230: the Decks and Presets API. The deck list is flat, with parent ids. Its counts are today's study queue, with limits and burying applied. Deleting a deck takes its subdecks and cards with it, and is audited once per deck, not per card (ADR-0011, amended). The Default deck can't be deleted. Steps are written as `1m 10m 1d`, each at most 36,500 days. | §2, §4.5, §5.2, §9.2 |
 | 2027-01-01 | PA-231, ADR-0013 (accepted): media upload, redirect and cleanup. The type comes from the file's bytes, and SVG is rebuilt from an allowlist. The 30 days before an unused file is deleted count from when it was last referenced, or uploaded, and Trash counts as a reference. Storage CORS allows `GET` from any origin. Handlers never send through Mediator and use a provider for another module's data (ADR-0010 amended). The nightly job may list the users who have media, the one query that crosses users. | §2, §4.2, §4.5, §9.1, §9.2, §9.3, §9.4 |
