@@ -32,10 +32,14 @@ public static class LearningModule
         services.AddScoped<IReferencedMediaProvider, ReferencedMediaProvider>();
         services.AddSingleton<IHtmlValidator, AngleSharpHtmlValidator>();
         services.AddSingleton<IMarkdownRenderer, MarkdigRenderer>();
+        services.AddScoped<StudyQueueLoader>();
         services.AddIntegrationEventHandler<UserCreatedEvent, CreateDefaultDeckAndPreset, LearningDbContext>();
         services.AddIntegrationEventHandler<CardCreatedEvent, WriteCardAudit, LearningDbContext>();
         services.AddIntegrationEventHandler<CardUpdatedEvent, WriteCardAudit, LearningDbContext>();
         services.AddIntegrationEventHandler<CardDeletedEvent, WriteCardAudit, LearningDbContext>();
+        services.AddIntegrationEventHandler<DeckCreatedEvent, WriteDeckAudit, LearningDbContext>();
+        services.AddIntegrationEventHandler<DeckUpdatedEvent, WriteDeckAudit, LearningDbContext>();
+        services.AddIntegrationEventHandler<DeckDeletedEvent, WriteDeckAudit, LearningDbContext>();
 
         return services;
     }

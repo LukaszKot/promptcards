@@ -76,4 +76,17 @@ public class ResultExtensionsTests
         Assert.Equal("test.failed", (await failure.OnSuccess(seen.Add).OnSuccess(value => value + 1)).Error.Code);
         Assert.Equal([42], seen);
     }
+
+    [Fact]
+    public void A_step_without_a_value_runs_only_after_a_success()
+    {
+        var (first, second) = (new Error("test.first", "First."), new Error("test.second", "Second."));
+        var runs = 0;
+
+        Assert.True(Result.Success().OnSuccess(() => { runs++; }).IsSuccess);
+        Assert.Equal(first, Result.Failure(first).OnSuccess(() => { runs++; }).Error);
+        Assert.Equal(second, Result.Success().OnSuccess(() => Result.Failure(second)).Error);
+        Assert.Equal(first, Result.Failure(first).OnSuccess(() => Result.Failure(second)).Error);
+        Assert.Equal(1, runs);
+    }
 }

@@ -12,7 +12,7 @@ public sealed class CreateDefaultDeckAndPreset(ILearningDbContext db, UserContex
 {
     public async Task<Result> HandleAsync(UserCreatedEvent integrationEvent, CancellationToken cancellationToken)
     {
-        if (!await db.Presets.AnyAsync(cancellationToken))
+        if (!await db.Presets.AnyAsync(preset => preset.IsDefault, cancellationToken))
         {
             var preset = Preset.CreateDefault(user.Id);
             db.Presets.Add(preset);

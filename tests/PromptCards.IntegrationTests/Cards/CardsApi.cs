@@ -104,7 +104,8 @@ public sealed class CardsApi : IDisposable
         Assert.Equal(code, (await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation)).GetProperty("code").GetString());
     }
 
-    public async Task<IReadOnlyList<(string Action, JsonElement Diff)>> AuditAsync(Guid? cardId, int expectedEntries)
+    public async Task<IReadOnlyList<(string Action, JsonElement Diff)>> AuditAsync(
+        Guid? cardId, int expectedEntries, string entityType = "card")
     {
         await TestModuleServices.EventuallyAsync(async () =>
             await CountAsync("AuditEntries", "EntityId = @id", ("@id", cardId!)) >= expectedEntries);
@@ -112,8 +113,9 @@ public sealed class CardsApi : IDisposable
         await using var connection = await OpenAsync();
         await using var command = Command(
             connection,
-            "SELECT Action, DiffJson FROM learning.AuditEntries WHERE UserId = @user AND ActorType = 'User' AND EntityType = 'card' AND EntityId = @id ORDER BY At",
-            ("@id", cardId!));
+            "SELECT Action, DiffJson FROM learning.AuditEntries WHERE UserId = @user AND ActorType = 'User' AND EntityType = @type AND EntityId = @id ORDER BY At",
+            ("@id", cardId!),
+            ("@type", entityType));
         await using var reader = await command.ExecuteReaderAsync(Cancellation);
         while (await reader.ReadAsync(Cancellation))
         {

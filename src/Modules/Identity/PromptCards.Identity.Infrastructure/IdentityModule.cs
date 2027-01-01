@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using PromptCards.Identity.Application;
+using PromptCards.Identity.Application.Queries;
+using PromptCards.Identity.Contracts;
 using PromptCards.Identity.Infrastructure.Persistence;
 using PromptCards.Messaging;
 using PromptCards.SharedKernel.Persistence;
@@ -26,6 +28,7 @@ public static class IdentityModule
                     .EnableRetryOnFailure())
             .UseOutbox<IdentityDbContext>(provider));
         services.AddScoped<IIdentityDbContext>(provider => provider.GetRequiredService<IdentityDbContext>());
+        services.AddScoped<IStudyDaySettingsProvider, StudyDaySettingsProvider>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<IdentityDbContext>());
 
         return services;

@@ -13,9 +13,15 @@ public sealed record RelearningSteps
     public IReadOnlyList<TimeSpan> Values { get; }
 
     public static Result<RelearningSteps> Create(IReadOnlyList<TimeSpan> values) =>
-        values.Any(step => step <= TimeSpan.Zero) ? NotPositiveError : new RelearningSteps(values);
+        values.Any(step => step <= TimeSpan.Zero) ? NotPositiveError
+        : values.Any(step => step > StepList.MaxStep) ? StepList.TooLongError
+        : new RelearningSteps(values);
+
+    public static Result<RelearningSteps> Parse(string? text) => StepList.Parse(text).OnSuccess(Create);
 
     public bool Equals(RelearningSteps? other) => other is not null && Values.SequenceEqual(other.Values);
 
     public override int GetHashCode() => Values.Aggregate(0, HashCode.Combine);
+
+    public override string ToString() => StepList.Format(Values);
 }

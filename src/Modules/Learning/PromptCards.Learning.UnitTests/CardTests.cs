@@ -53,6 +53,18 @@ public class CardTests
     }
 
     [Fact]
+    public void A_card_deleted_with_its_deck_raises_no_event()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" });
+        card.ClearDomainEvents();
+
+        card.DeleteWithDeck(Later);
+
+        Assert.Equal(Later, card.DeletedAt);
+        Assert.Empty(card.DomainEvents);
+    }
+
+    [Fact]
     public void Replacing_the_tags_adds_and_removes_only_what_differs()
     {
         var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }, "net", "dns");

@@ -41,7 +41,7 @@ public sealed class UpdateCardHandler(ILearningDbContext db, IMarkdownRenderer r
     }
 
     private async Task<Result<Edit>> CheckDeckAsync(Edit edit, CancellationToken cancellationToken) =>
-        await db.Decks.AnyAsync(deck => deck.Id == edit.DeckId, cancellationToken) ? edit : CardQueries.UnknownDeckError;
+        await db.Decks.AnyAsync(deck => deck.Id == edit.DeckId, cancellationToken) ? edit : Deck.UnknownError;
 
     private async Task<Result<Edit>> CheckDuplicateAsync(Guid cardId, Edit edit, CancellationToken cancellationToken) =>
         await db.FindDuplicateAsync(edit.Content, cardId, cancellationToken) is null ? edit : DuplicateError;

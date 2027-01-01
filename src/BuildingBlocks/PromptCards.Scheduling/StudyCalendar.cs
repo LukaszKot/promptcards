@@ -5,6 +5,10 @@ public sealed record StudyCalendar(TimeZoneInfo TimeZone, int DayStartHour = 4)
     public DateOnly StudyDay(DateTimeOffset instant) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, TimeZone).DateTime.AddHours(-DayStartHour));
 
+    public bool IsInterdayLearning(PromptState state) =>
+        state.State is PromptPhase.Learning or PromptPhase.Relearning
+        && StudyDay(state.DueAt!.Value) > StudyDay(state.LastReviewedAt!.Value);
+
     public DateTimeOffset DayStart(DateOnly day)
     {
         var local = day.ToDateTime(new TimeOnly(DayStartHour, 0));

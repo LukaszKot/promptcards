@@ -54,8 +54,8 @@ User 1─* AuditEntry (every content change, with its actor: UI, or MCP client n
 | Entity | Key attributes | Rules |
 |---|---|---|
 | User | Entra object id (the key), display name (none if blank or over 256 characters), time zone (default UTC), day-start hour (default 4), default deck | One per Entra account. The first sign-in creates the user. A "Default" deck and a "Default" preset appear shortly after it, not within it, so clients must tolerate their absence. |
-| Deck | Name, parent, preset, description, created, deleted | Names are unique among siblings. Deleting a deck moves it and its cards to Trash (§4.5). |
-| Preset | Name, options (§5.2), FSRS parameters, desired retention | The Default preset can't be deleted. Deleting a preset moves its decks to Default. |
+| Deck | Name, parent, preset, description, created, deleted | Names are unique among siblings and can't contain `::`. Whitespace around a name is dropped. Deleting a deck moves it, its subdecks and their cards to Trash (§4.5). The Default deck can't be deleted, and neither can a deck that contains it. It can be renamed and moved. |
+| Preset | Name, options (§5.2), FSRS parameters, desired retention | The Default preset can't be deleted, but it can be renamed and changed. Deleting a preset moves its decks to Default, including those in Trash. Names needn't be unique. |
 | Card | Deck, type, fields, tags, source (UI or MCP client), created, updated, deleted | Types are fixed (§4.1). |
 | Prompt | Card, ordinal, content version, scheduling state (§5.1), flag, suspended, buried-until | The prompts of one card are *siblings*. |
 | ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Only undo removes a single event (§6.4); otherwise events are deleted only together with their prompt (§4.4, §4.5). What happened never changes, but a replay can rewrite the states before and after (§6.2). |
@@ -144,6 +144,7 @@ The rule applies to every edit, whether it comes from MCP, web or iOS.
 ### 4.5 Deletion and Trash
 
 - Deleting cards or decks, from any surface, is a **soft delete** into Trash for **30 days**, then a nightly job purges them.
+- Deleting a deck also deletes its subdecks and all their cards.
 - Trash can restore whole cards with their schedule and history. A deck that is restored brings back its cards that are still in Trash.
 - **Media** that no prompt has shown in any nightly run for 30 days is deleted by that job. Cards in Trash still count. Uploading the same file again restarts the 30 days.
 - **Why:** MCP lets an AI delete content. Trash plus the Activity log makes AI mistakes recoverable.
@@ -197,6 +198,8 @@ This is a reduced set of Anki's options. Defaults follow Anki.
 | FSRS parameters | the FSRS-6 defaults (§5.4) |
 
 Daily limits apply per deck. A parent deck's limit also caps its subdecks while the parent is being studied, as in Anki (§5.7). Options are not retroactive: existing due dates stay until the next answer.
+
+**Steps** are written as whole numbers with a unit, `s`, `m`, `h` or `d`, separated by spaces, such as `1m 10m 1d`. A step is at most 36,500 days.
 
 ### 5.3 Learning and relearning steps
 
@@ -554,6 +557,20 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 
 **Errors** are problem details with a `code`: 400 for invalid input, 404 for something that doesn't exist, is in Trash or belongs to another user, and 409 when something else changed the data first. A request whose JSON can't be read as the expected shape, including a null inside a list, gets a 400 without a code. A reference inside a request, such as an unknown `deckId`, is invalid input, so it gives 400.
 
+**Decks:**
+- **List** returns every deck with its `parentId`, a parent always before its subdecks and siblings by name. It isn't nested, so there's no limit on depth.
+- **Counts** are for studying that deck today, subdecks included, as in §5.7: `new`, `learning` and `due` (reviews). `total` is every prompt outside Trash, suspended ones included.
+- **Create** takes a name or a path such as `A::B`. Parents that don't exist are created with the Default preset; the preset and description sent are for the last deck. Without a preset, a deck gets the Default one. The answer is 201 with the id.
+- **Update** changes only what is sent: name, parent, preset or description. A `parentId` of null moves the deck to the top level, and an empty description clears it. A deck can't be moved into itself or its subdecks. It never resets a prompt.
+- **Delete** answers 200 with the number of decks and cards moved to Trash.
+- **Names:** one that a sibling already has, ignoring case, gives 409.
+- **Audit:** every write adds one entry per deck. Deleting a deck records how many cards went with each deck, and adds no entries for the cards. Presets aren't audited, because they are settings rather than content.
+
+**Presets:**
+- **List** returns every preset with all its options, Default first and then by name.
+- **Create** takes a name and any of the options. Options that aren't sent get the defaults of §5.2. The answer is 201 with the id.
+- **Update** changes only what is sent.
+
 **Cards:**
 - **Create** takes 1–100 cards and answers 200 with one result per card, in the same order: `created` (card id, prompt ids and ordinals), `duplicate` (the existing card's id) or `invalid` (a code and message).
 - **Types** are `basic`, `basicReverse`, `basicOptionalReverse` and `cloze`.
@@ -644,6 +661,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2027-01-01 | PA-230: the Decks and Presets API. The deck list is flat, with parent ids. Its counts are today's study queue, with limits and burying applied. Deleting a deck takes its subdecks and cards with it, and is audited once per deck, not per card (ADR-0011, amended). The Default deck can't be deleted. Steps are written as `1m 10m 1d`, each at most 36,500 days. | §2, §4.5, §5.2, §9.2 |
 | 2027-01-01 | PA-231, ADR-0013 (accepted): media upload, redirect and cleanup. The type comes from the file's bytes, and SVG is rebuilt from an allowlist. The 30 days before an unused file is deleted count from when it was last referenced, or uploaded, and Trash counts as a reference. Storage CORS allows `GET` from any origin. Handlers never send through Mediator and use a provider for another module's data (ADR-0010 amended). The nightly job may list the users who have media, the one query that crosses users. | §2, §4.2, §4.5, §9.1, §9.2, §9.3, §9.4 |
 | 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Duplicates are never allowed, by create or edit; cards in Trash don't count, and preview reports a duplicate (ADR-0011, amended). Data changed by someone else first gives 409 (ADR-0010, amended). Audit entries are written from events, in their own transaction, and events can be larger than a Service Bus message (ADR-0002, ADR-0008 and ADR-0011, amended). | §4.2, §4.4, §5.2, §7.3, §9.1, §9.2, §9.3 |
 | 2026-12-28 | PA-229, ADR-0004 (amended): the answer side of a Cloze card shows only the filled-in text and Extra. Revealed text is marked. Braces inside a deletion are paired, unlike in Anki, so TeX works. Malformed clozes, missing fields and fields of another card type are rejected. Links keep only `http`, `https` and `mailto` targets. | §4.1, §4.2 |

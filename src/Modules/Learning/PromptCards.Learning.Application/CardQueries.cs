@@ -11,8 +11,6 @@ internal static class CardQueries
 {
     public static readonly Error NotFoundError = new("card.not-found", "The card doesn't exist or is in Trash.", ErrorType.NotFound);
 
-    public static readonly Error UnknownDeckError = new("deck.unknown", "The deck doesn't exist or is in Trash.");
-
     public static Task<Result<Card>> FindCardAsync(this ILearningDbContext db, Guid id, CancellationToken cancellationToken) =>
         CardId.Create(id).OnSuccessAsync(async Task<Result<Card>> (cardId) =>
             await db.Cards.Include(card => card.Tags).SingleOrDefaultAsync(card => card.Id == cardId, cancellationToken) is { } card

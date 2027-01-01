@@ -40,4 +40,42 @@ public class PresetTests
         Assert.Equal(QueueMix.Mixed, options.NewMix);
         Assert.Equal(QueueMix.Mixed, options.InterdayLearningMix);
     }
+
+    [Fact]
+    public void A_new_preset_starts_with_the_default_options()
+    {
+        var preset = Preset.Create(new UserId(Guid.NewGuid()), PresetName.Create("Languages").Value);
+
+        Assert.False(preset.IsDefault);
+        Assert.Equal(Default.Options, preset.Options);
+        Assert.Equal(Default.FsrsParams, preset.FsrsParams);
+        Assert.Equal(Default.DesiredRetention, preset.DesiredRetention);
+    }
+
+    [Fact]
+    public void Only_the_default_preset_cannot_be_deleted()
+    {
+        Assert.Equal(Preset.DefaultError, Default.CheckDeletable().Error);
+        Assert.True(Preset.Create(new UserId(Guid.NewGuid()), PresetName.Create("Languages").Value).CheckDeletable().IsSuccess);
+    }
+
+    [Fact]
+    public void The_queue_gets_the_options_it_needs()
+    {
+        var options = Default.Options with { NewPerDay = DailyLimit.Create(5).Value, BuryNew = false, NewMix = QueueMix.After };
+
+        Assert.Equal(
+            new QueueOptions
+            {
+                NewPerDay = 5,
+                ReviewsPerDay = 200,
+                NewIgnoresReviewLimit = false,
+                BuryNew = false,
+                BuryReviews = true,
+                BuryInterdayLearning = true,
+                NewMix = QueueMix.After,
+                InterdayLearningMix = QueueMix.Mixed,
+            },
+            options.ToQueueOptions());
+    }
 }
