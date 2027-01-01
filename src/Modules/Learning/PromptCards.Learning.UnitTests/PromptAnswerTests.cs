@@ -251,6 +251,21 @@ public class PromptAnswerTests
     }
 
     [Fact]
+    public void A_replay_that_fails_partway_changes_nothing()
+    {
+        var prompt = Create(InReview);
+        var lapse = Apply(prompt, AnswerAt(Start.AddDays(10), Rating.Again));
+        var relearned = Apply(prompt, AnswerAt(Start.AddDays(10).AddMinutes(10), Rating.Good));
+        var before = (prompt.TakeSnapshot(), lapse.StateBefore, lapse.StateAfter, relearned.StateBefore, relearned.StateAfter);
+        var refused = Rules with { Options = Options with { MaximumInterval = 40_000, DesiredRetention = 0.01 } };
+
+        var result = prompt.Answer(AnswerAt(Start.AddDays(9), Rating.Again), [lapse, relearned], refused, hasLeechTag: false);
+
+        Assert.Equal(ScheduledDays.OutOfRangeError, result.Error);
+        Assert.Equal(before, (prompt.TakeSnapshot(), lapse.StateBefore, lapse.StateAfter, relearned.StateBefore, relearned.StateAfter));
+    }
+
+    [Fact]
     public void A_stale_answer_is_recorded_without_changing_the_prompt()
     {
         var prompt = Create();
