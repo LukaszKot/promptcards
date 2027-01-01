@@ -58,21 +58,21 @@ public sealed class CreateCardsHandler(
             [.. card.Prompts.Select(prompt => new PromptReference(prompt.Id.Value, prompt.Ordinal.Value))])
         : new CreateCardResult(CreateCardResult.Duplicate, known[draft.Value.Key].Value);
 
-    private Result<Draft> Parse(NewCard? card, HashSet<DeckId> decks)
+    private Result<Draft> Parse(NewCard card, HashSet<DeckId> decks)
     {
-        var deckId = DeckId.Create(card?.DeckId ?? Guid.Empty)
+        var deckId = DeckId.Create(card.DeckId)
             .OnSuccess(id => decks.Contains(id) ? (Result<DeckId>)id : CardQueries.UnknownDeck);
-        var content = CardInput.ParseContent(card?.Type, card?.Fields);
-        var tags = CardInput.ParseTags(card?.Tags);
+        var content = CardInput.ParseContent(card.Type, card.Fields);
+        var tags = CardInput.ParseTags(card.Tags);
 
         return Result.Combine(deckId, content, tags)
             .OnSuccess(() => PromptChanges.ForNew(content.Value, renderer, validator))
             .OnSuccess(changes => new Draft(deckId.Value, content.Value, tags.Value, changes.Created));
     }
 
-    private Task<HashSet<DeckId>> FindDecksAsync(IReadOnlyList<NewCard?> cards, CancellationToken cancellationToken)
+    private Task<HashSet<DeckId>> FindDecksAsync(IReadOnlyList<NewCard> cards, CancellationToken cancellationToken)
     {
-        var ids = cards.Select(card => DeckId.Create(card?.DeckId ?? Guid.Empty))
+        var ids = cards.Select(card => DeckId.Create(card.DeckId))
             .Where(id => id.IsSuccess)
             .Select(id => id.Value)
             .Distinct()
