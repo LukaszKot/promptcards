@@ -5,6 +5,8 @@ namespace PromptCards.Scheduling;
 
 public static class DeterministicFuzz
 {
+    public const int LongestBalancedInterval = 96;
+
     private const double MinFuzzedInterval = 2.5;
     private const int MaxBalancedInterval = 90;
 
