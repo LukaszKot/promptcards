@@ -40,7 +40,7 @@ public class DeckCountsTests(ApiFixture fixture)
     }
 
     [Fact]
-    public async Task Suspended_and_buried_prompts_count_only_in_the_total()
+    public async Task Suspended_and_buried_prompts_are_left_out_of_the_queue_counts()
     {
         using var api = await DecksApi.ForAsync(fixture, ApiFixture.Annie);
         var deckId = await api.CreateDeckAsync(CardsApi.Unique("Deck"));
@@ -49,7 +49,7 @@ public class DeckCountsTests(ApiFixture fixture)
         await api.Cards.ExecuteAsync("UPDATE learning.Prompts SET BuriedUntil = @until WHERE CardId = @card", ("@card", cards[1]), ("@until", Now.AddHours(1)));
         await api.Cards.ExecuteAsync("UPDATE learning.Prompts SET BuriedUntil = @until WHERE CardId = @card", ("@card", cards[2]), ("@until", Now.AddHours(-1)));
 
-        Assert.Equal(new Counts(2, 0, 0, 4), (await api.GetDeckAsync(deckId)).Counts);
+        Assert.Equal(new Counts(2, 0, 0, 4, Buried: 1), (await api.GetDeckAsync(deckId)).Counts);
     }
 
     [Fact]

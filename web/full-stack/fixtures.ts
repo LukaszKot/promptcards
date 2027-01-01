@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { test as base } from '@playwright/test'
 import { mockSignIn, type User } from '../e2e/fixtures.ts'
 
-async function issueToken(user: User) {
+export async function issueToken(user: User) {
   const response = await fetch(`${process.env.ISSUER_URL}/token`, {
     method: 'POST',
     body: new URLSearchParams({
