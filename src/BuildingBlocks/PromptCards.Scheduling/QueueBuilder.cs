@@ -81,6 +81,14 @@ public static class QueueBuilder
         }
     }
 
+    public static IReadOnlyList<DayQueue> BuildDays(
+        Guid studiedDeckId,
+        IReadOnlyCollection<QueueDeck> decks,
+        IReadOnlyCollection<QueueCandidate> candidates,
+        DateTimeOffset now,
+        StudyCalendar calendar,
+        int days) => throw new NotImplementedException();
+
     private static List<QueueCandidate> Mix(List<QueueCandidate> main, List<QueueCandidate> added, QueueMix mix) =>
         mix switch
         {
