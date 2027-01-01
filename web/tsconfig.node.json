@@ -22,6 +22,7 @@
     "playwright.config.ts",
     "e2e",
     "card-snapshots",
+    "full-stack",
     "src/card-renderer/global.d.ts"
   ]
 }
