@@ -30,9 +30,9 @@ Cards show images from `media:<id>` (ADR-0004). ADR-0001 keeps them in a private
 SVG is parsed as XML and only what's on an allowlist is kept. It uses the .NET runtime alone, so it lives in the Domain project.
 
 - **DTDs** are skipped and nothing external is loaded. A file that uses an entity from its DTD is refused.
-- **Elements and attributes** outside the allowlist are removed. That covers scripts, `on…` handlers, `foreignObject`, animations and links.
+- **Elements and attributes** outside the allowlist are removed. That covers scripts, `on…` handlers, `foreignObject` and animations. Links lose their target but keep what's inside them.
 - **References** may point only inside the file (`#id`) or, for `<image>`, to an embedded PNG, JPEG, GIF or WebP.
-- **CSS** is removed when it contains `@import`, a backslash, or a `url()` that isn't `url(#…)`. A backslash can spell `url` in a way that a text search misses.
+- **CSS** is removed when it contains `@import`, a backslash, or `image-set()`, `src()` or a `url()` that isn't `url(#…)`. A backslash can spell `url` in a way that a text search misses.
 
 Browsers already refuse to run scripts or load files for an SVG in an `<img>`. Sanitising covers the other case, when someone opens the signed URL itself.
 
@@ -91,7 +91,7 @@ Browsers already refuse to run scripts or load files for an SVG in an `<img>`. S
 - A user has at least 30 days to use an image again.
 
 ### Negative
-- An SVG that relies on something removed, such as an external font or animation, looks different after upload.
+- An SVG that relies on something removed, such as an external font, an animation or text drawn as HTML, looks different after upload.
 - The nightly job reads the HTML of every prompt that has an image.
 
 ### Risks
