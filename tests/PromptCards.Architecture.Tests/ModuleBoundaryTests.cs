@@ -112,6 +112,15 @@ public class ModuleBoundaryTests
     public void Application_does_not_depend_on_Messaging(string module) =>
         AssertNoDependency($"PromptCards.{module}.Application", [Messaging]);
 
+    [Fact]
+    public void Modules_never_send_through_Mediator()
+    {
+        foreach (var assembly in ModuleAssemblies)
+        {
+            AssertNoDependency(assembly, ["Mediator.ISender", "Mediator.IMediator", "Mediator.IPublisher"]);
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Modules))]
     public void Contracts_depend_only_on_SharedKernel(string module)
