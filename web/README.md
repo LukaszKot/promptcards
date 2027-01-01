@@ -10,6 +10,7 @@ npm run format:check
 npm test             # Vitest
 npm run build
 npm run e2e          # Playwright against dist/, with Entra and the API faked
+npm run build:card-renderer   # the iOS card renderer, in dist-card-renderer/
 ```
 
 Run `npx playwright install chromium` once to get the browser. `npm run e2e` needs a build with the settings from the "Build for the smoke test" step in `.github/workflows/web.yml`.
@@ -32,6 +33,31 @@ The outputs are described in [`infra/README.md`](../infra/README.md). Sign-in wo
 `.github/workflows/web.yml` deploys the app to Azure Static Web Apps: to production on merge to `main`, and to a preview for each PR. Previews show only the sign-in page. See [`infra/README.md`](../infra/README.md#static-web-app).
 
 `public/staticwebapp.config.json` sends unknown paths to `index.html`. Files in `/assets/` have a content hash in their name and are cached for a year. Everything else, including the service worker, is checked with the server on each use.
+
+## Card renderer
+
+`src/card-renderer` turns the server's card HTML into what the user sees: styles, math, code highlighting and images ([ADR-0004](../docs/adr/0004-server-side-rendering-and-reset-rule.md)). The web app uses it through `src/components/CardHtml.tsx`. Load that component lazily, because KaTeX and highlight.js are large.
+
+`npm run build:card-renderer` builds the folder for iOS, `dist-card-renderer/`. Load `card.html` in a `WKWebView` with read access to the folder and to the cached images, then call:
+
+```js
+PromptCards.render(html, { '<media id, lower case>': '<image URL>' })
+```
+
+`version.json` holds a hash of the folder's contents.
+
+### Snapshots
+
+`card-snapshots/` compares screenshots of the server's golden files, in `PromptCards.Learning.UnitTests/Golden`. They match only in the Playwright Docker image that CI uses. After an intended change, run this from the repo root, and look at the new images before committing them:
+
+```sh
+npm --prefix web run build:card-renderer
+docker run --rm --platform linux/amd64 -v "$PWD":/repo -w /repo/web \
+  mcr.microsoft.com/playwright:v1.66.1-noble \
+  npx playwright test -c card-snapshots/playwright.config.ts --update-snapshots
+```
+
+The image's version here and in `.github/workflows/web.yml` must match `@playwright/test`. An update of that package needs both changed, and perhaps new snapshots.
 
 ## API client
 
