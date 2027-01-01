@@ -493,6 +493,29 @@ public class QueueBuilderTests
     }
 
     [Fact]
+    public void Siblings_of_an_answered_prompt_wait_until_tomorrow()
+    {
+        var days = BuildDays(2, [Deck()], [Answered(New(1)), Answered(Review(2)), Answered(Interday(3)), New(4)]);
+
+        Assert.Equal(Prompts([4]), Prompts(days[0].Queue.Main));
+        Assert.Equal(Prompts([1, 2, 3, 4]), Prompts(days[1].Queue.Main).Order());
+    }
+
+    [Fact]
+    public void Siblings_of_an_answered_prompt_stay_when_the_preset_does_not_bury_their_kind()
+    {
+        QueueCandidate[] candidates = [Answered(New(1)), Answered(Review(2)), Answered(Interday(3))];
+
+        Assert.Equal(Prompts([1]), Prompts(Build([Deck(Options with { BuryNew = false })], candidates).Main));
+        Assert.Equal(Prompts([2]), Prompts(Build([Deck(Options with { BuryReviews = false })], candidates).Main));
+        Assert.Equal(Prompts([3]), Prompts(Build([Deck(Options with { BuryInterdayLearning = false })], candidates).Main));
+    }
+
+    [Fact]
+    public void Intraday_learning_stays_when_a_sibling_was_answered() =>
+        Assert.Equal(Prompts([1]), Prompts(Build([Deck()], [Answered(Intraday(1, 5))]).IntradayLearning));
+
+    [Fact]
     public void Later_days_keep_intraday_learning_by_due_time_and_count_all_of_it()
     {
         var days = BuildDays(
@@ -527,6 +550,8 @@ public class QueueBuilderTests
 
     private static QueueCandidate Intraday(int id, double dueInMinutes, int? card = null) =>
         Prompt(id, State(PromptPhase.Learning, Now.AddMinutes(dueInMinutes), Now.AddMinutes(-30)), card);
+
+    private static QueueCandidate Answered(QueueCandidate sibling) => sibling with { SiblingAnsweredToday = true };
 
     private static QueueCandidate Prompt(int id, PromptState state, int? card = null, Guid? deck = null) =>
         new(Id(id), Id(5000 + (card ?? id + 500)), deck ?? Root, 0, null, state, false, null, false);

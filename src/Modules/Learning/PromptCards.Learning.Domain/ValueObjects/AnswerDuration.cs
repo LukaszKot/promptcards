@@ -4,6 +4,8 @@ namespace PromptCards.Learning.Domain.ValueObjects;
 
 public sealed record AnswerDuration
 {
+    public const int MaxMilliseconds = 60_000;
+
     public static readonly Error NegativeError = new("review.negative-duration", "An answer can't take less than 0 milliseconds.");
 
     private AnswerDuration(int milliseconds) => Milliseconds = milliseconds;

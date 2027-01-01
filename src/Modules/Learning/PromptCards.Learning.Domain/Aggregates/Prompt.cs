@@ -66,6 +66,13 @@ public sealed class Prompt : AggregateRoot<PromptId>
         });
     }
 
+    public Result<ReviewEvent> Answer(Answer answer, IReadOnlyList<ReviewEvent> later, ReplayRules rules, bool hasLeechTag) =>
+        throw new NotImplementedException();
+
+    public ReviewEvent RecordStale(Answer answer) => throw new NotImplementedException();
+
+    public void Undo(ReviewEvent answer) => throw new NotImplementedException();
+
     public void Refresh(PromptContent content) => Content = content;
 
     public PromptSnapshot TakeSnapshot() => new() { Schedule = Schedule, Overrides = Overrides };

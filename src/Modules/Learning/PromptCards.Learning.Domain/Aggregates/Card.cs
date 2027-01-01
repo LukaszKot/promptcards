@@ -95,6 +95,10 @@ public sealed class Card : AggregateRoot<CardId>
 
     public void Organise(DeckId deckId, IEnumerable<Tag> tags, DateTimeOffset now) => Update(() => MoveTo(deckId) | ReplaceTags(tags), now);
 
+    public void AddTag(Tag tag, DateTimeOffset now) => throw new NotImplementedException();
+
+    public void RemoveTag(Tag tag, DateTimeOffset now) => throw new NotImplementedException();
+
     public void Delete(DateTimeOffset now)
     {
         DeletedAt = now;
