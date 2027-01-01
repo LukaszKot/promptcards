@@ -5,6 +5,22 @@ namespace PromptCards.Scheduling.UnitTests;
 public class StudyCalendarTests
 {
     [Theory]
+    [InlineData(PromptPhase.Learning, "2026-06-10T02:00:00Z", true)]
+    [InlineData(PromptPhase.Relearning, "2026-06-10T02:00:00Z", true)]
+    [InlineData(PromptPhase.Learning, "2026-06-10T01:59:59Z", false)]
+    [InlineData(PromptPhase.Review, "2026-06-12T02:00:00Z", false)]
+    public void Learning_that_crosses_the_day_start_is_interday(PromptPhase phase, string dueAt, bool expected)
+    {
+        var state = new PromptState(phase, 0, Instant(dueAt), 0, null, Instant("2026-06-09T20:00:00Z"), 1, 0);
+
+        Assert.Equal(expected, Calendar("Europe/Warsaw", 4).IsInterdayLearning(state));
+    }
+
+    [Fact]
+    public void A_new_prompt_is_not_interday_learning() =>
+        Assert.False(Calendar("Europe/Warsaw", 4).IsInterdayLearning(PromptState.New));
+
+    [Theory]
     [InlineData("Europe/Warsaw", 4, "2026-06-10T01:59:59Z", "2026-06-09")]
     [InlineData("Europe/Warsaw", 4, "2026-06-10T02:00:00Z", "2026-06-10")]
     [InlineData("America/New_York", 4, "2026-06-10T07:59:59Z", "2026-06-09")]
