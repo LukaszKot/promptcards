@@ -64,6 +64,10 @@ Testcontainers starts and stops everything, so `dotnet test` needs only Docker.
 Everything runs end to end, the way a user sees it:
 
 - **Web:** Playwright against the full stack in Docker (SQL Server, `migrate`, the API image) and the built web app.
+- **How the web tests run** *(amendment proposed by PA-554)*:
+  - They're in `web/full-stack`. Testcontainers for Node starts the same containers as `PromptCards.IntegrationTests`, including the Service Bus emulator and Azurite, so they need only Docker.
+  - Playwright answers the Entra requests, as in the smoke test, but the access token comes from `mock-oauth2-server`. The API validates its signature, issuer, audience and scope. A real redirect to the mock was rejected: MSAL accepts only `https` authorities and asks `login.microsoftonline.com` about unknown hosts, so it would need certificates and a fake answer anyway.
+  - Each test signs in as a new user, so tests share one stack without sharing data.
 - **iOS:** XCUITest in the simulator.
 
 ### What happens to `PromptCards.Api.Tests`
@@ -85,7 +89,7 @@ The move, and moving the Scheduling and Messaging projects next to their code, i
 | 1–3 | Every PR and push to `main` | `ci.yml`, `dotnet test` on `ubuntu-latest` | Free. Docker is on the runner. |
 | 4, web | Every PR touching the web app | A web workflow on `ubuntu-latest` | Free |
 | 4, iOS | Every PR touching the iOS app | An iOS workflow on `macos-latest` | Free |
-| 5, web | Every PR | A new job on `ubuntu-latest` | Free. It adds a few minutes to build the images, start the stack and install a browser. |
+| 5, web | Every PR | `web-e2e` in `ci.yml`, on `ubuntu-latest` | Free. It adds a few minutes to build the images, start the stack and install a browser. |
 | 5, iOS | Not on PRs (see below) | | |
 
 **Cost:** the repo is public, and [standard GitHub-hosted runners are free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions), including `macos-latest`. Only waiting time is spent. If the repo ever became private, this section would have to be redone.

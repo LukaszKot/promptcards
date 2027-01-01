@@ -10,10 +10,28 @@ npm run format:check
 npm test             # Vitest
 npm run build
 npm run e2e          # Playwright against dist/, with Entra and the API faked
+npm run test:full-stack       # Playwright against the real API and database in Docker
 npm run build:card-renderer   # the iOS card renderer, in dist-card-renderer/
 ```
 
 Run `npx playwright install chromium` once to get the browser. `npm run e2e` needs a build with the settings from the "Build for the smoke test" step in `.github/workflows/web.yml`.
+
+## E2E tests
+
+`npm run test:full-stack` builds the API and Jobs images, starts them with SQL Server, the Service Bus emulator, Azurite and a mock token issuer, builds the web app and runs the tests in `full-stack/` ([ADR-0006](../docs/adr/0006-testing-strategy.md)). It needs Docker and the free ports 4174 and 5280. The API's log is in `test-results/api.log`.
+
+The two images stay on the machine as `promptcards-e2e-api` and `promptcards-e2e-jobs`, so the next run builds faster.
+
+Testcontainers for Node doesn't read Docker contexts. With Colima, set these first:
+
+```sh
+export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+```
+
+If it reports a missing `docker-credential-…` program, also set `DOCKER_AUTH_CONFIG='{}'`. All the images are public.
+
+Image URLs from the API have the host `azurite`, which the browser can't resolve. The first test that shows an image has to map it.
 
 ## Settings
 
