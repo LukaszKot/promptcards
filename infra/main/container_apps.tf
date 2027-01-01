@@ -10,6 +10,8 @@ locals {
   container_apps_location = "westeurope"
 
   sql_connection_string = "Server=tcp:${var.sql_server_fqdn},1433;Database=${var.sql_database_name};Authentication=Active Directory Managed Identity;Encrypt=True;Connect Timeout=60"
+
+  media_container_uri = "${azurerm_storage_account.app.primary_blob_endpoint}${azurerm_storage_container.media.name}"
 }
 
 resource "azurerm_user_assigned_identity" "api" {
@@ -114,6 +116,16 @@ resource "azurerm_container_app" "api" {
         name  = "DataProtection__ClientId"
         value = sensitive(azurerm_user_assigned_identity.api.client_id)
       }
+
+      env {
+        name  = "Media__ContainerUri"
+        value = local.media_container_uri
+      }
+
+      env {
+        name  = "Media__ClientId"
+        value = sensitive(azurerm_user_assigned_identity.api.client_id)
+      }
     }
 
     http_scale_rule {
@@ -140,10 +152,12 @@ resource "azurerm_container_app" "api" {
     azurerm_role_assignment.api_integration_events,
     azurerm_role_assignment.api_data_protection_blobs,
     azurerm_role_assignment.api_data_protection_key,
+    azurerm_role_assignment.api_media_blobs,
+    azurerm_role_assignment.api_blob_delegator,
   ]
 }
 
-# Purges Trash and old audit entries (PA-237). The schedule is UTC.
+# Deletes unused media (PA-231), Trash and old audit entries (PA-237). The schedule is UTC.
 resource "azurerm_container_app_job" "nightly" {
   name                         = "caj-promptcards-nightly"
   resource_group_name          = data.azurerm_resource_group.app.name
@@ -174,12 +188,24 @@ resource "azurerm_container_app_job" "nightly" {
         name  = "ConnectionStrings__PromptCards"
         value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.jobs.client_id}"
       }
+
+      env {
+        name  = "Media__ContainerUri"
+        value = local.media_container_uri
+      }
+
+      env {
+        name  = "Media__ClientId"
+        value = sensitive(azurerm_user_assigned_identity.jobs.client_id)
+      }
     }
   }
 
   lifecycle {
     ignore_changes = [template[0].container[0].image]
   }
+
+  depends_on = [azurerm_role_assignment.jobs_media_blobs]
 }
 
 # Runs EF Core migrations. CI starts it before each API rollout (PA-218).

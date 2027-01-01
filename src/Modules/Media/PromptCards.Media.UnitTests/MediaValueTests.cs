@@ -26,6 +26,15 @@ public class MediaValueTests
         Assert.Equal(FileSize.OutOfRangeError, FileSize.Create(bytes).Error);
 
     [Fact]
+    public void A_file_may_fill_the_quota_but_not_pass_it()
+    {
+        var size = FileSize.Create(10).Value;
+
+        Assert.True(MediaQuota.Check(MediaQuota.MaxBytes - 10, size).IsSuccess);
+        Assert.Equal(MediaQuota.ExceededError, MediaQuota.Check(MediaQuota.MaxBytes - 9, size).Error);
+    }
+
+    [Fact]
     public void A_type_with_a_subtype_is_accepted() => Assert.Equal("image/png", MimeType.Create("image/png").Value.Value);
 
     [Theory]

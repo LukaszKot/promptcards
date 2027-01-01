@@ -59,7 +59,7 @@ User 1─* AuditEntry (every content change, with its actor: UI, or MCP client n
 | Card | Deck, type, fields, tags, source (UI or MCP client), created, updated, deleted | Types are fixed (§4.1). |
 | Prompt | Card, ordinal, content version, scheduling state (§5.1), flag, suspended, buried-until | The prompts of one card are *siblings*. |
 | ReviewEvent | Prompt, content version, kind, rating, answered at, duration, device, client event id, state before and after | Append-only. Only undo removes a single event (§6.4); otherwise events are deleted only together with their prompt (§4.4, §4.5). What happened never changes, but a replay can rewrite the states before and after (§6.2). |
-| Media | SHA-256, MIME type, size, blob path | Deduplicated per user by hash. Referenced from Markdown by `media:<id>` URL. |
+| Media | SHA-256, MIME type, size, blob path, unreferenced since | Deduplicated per user by hash. Referenced from Markdown by `media:<id>` URL. Deleted after 30 days without a reference (§4.5). |
 | Tag | Name (hierarchical via `::`) | Belongs to a card. Special tag: `leech`. |
 | AuditEntry | Actor (user, or MCP client id and name), action, entity, before/after diff, time | Shown in the Activity screen. Kept for 1 year. |
 
@@ -112,7 +112,8 @@ Users can't define their own fields or templates.
 - Raw HTML is never interpreted. It is shown as the text the author typed, so `List<int>` stays readable.
 - **The server renders.** The backend (Markdig) renders each prompt into sanitised question and answer HTML. Both clients show that HTML in a web view with shared CSS, KaTeX and a highlight.js theme. This gives one rendering everywhere, and it lets the server compute the content hash (§4.4). See [ADR-0004](adr/0004-server-side-rendering-and-reset-rule.md).
 - **Links** keep their target only for `http`, `https` and `mailto`.
-- **Limits:** 64 KB (65,536 bytes of UTF-8) per field. Images up to 5 MB each. 1 GB of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
+- **Image files** are PNG, JPEG, GIF, WebP or SVG, recognised by their bytes. SVG is sanitised on upload: scripts, handlers, SVG animation elements and anything loaded from outside the file are removed, and one nested more than 256 levels deep is refused. See [ADR-0013](adr/0013-media-storage-and-cleanup.md).
+- **Limits:** 64 KB (65,536 bytes of UTF-8) per field. Images up to 5 MB each. 1 GB (1,073,741,824 bytes) of media per user. Each card has 1–50 prompts; for cloze, numbers above 50 are rejected.
 - **Duplicates:** a card is a duplicate when its first field (Front or Text), with whitespace and case normalised, matches another card of the same type for the same user. Cards in Trash don't count. Duplicates are never allowed. Creating cards skips them (§7.3, §9.2), including a second equal card in the same batch. An edit that would make one is refused, and the editor warns before saving.
 
 ### 4.3 Editing surfaces
@@ -145,6 +146,7 @@ The rule applies to every edit, whether it comes from MCP, web or iOS.
 - Deleting cards or decks, from any surface, is a **soft delete** into Trash for **30 days**, then a nightly job purges them.
 - Deleting a deck also deletes its subdecks and all their cards.
 - Trash can restore whole cards with their schedule and history. A deck that is restored brings back its cards that are still in Trash.
+- **Media** that no prompt has shown in any nightly run for 30 days is deleted by that job. Cards in Trash still count. Uploading the same file again restarts the 30 days.
 - **Why:** MCP lets an AI delete content. Trash plus the Activity log makes AI mistakes recoverable.
 
 ---
@@ -515,16 +517,16 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
                                      Blob Storage (media)  ◄─ signed URLs
                                      Service Bus queue (integration events between modules; a message wakes the API)
  MCP clients ── sign in via ──► platform MCP OAuth façade ──► shared Entra External ID tenant
- PromptCards Jobs (Container Apps Jobs): nightly purge of Trash > 30 days and audit > 1 year, (later) FSRS optimiser; manual EF Core migrations
+ PromptCards Jobs (Container Apps Jobs): nightly purge of Trash > 30 days, audit > 1 year and media unreferenced > 30 days, (later) FSRS optimiser; manual EF Core migrations
 ```
 
 The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). Each module has its own `Domain`, `Application`, `Infrastructure` and `Contracts` projects, and modules reach each other only through `Contracts`:
 - **Learning**: decks, presets, cards, tags, prompts, review events, study packs, Card info, Trash and audit
-- **Stats**: the statistics in §8.2 except Card info. It reads Learning through queries in `Learning.Contracts`.
+- **Stats**: the statistics in §8.2 except Card info. It reads Learning through providers in `Learning.Contracts`.
 - **Media**: media records, Blob Storage and signed URLs
 - **Identity**: users and registered MCP clients
 
-Use cases are commands and queries sent through Mediator. Their messages are in `Contracts` and their handlers in `Application`, and a pipeline behavior in the API saves after each successful command ([ADR-0010](adr/0010-commands-and-queries-through-mediator.md)).
+Use cases are commands and queries sent through Mediator. Their messages are in `Contracts` and their handlers in `Application`, and a pipeline behavior in the API saves after each successful command ([ADR-0010](adr/0010-commands-and-queries-through-mediator.md)). Handlers never send through Mediator: they use LINQ, or a provider from another module's `Contracts`.
 
 When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset. A module can also handle its own events: Learning writes audit entries from `CardCreated`, `CardUpdated` and `CardDeleted`.
 
@@ -576,6 +578,10 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 - **Preview** takes a type and fields, and the card's id when it already exists. It returns each prompt's HTML and whether saving would create, reset or keep it, the ordinals that would be removed, and `duplicateOf`: the id of another card that matches, or null.
 - **Audit:** every write adds one entry per card, with what was there before and after. An update lists only what changed. The entry is written from an event, so it appears shortly after the write, not within it.
 
+**Media:**
+- **Upload** takes one file, as the multipart field `file`. It answers 200 with the `id` and `markdown`, the `![](media:<id>)` snippet. A file the user already has gives the existing id. The codes are `media.size-out-of-range`, `media.unsupported-type`, `media.invalid-svg` and `media.quota-exceeded`.
+- **Get** answers 302 to a signed URL that is valid for 15 minutes.
+
 ### 9.3 Data (Azure SQL, EF Core)
 
 | Table | Notes |
@@ -587,7 +593,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, require a bearer toke
 | `CardTags` | `(CardId, Tag)`, `UserId` |
 | `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
 | `ReviewEvents` | `UserId`, `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Reason` (such as `content-edit`), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson` (§5.1 state, overrides included; null for stale events). Index `(PromptId, AnsweredAt)`. |
-| `Media` | In the `media` schema. `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath`, `CreatedAt` |
+| `Media` | In the `media` schema. `UserId`, `Sha256` (unique per user), `Mime`, `Size`, `BlobPath`, `CreatedAt`, `UnreferencedSince` (null while a prompt shows it) |
 | `AuditEntries` | `UserId`, `ActorType`, `ActorId`, `ActorName`, `Action`, `EntityType`, `EntityId`, `DiffJson`, `At` |
 | `McpClients` | In the `identity` schema. Registered OAuth clients per user: `UserId`, `ClientId` (unique per user), `Name`, `LastUsedAt`, `RevokedAt` |
 | `OutboxMessages` | One per publishing module, in its schema. `Id` (UUIDv7, the message ID), `Type`, `Payload` (JSON), `UserId`, `OccurredAt`, `SentAt`, `Attempts` |
@@ -609,7 +615,7 @@ These follow the portfolio platform conventions in `../platform` and the TaskHiv
 | Identity | The shared Entra External ID tenant (platform ADR-0002). PromptCards has its own app registrations (API, web SPA and iOS public client) and its own user flow: email with password, or Apple, with sign-up off. The API validates the tokens itself and requires the `access_as_user` scope on every `/api/*` route. See [ADR-0009](adr/0009-identity-registrations-users-and-isolation.md). MCP clients sign in through the shared MCP OAuth façade in `platform` (§7.1). |
 | Database | A free-tier Azure SQL serverless database on the shared platform server (platform ADR-0005), with `freeLimitExhaustionBehavior = BillOverUsage`, so overage is billed and the database stays online. Entra managed identity only (`Authentication=Active Directory Managed Identity`, connection string `ConnectionStrings__PromptCards`). Migrations run as a manually triggered Container Apps Job, which CI starts and waits for before it rolls out the API. If the job fails, the old revision keeps running, so migrations must stay backward compatible with it. The estimated load is about 23 of the 27.8 free vCore-hours a month ([ADR-0001](adr/0001-hosting-and-data-on-shared-platform.md)). Cold resume can take tens of seconds, which study packs hide for study but not for editing. |
 | Messaging | One Azure Service Bus namespace (Basic) in `rg-promptcards` with one queue, `integration-events`. Entra managed identity only: SAS is off, and the API's identity has its roles on the queue alone. Expected cost is at most $0.05 a month. See [ADR-0007](adr/0007-service-bus-integration-events.md). |
-| Media | Blob Storage (private), with short-lived signed URLs (24 h in packs). Account keys are off, so only user-delegation SAS works. Soft delete 7 days. |
+| Media | Blob Storage (private), with short-lived signed URLs (15 minutes from `GET /api/media/{id}`, 24 h in packs). Account keys are off, so only user-delegation SAS works. CORS allows `GET` from any origin, because browsers send `Origin: null` after the redirect. Soft delete 7 days. The Jobs identity can write to the media container only. See [ADR-0013](adr/0013-media-storage-and-cleanup.md). |
 | Secrets | Key Vault with RBAC, read through managed identity. No secrets in repos or Terraform state, except values the azurerm provider always stores in state: the Static Web App's deployment token, and the Service Bus namespace's SAS keys, the storage account's keys and Application Insights' instrumentation key, none of which work because key authentication is off. |
 | .NET on Container Apps | The API persists its ASP.NET Core Data Protection keys to Blob Storage, wrapped by a Key Vault key, as platform ADR-0004 requires. Jobs doesn't use Data Protection. |
 | Observability | Application Insights on the shared platform Log Analytics workspace, with Entra-only ingestion, 30-day retention and minimal logging. MCP tool calls are logged with their tool name and duration, and without card content. |
@@ -656,6 +662,7 @@ Newest first.
 | Date | Decision | Sections affected |
 |---|---|---|
 | 2027-01-01 | PA-230: the Decks and Presets API. The deck list is flat, with parent ids. Its counts are today's study queue, with limits and burying applied. Deleting a deck takes its subdecks and cards with it, and is audited once per deck, not per card (ADR-0011, proposed amendment). The Default deck can't be deleted. Steps are written as `1m 10m 1d`, each at most 36,500 days. | §2, §4.5, §5.2, §9.2 |
+| 2027-01-01 | PA-231, ADR-0013 (accepted): media upload, redirect and cleanup. The type comes from the file's bytes, and SVG is rebuilt from an allowlist. The 30 days before an unused file is deleted count from when it was last referenced, or uploaded, and Trash counts as a reference. Storage CORS allows `GET` from any origin. Handlers never send through Mediator and use a provider for another module's data (ADR-0010 amended). The nightly job may list the users who have media, the one query that crosses users. | §2, §4.2, §4.5, §9.1, §9.2, §9.3, §9.4 |
 | 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Duplicates are never allowed, by create or edit; cards in Trash don't count, and preview reports a duplicate (ADR-0011, amended). Data changed by someone else first gives 409 (ADR-0010, amended). Audit entries are written from events, in their own transaction, and events can be larger than a Service Bus message (ADR-0002, ADR-0008 and ADR-0011, amended). | §4.2, §4.4, §5.2, §7.3, §9.1, §9.2, §9.3 |
 | 2026-12-28 | PA-229, ADR-0004 (amended): the answer side of a Cloze card shows only the filled-in text and Extra. Revealed text is marked. Braces inside a deletion are paired, unlike in Anki, so TeX works. Malformed clozes, missing fields and fields of another card type are rejected. Links keep only `http`, `https` and `mailto` targets. | §4.1, §4.2 |
 | 2026-12-28 | PA-219: only the API can reach the Data Protection key ring and its wrapping key, because Jobs doesn't use them. Key authentication is off on the storage account and Application Insights, so their keys are accepted in Terraform state, where the provider always stores them. PA-348 connects the API to Application Insights. | §9.4 |

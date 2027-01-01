@@ -6,6 +6,8 @@ namespace PromptCards.Media.Domain.Aggregates;
 
 public sealed class MediaFile : AggregateRoot<MediaFileId>
 {
+    private static readonly TimeSpan UnreferencedLifetime = TimeSpan.FromDays(30);
+
     private MediaFile(MediaFileId id, UserId userId, Sha256Hash sha256, MimeType mime, BlobPath blobPath, DateTimeOffset createdAt)
         : base(id)
     {
@@ -28,6 +30,22 @@ public sealed class MediaFile : AggregateRoot<MediaFileId>
 
     public DateTimeOffset CreatedAt { get; private set; }
 
-    public static MediaFile Create(UserId userId, Sha256Hash sha256, MimeType mime, FileSize size, BlobPath blobPath, DateTimeOffset now) =>
-        new(MediaFileId.New(), userId, sha256, mime, blobPath, now) { Size = size };
+    public DateTimeOffset? UnreferencedSince { get; private set; }
+
+    public static MediaFile Create(UserId userId, ImageContent image, DateTimeOffset now)
+    {
+        var id = MediaFileId.New();
+
+        return new(id, userId, image.Sha256, image.Mime, BlobPath.For(id), now) { Size = image.Size, UnreferencedSince = now };
+    }
+
+    public void UploadAgain(DateTimeOffset now)
+    {
+        if (UnreferencedSince is not null)
+        {
+            UnreferencedSince = now;
+        }
+    }
+
+    public bool IsExpired(DateTimeOffset now) => UnreferencedSince <= now - UnreferencedLifetime;
 }

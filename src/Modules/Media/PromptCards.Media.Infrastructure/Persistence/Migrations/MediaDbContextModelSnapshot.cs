@@ -17,7 +17,7 @@ partial class MediaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228111111_InitialCreate";
+    public override string LastMigrationId => "20270101115357_AddMediaUnreferencedSince";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -52,6 +52,9 @@ partial class MediaDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(32)
                     .HasColumnType("binary(32)")
                     .IsFixedLength();
+
+                b.Property<DateTimeOffset?>("UnreferencedSince")
+                    .HasColumnType("datetimeoffset");
 
                 b.Property<Guid>("UserId")
                     .HasColumnType("uniqueidentifier");

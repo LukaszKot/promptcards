@@ -13,6 +13,14 @@ resource "azurerm_storage_account" "app" {
   local_user_enabled              = false
 
   blob_properties {
+    cors_rule {
+      allowed_methods    = ["GET"]
+      allowed_origins    = ["*"]
+      allowed_headers    = ["*"]
+      exposed_headers    = ["Content-Length"]
+      max_age_in_seconds = 3600
+    }
+
     delete_retention_policy {
       days = 7
     }
@@ -43,6 +51,13 @@ resource "azurerm_role_assignment" "api_media_blobs" {
   scope                = azurerm_storage_container.media.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = sensitive(azurerm_user_assigned_identity.api.principal_id)
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "jobs_media_blobs" {
+  scope                = azurerm_storage_container.media.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = sensitive(azurerm_user_assigned_identity.jobs.principal_id)
   principal_type       = "ServicePrincipal"
 }
 

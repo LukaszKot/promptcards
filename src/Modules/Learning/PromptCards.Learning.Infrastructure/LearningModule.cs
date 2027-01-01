@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using PromptCards.Identity.Contracts;
 using PromptCards.Learning.Application;
+using PromptCards.Learning.Application.Queries;
 using PromptCards.Learning.Contracts;
 using PromptCards.Learning.Domain.Services;
 using PromptCards.Learning.Infrastructure.Html;
@@ -28,6 +29,7 @@ public static class LearningModule
             .UseOutbox<LearningDbContext>(provider));
         services.AddScoped<ILearningDbContext>(provider => provider.GetRequiredService<LearningDbContext>());
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<LearningDbContext>());
+        services.AddScoped<IReferencedMediaProvider, ReferencedMediaProvider>();
         services.AddSingleton<IHtmlValidator, AngleSharpHtmlValidator>();
         services.AddSingleton<IMarkdownRenderer, MarkdigRenderer>();
         services.AddScoped<StudyQueueLoader>();
