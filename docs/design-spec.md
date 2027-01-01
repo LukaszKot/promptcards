@@ -302,11 +302,18 @@ Each action below writes a `manual` review event.
 | Action | Effect |
 |---|---|
 | Suspend / unsuspend | Sets or clears the suspended flag |
-| Bury | Prompt or whole card, until the next day start |
+| Bury / unbury | Prompt or whole card, until the next day start, or until unburied |
 | Forget | Back to New at the end of the queue. The content version stays the same. |
-| Set due date | `0` = today, `3` = in 3 days, `1-7` = random in a range |
-| Reposition new prompts | Changes their positions in the new queue |
+| Set due date | `0` = today, `3` = in 3 days, `1-7` = random in a range, drawn separately for each prompt |
+| Reposition new prompts | Moves them to the front or the end of the new queue, in the order given. Prompts that aren't New are left alone. |
 | Flag | Sets the flag colour, 0–7 |
+
+- **Each action changes only its own part.** Forget and set due date keep the suspended, buried and flag state, as a reset does (§4.4).
+- **Set due date moves the prompt to Review.** A Review prompt keeps its interval. Any other prompt gets the number of days as its interval, at least 1.
+- **A New prompt given a due date** starts with the stability and difficulty of a first Good answer, counted from that moment ([ADR-0005](adr/0005-fsrs-6-in-csharp.md)). Its reps stay 0.
+- **Siblings share a position** in the new queue when their card is forgotten or repositioned.
+- **No event** is written for a prompt the action doesn't change.
+- **Unbury** doesn't bring back siblings of a prompt answered today (§5.7). Only undoing the answer does.
 
 ---
 
@@ -378,7 +385,7 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
   - `answeredAt` is clamped to no later than the receive time.
   - An event older than the prompt's latest applied event (two devices studied the same prompt offline) is inserted in time order. The prompt's state is then recomputed from that point forward, using the stored events. Both reviews are kept, as in Anki.
   - The replay rewrites the stored states before and after each later event. Ratings, times, durations and content versions never change.
-  - Manual events are replayed by their recorded effect, so a random due date isn't drawn again. Only what the event changed is repeated. A new due date keeps the replayed memory state and counters, and a new queue position applies only if the prompt is still New.
+  - Manual events are replayed by their recorded effect, so a random due date isn't drawn again. Only what the event changed is repeated. A new due date keeps the replayed memory state, last review and counters, and a new queue position applies only if the prompt is still New.
   - An event's kind (learn, review, relearn) also stays as recorded. Its state before says which phase the replayed answer was given in.
   - The replay uses the current preset and due counts.
 - **Leeches:** when an answer makes the prompt a leech (§5.3), its card is tagged `leech` and the prompt is suspended, or only tagged, as the preset says. A late answer can also turn a later lapse into a leech.
@@ -572,7 +579,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, compressed with Brotl
 | Decks | `GET/POST /api/decks`, `PATCH/DELETE /api/decks/{id}` |
 | Presets | `GET/POST /api/presets`, `PATCH/DELETE /api/presets/{id}` |
 | Cards | `GET /api/cards?q=…`, `POST /api/cards` (batch), `GET/PATCH/DELETE /api/cards/{id}`, `POST /api/cards/preview` (renders and reports which prompts would reset) |
-| Prompts | `POST /api/prompts/actions` (suspend, bury, forget, set-due, reposition, flag) |
+| Prompts | `POST /api/prompts/actions` (suspend, unsuspend, bury, unbury, forget, set due, reposition, flag) |
 | Study | `GET /api/study/pack`, `POST /api/study/answers`, `POST /api/study/answers/{id}/undo` |
 | Media | `POST /api/media`, `GET /api/media/{id}` (redirects to a signed URL) |
 | Stats | `GET /api/stats?scope=…&range=…`, `GET /api/cards/{id}/progress` |
@@ -601,6 +608,24 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, compressed with Brotl
 - **Update** changes only what is sent: deck, type, fields or tags. `fields` and `tags` each replace the whole set. The response has the new `updatedAt`, `resetPrompts`, `createdPrompts` and `removedPrompts`. An edit that would duplicate another card is refused with 409. If `expectedUpdatedAt` is sent and doesn't match, the answer is 409 and nothing is saved. Prompts are rendered again only when the type or fields are sent. An update that changes nothing leaves `updatedAt` alone and isn't audited.
 - **Preview** takes a type and fields, and the card's id when it already exists. It returns each prompt's HTML and whether saving would create, reset or keep it, the ordinals that would be removed, and `duplicateOf`: the id of another card that matches, or null.
 - **Audit:** every write adds one entry per card, with what was there before and after. An update lists only what changed. The entry is written from an event, so it appears shortly after the write, not within it.
+
+**Prompt actions** (§5.8):
+
+```
+POST /api/prompts/actions
+{ action: suspend | unsuspend | bury | unbury | forget | setDue | reposition | flag,
+  promptIds?: [UUID], cardIds?: [UUID],     // 1 to 1,000 together
+  due?: "0" | "3" | "1-7",                  // for setDue
+  position?: front | end,                   // for reposition
+  flag?: 0–7 }                              // for flag
+→ { changedPromptIds: [UUID] }
+```
+
+- A card id means all its prompts.
+- The whole request is one transaction.
+- Ids that don't exist, are in Trash or belong to another user are skipped, so one deleted card doesn't block a bulk action.
+- The codes are `prompts.batch-size`, `prompts.unknown-action`, `prompts.unknown-position`, `prompt.invalid-due` and `prompt.flag-out-of-range`.
+- **Audit:** none. The `manual` review events are the record.
 
 **Media:**
 - **Upload** takes one file, as the multipart field `file`. It answers 200 with the `id` and `markdown`, the `![](media:<id>)` snippet. A file the user already has gives the existing id. The codes are `media.size-out-of-range`, `media.unsupported-type`, `media.invalid-svg` and `media.quota-exceeded`.
@@ -685,6 +710,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2027-01-01 | PA-232: manual prompt actions, with unbury added. Set due date gives a New prompt the memory of a first Good answer (ADR-0005, amendment proposed). Reposition moves prompts to the front or the end instead of to a number. Forget and set due date keep the suspended, buried and flag state. Ids that can't be found are skipped. | §5.8, §6.2, §9.2 |
 | 2027-01-01 | PA-554, ADR-0006 (amended): web E2E tests run on every PR against the whole stack in Docker, started by Testcontainers for Node. The browser's Entra requests are answered by the test, and the access token comes from a mock issuer, so the API validates a real token without the Entra tenant. | §8.3 |
 | 2027-01-01 | PA-241: answer events and undo. Answers are applied one at a time, each in its own transaction. Malformed ones get the status `invalid`. Fresh outcomes are sent only while the prompt stays in today's session. Siblings of a prompt answered today are buried without storing it. Undo takes back the `leech` tag if the answer added it (ADR-0003 and ADR-0011, amended). | §5.7, §6.2, §6.4, §9.3 |
 | 2027-01-01 | PA-235, ADR-0004 and ADR-0006 (amended): the shared card renderer has one source and two builds, one for the web app and a standalone folder for iOS. Math is KaTeX HTML with MathML. Code is highlighted only in a named, common language. Light and dark follow the page through CSS `light-dark()`, so iOS 17.5 is the minimum. Screenshots of the server's golden HTML are compared in Chromium and WebKit. | §4.2, §8.3 |
