@@ -7,12 +7,10 @@ namespace PromptCards.Learning.Application;
 internal static class CardInput
 {
     public static readonly Error UnknownTypeError = new(
-        "card.unknown-type", $"The card type must be one of: {string.Join(", ", Enum.GetValues<CardType>().Select(WireName.Of))}.");
+        "card.unknown-type", $"The card type must be one of: {WireName.List<CardType>()}.");
 
     public static Result<CardType> ParseType(string? type) =>
-        Enum.GetValues<CardType>().Where(value => WireName.Of(value) == type).Cast<CardType?>().SingleOrDefault() is { } known
-            ? known
-            : UnknownTypeError;
+        WireName.Parse<CardType>(type) is { } known ? known : UnknownTypeError;
 
     public static Result<CardContent> ParseContent(string? type, CardFieldSet? fields) =>
         ParseType(type).OnSuccess(known => CardContent.Create(known, ToFields(fields)));
