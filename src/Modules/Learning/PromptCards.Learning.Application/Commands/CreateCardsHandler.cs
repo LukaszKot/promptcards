@@ -63,7 +63,7 @@ public sealed class CreateCardsHandler(
     private Result<Draft> Parse(NewCard card, HashSet<DeckId> decks)
     {
         var deckId = DeckId.Create(card.DeckId)
-            .OnSuccess(id => decks.Contains(id) ? (Result<DeckId>)id : CardQueries.UnknownDeckError);
+            .OnSuccess(id => decks.Contains(id) ? (Result<DeckId>)id : Deck.UnknownError);
         var content = CardInput.ParseContent(card.Type, card.Fields);
         var tags = CardInput.ParseTags(card.Tags);
 

@@ -20,8 +20,21 @@ internal sealed class LearningEventMapper : IIntegrationEventMapper<LearningDbCo
                 updated.CardId.Value, updated.UserId.Value, ToVersion(updated.Before), ToVersion(updated.After), updated.OccurredAt),
         ],
         CardDeleted deleted => [new CardDeletedEvent(deleted.CardId.Value, deleted.UserId.Value, ToVersion(deleted.Card), deleted.OccurredAt)],
+        DeckCreated created => [new DeckCreatedEvent(created.DeckId.Value, created.UserId.Value, ToVersion(created.Deck), created.OccurredAt)],
+        DeckUpdated updated =>
+        [
+            new DeckUpdatedEvent(
+                updated.DeckId.Value, updated.UserId.Value, ToVersion(updated.Before), ToVersion(updated.After), updated.OccurredAt),
+        ],
+        DeckDeleted deleted =>
+        [
+            new DeckDeletedEvent(deleted.DeckId.Value, deleted.UserId.Value, ToVersion(deleted.Deck), deleted.Cards, deleted.OccurredAt),
+        ],
         _ => [],
     };
+
+    private static DeckVersion ToVersion(DeckSnapshot deck) =>
+        new(deck.ParentId?.Value, deck.Name.Value, deck.Description, deck.PresetId.Value);
 
     private static CardVersion ToVersion(CardSnapshot card) => new(
         card.DeckId.Value,

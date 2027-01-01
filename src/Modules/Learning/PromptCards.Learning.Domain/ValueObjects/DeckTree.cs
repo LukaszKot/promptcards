@@ -15,6 +15,8 @@ public sealed class DeckTree
         _children = decks.OrderBy(deck => deck.Name.Value, StringComparer.InvariantCultureIgnoreCase).ToLookup(deck => deck.ParentId);
     }
 
+    public Deck? Find(DeckId id) => _decks.GetValueOrDefault(id);
+
     public IReadOnlyList<Deck> InOrder() => Walk(_children[null]);
 
     public IReadOnlyList<Deck> GetSubtree(Deck root) => Walk([root]);

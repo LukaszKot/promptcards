@@ -250,6 +250,200 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DecksResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateDeckCommand"];
+                    "text/json": components["schemas"]["CreateDeckCommand"];
+                    "application/*+json": components["schemas"]["CreateDeckCommand"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreatedDeck"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/decks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeletedDecks"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateDeckRequest"];
+                    "text/json": components["schemas"]["UpdateDeckRequest"];
+                    "application/*+json": components["schemas"]["UpdateDeckRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -317,6 +511,180 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PresetsResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePresetCommand"];
+                    "text/json": components["schemas"]["CreatePresetCommand"];
+                    "application/*+json": components["schemas"]["CreatePresetCommand"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreatedPreset"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/presets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePresetRequest"];
+                    "text/json": components["schemas"]["UpdatePresetRequest"];
+                    "application/*+json": components["schemas"]["UpdatePresetRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -370,6 +738,56 @@ export interface components {
         CreateCardsResult: {
             results: components["schemas"]["CreateCardResult"][];
         };
+        CreatedDeck: {
+            /** Format: uuid */
+            id: string;
+        };
+        CreateDeckCommand: {
+            name?: null | string;
+            /** Format: uuid */
+            presetId?: null | string;
+            description?: null | string;
+        };
+        CreatedPreset: {
+            /** Format: uuid */
+            id: string;
+        };
+        CreatePresetCommand: {
+            name?: null | string;
+            options?: null | components["schemas"]["PresetOptionChanges"];
+        };
+        DeckCounts: {
+            /** Format: int32 */
+            new: number;
+            /** Format: int32 */
+            learning: number;
+            /** Format: int32 */
+            due: number;
+            /** Format: int32 */
+            total: number;
+        };
+        DeckDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            parentId: null | string;
+            name: string;
+            description: null | string;
+            /** Format: uuid */
+            presetId: string;
+            presetName: string;
+            isDefault: boolean;
+            counts: components["schemas"]["DeckCounts"];
+        };
+        DecksResult: {
+            decks: components["schemas"]["DeckDetails"][];
+        };
+        DeletedDecks: {
+            /** Format: int32 */
+            decks: number;
+            /** Format: int32 */
+            cards: number;
+        };
         Me: {
             /** Format: uuid */
             id: string;
@@ -384,6 +802,60 @@ export interface components {
             type: null | string;
             fields: null | components["schemas"]["CardFieldSet"];
             tags?: null | string[];
+        };
+        PresetDetails: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isDefault: boolean;
+            options: components["schemas"]["PresetOptionValues"];
+        };
+        PresetOptionChanges: {
+            /** Format: int32 */
+            newPerDay?: null | number;
+            /** Format: int32 */
+            reviewsPerDay?: null | number;
+            newIgnoresReviewLimit?: null | boolean;
+            learningSteps?: null | string;
+            relearningSteps?: null | string;
+            /** Format: double */
+            desiredRetention?: null | number;
+            /** Format: int32 */
+            maximumInterval?: null | number;
+            /** Format: int32 */
+            leechThreshold?: null | number;
+            leechAction?: null | string;
+            buryNew?: null | boolean;
+            buryReviews?: null | boolean;
+            buryInterdayLearning?: null | boolean;
+            newMix?: null | string;
+            interdayLearningMix?: null | string;
+            fsrsParameters?: null | number[];
+        };
+        PresetOptionValues: {
+            /** Format: int32 */
+            newPerDay: number;
+            /** Format: int32 */
+            reviewsPerDay: number;
+            newIgnoresReviewLimit: boolean;
+            learningSteps: string;
+            relearningSteps: string;
+            /** Format: double */
+            desiredRetention: number;
+            /** Format: int32 */
+            maximumInterval: number;
+            /** Format: int32 */
+            leechThreshold: number;
+            leechAction: string;
+            buryNew: boolean;
+            buryReviews: boolean;
+            buryInterdayLearning: boolean;
+            newMix: string;
+            interdayLearningMix: string;
+            fsrsParameters: number[];
+        };
+        PresetsResult: {
+            presets: components["schemas"]["PresetDetails"][];
         };
         PreviewCardQuery: {
             type: null | string;
@@ -451,6 +923,18 @@ export interface components {
             resetPrompts: components["schemas"]["PromptReference"][];
             createdPrompts: components["schemas"]["PromptReference"][];
             removedPrompts: components["schemas"]["PromptReference"][];
+        };
+        UpdateDeckRequest: {
+            name?: null | string;
+            /** Format: uuid */
+            parentId?: null | string;
+            /** Format: uuid */
+            presetId?: null | string;
+            description?: null | string;
+        };
+        UpdatePresetRequest: {
+            name?: null | string;
+            options?: null | components["schemas"]["PresetOptionChanges"];
         };
     };
     responses: never;
