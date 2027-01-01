@@ -164,7 +164,7 @@ The scheduler is a pure, deterministic .NET library, `PromptCards.Scheduling`. I
 | `dueAt` | UTC instant. Intraday learning is due at an exact time. Review and interday learning are due at the user's day start of the due day. |
 | `scheduledDays` | Last interval in days (Review). 0 in every other state. |
 | `stability` (S), `difficulty` (D) | FSRS memory state. Null while New. |
-| `lastReviewedAt` | UTC instant of the last answer |
+| `lastReviewedAt` | UTC instant of the last answer, or of "set due date" on a New prompt (§5.8) |
 | `reps`, `lapses` | Counters within the current content version |
 | `newPosition` | Order in the new queue (New only) |
 | `suspended`, `buriedUntil`, `flag` (0–7) | Overrides. Burying ends at the next day start. |
@@ -385,7 +385,7 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
   - `answeredAt` is clamped to no later than the receive time.
   - An event older than the prompt's latest applied event (two devices studied the same prompt offline) is inserted in time order. The prompt's state is then recomputed from that point forward, using the stored events. Both reviews are kept, as in Anki.
   - The replay rewrites the stored states before and after each later event. Ratings, times, durations and content versions never change.
-  - Manual events are replayed by their recorded effect, so a random due date isn't drawn again. Only what the event changed is repeated. A new due date keeps the replayed memory state, last review and counters, and a new queue position applies only if the prompt is still New.
+  - Manual events are replayed by their recorded effect, so a random due date isn't drawn again. Only what the event changed is repeated. A new due date keeps the replayed memory state, last review and counters, and also the interval of a prompt in Review. A new queue position, including one from forgetting a prompt that was already New, applies only if the prompt is still New.
   - An event's kind (learn, review, relearn) also stays as recorded. Its state before says which phase the replayed answer was given in.
   - The replay uses the current preset and due counts.
 - **Leeches:** when an answer makes the prompt a leech (§5.3), its card is tagged `leech` and the prompt is suspended, or only tagged, as the preset says. A late answer can also turn a later lapse into a leech.
