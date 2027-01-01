@@ -9,4 +9,11 @@ public sealed record PromptOverrides
     public required DateTimeOffset? BuriedUntil { get; init; }
 
     public required PromptFlag Flag { get; init; }
+
+    public PromptOverrides Repeat(PromptOverrides before, PromptOverrides after) => new()
+    {
+        Suspended = before.Suspended == after.Suspended ? Suspended : after.Suspended,
+        BuriedUntil = before.BuriedUntil == after.BuriedUntil ? BuriedUntil : after.BuriedUntil,
+        Flag = before.Flag == after.Flag ? Flag : after.Flag,
+    };
 }

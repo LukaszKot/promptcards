@@ -12,12 +12,13 @@ public sealed class StudyQueueLoader(ILearningDbContext db, IStudyDaySettingsPro
     public async Task<StudyQueues> LoadAsync(
         DeckTree tree, IReadOnlyDictionary<PresetId, Preset> presets, int days, CancellationToken cancellationToken)
     {
-        var settings = await settingsProvider.GetAsync(cancellationToken);
-        var calendar = new StudyCalendar(TimeZoneInfo.FindSystemTimeZoneById(settings.TimeZone), settings.DayStartHour);
+        var calendar = await settingsProvider.GetCalendarAsync(cancellationToken);
         var now = timeProvider.GetUtcNow();
         var today = calendar.StudyDay(now);
-        var candidates = await LoadCandidatesAsync(calendar.DayStart(today.AddDays(days)), cancellationToken);
-        var answered = await LoadAnsweredAsync(calendar.DayStart(today), cancellationToken);
+        var answers = await LoadAnswersAsync(calendar.DayStart(today), cancellationToken);
+        var answered = answers.ToLookup(answer => answer.DeckId, answer => answer.Before);
+        var candidates = await LoadCandidatesAsync(
+            calendar.DayStart(today.AddDays(days)), answers.ToLookup(answer => answer.CardId, answer => answer.PromptId), cancellationToken);
         var decks = tree.InOrder().Select(deck => new QueueDeck(
             deck.Id.Value,
             deck.ParentId?.Value,
@@ -28,7 +29,8 @@ public sealed class StudyQueueLoader(ILearningDbContext db, IStudyDaySettingsPro
         return new StudyQueues(tree, decks, candidates, now, calendar);
     }
 
-    private async Task<List<QueueCandidate>> LoadCandidatesAsync(DateTimeOffset end, CancellationToken cancellationToken)
+    private async Task<List<QueueCandidate>> LoadCandidatesAsync(
+        DateTimeOffset end, ILookup<CardId, PromptId> answered, CancellationToken cancellationToken)
     {
         var prompts = await db.Prompts.AsNoTracking()
             .Where(prompt => !prompt.Overrides.Suspended && (prompt.Overrides.BuriedUntil == null || prompt.Overrides.BuriedUntil < end))
@@ -47,18 +49,27 @@ public sealed class StudyQueueLoader(ILearningDbContext db, IStudyDaySettingsPro
                 prompt.Schedule.ToPromptState(),
                 Suspended: false,
                 prompt.BuriedUntil,
-                Trashed: false)),
+                Trashed: false)
+            {
+                SiblingAnsweredToday = answered[prompt.CardId].Any(id => id != prompt.Id),
+            }),
         ];
     }
 
-    private async Task<ILookup<DeckId, PromptState>> LoadAnsweredAsync(DateTimeOffset dayStart, CancellationToken cancellationToken)
+    private async Task<List<TodaysAnswer>> LoadAnswersAsync(DateTimeOffset dayStart, CancellationToken cancellationToken)
     {
         var answers = await db.ReviewEvents.AsNoTracking()
             .Where(answer => answer.AnsweredAt >= dayStart && answer.StateBefore != null)
             .Where(answer => answer.Kind == ReviewKind.Learn || answer.Kind == ReviewKind.Review || answer.Kind == ReviewKind.Relearn)
-            .Join(db.Prompts, answer => answer.PromptId, prompt => prompt.Id, (answer, prompt) => new { prompt.Card.DeckId, answer.StateBefore })
+            .Join(db.Prompts, answer => answer.PromptId, prompt => prompt.Id, (answer, prompt) => new { prompt.Card.DeckId, prompt.CardId, prompt.Id, answer.StateBefore })
             .ToListAsync(cancellationToken);
 
-        return answers.ToLookup(answer => answer.DeckId, answer => answer.StateBefore!.Schedule.ToPromptState());
+        return
+        [
+            .. answers.Select(answer => new TodaysAnswer(
+                answer.DeckId, answer.CardId, answer.Id, answer.StateBefore!.Schedule.ToPromptState())),
+        ];
     }
+
+    private sealed record TodaysAnswer(DeckId DeckId, CardId CardId, PromptId PromptId, PromptState Before);
 }

@@ -68,12 +68,18 @@ If an answer is older than the prompt's latest applied event, it's inserted in t
 - **Manual events are replayed by their recorded effect.** A due date picked at random from `1-7` isn't drawn again.
 - **Replay uses the current preset and due counts**, because past ones aren't stored. Stability and difficulty depend on ratings, answer times and the FSRS parameters, not on earlier due dates, so load balancing can't distort them. We checked this with 20,000 random answers, scheduled with two different sets of steps, retention and due counts. Nearly every due date differed, and stability and difficulty never did.
 
+### Siblings
+
+*(Added by PA-241)* An answer buries the card's other prompts until tomorrow, as in Anki. The queue builder works this out from today's answers instead of the answer setting `buriedUntil` on them. An answer then still changes one prompt, and undo and late answers need no extra work. The cost is that unburying can't bring these siblings back the same day; only undoing the answer does.
+
 ### Stale versions and deleted prompts
 
 - **Stale:** if the prompt's content version has changed since the pack was built, the answer is stored as a `stale` event and doesn't affect the schedule. The user answered a card that no longer exists in that form.
 - **Deleted:** if the prompt is in Trash or gone, the answer is dropped.
 
-The response reports either case per event, and the client removes the event from its outbox.
+- **Invalid** *(Amended by PA-241)*: if a value is missing or impossible, the answer is refused on its own and isn't stored. The rest of the batch is applied, so one bad answer can't block an outbox.
+
+The response reports each case per event, and the client removes the event from its outbox.
 
 ### Undo
 

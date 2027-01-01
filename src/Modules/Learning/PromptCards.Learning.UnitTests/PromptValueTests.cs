@@ -59,6 +59,13 @@ public class PromptValueTests
         Assert.Equal(AnswerDuration.NegativeError, AnswerDuration.Create(-1).Error);
     }
 
+    [Theory]
+    [InlineData(60_000, 60_000)]
+    [InlineData(60_001, 60_000)]
+    [InlineData(int.MaxValue, 60_000)]
+    public void An_answer_counts_for_at_most_a_minute(int milliseconds, int expected) =>
+        Assert.Equal(expected, AnswerDuration.Create(milliseconds).Value.Milliseconds);
+
     [Fact]
     public void Tags_that_differ_only_in_case_are_equal()
     {

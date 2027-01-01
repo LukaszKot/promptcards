@@ -9,4 +9,7 @@ public sealed record QueueCandidate(
     PromptState State,
     bool Suspended,
     DateTimeOffset? BuriedUntil,
-    bool Trashed);
+    bool Trashed)
+{
+    public bool SiblingAnsweredToday { get; init; }
+}

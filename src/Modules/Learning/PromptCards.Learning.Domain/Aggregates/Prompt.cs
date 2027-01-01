@@ -66,7 +66,59 @@ public sealed class Prompt : AggregateRoot<PromptId>
         });
     }
 
+    public Result<ReviewEvent> Answer(Answer answer, IReadOnlyList<ReviewEvent> later, ReplayRules rules, bool hasLeechTag)
+    {
+        var before = later.Count > 0 ? later[0].StateBefore! : TakeSnapshot();
+
+        return rules.Answer(Id, before, answer.Rating, answer.AnsweredAt).OnSuccess(answered => later
+            .Aggregate(
+                (Result<List<Replayed>>)new List<Replayed> { answered },
+                (replayed, next) => replayed.OnSuccess(steps => next.Replay(steps[^1], rules).OnSuccess(step => steps.Append(step).ToList())))
+            .OnSuccess(steps =>
+            {
+                later.Index().ToList().ForEach(next => next.Item.SetStates(steps[next.Index].State, steps[next.Index + 1].State));
+                var latest = steps[^1];
+                Restore(latest.State);
+                var recorded = Record(answer, KindOf(before), latest.IsNewLeech && !hasLeechTag ? ReviewReason.Leech : null);
+                recorded.SetStates(before, answered.State);
+
+                return recorded;
+            }));
+    }
+
+    public ReviewEvent RecordStale(Answer answer) => Record(answer, ReviewKind.Stale, null);
+
+    public void Undo(ReviewEvent answer) => Restore(answer.StateBefore!);
+
     public void Refresh(PromptContent content) => Content = content;
 
     public PromptSnapshot TakeSnapshot() => new() { Schedule = Schedule, Overrides = Overrides };
+
+    private static ReviewKind KindOf(PromptSnapshot before) => before.Schedule.State switch
+    {
+        PromptPhase.Review => ReviewKind.Review,
+        PromptPhase.Relearning => ReviewKind.Relearn,
+        _ => ReviewKind.Learn,
+    };
+
+    private void Restore(PromptSnapshot state)
+    {
+        Schedule = state.Schedule;
+        Overrides = state.Overrides;
+    }
+
+    private ReviewEvent Record(Answer answer, ReviewKind kind, ReviewReason? reason) => new(ReviewEventId.New())
+    {
+        UserId = UserId,
+        PromptId = Id,
+        ContentVersion = answer.ContentVersion,
+        Kind = kind,
+        Reason = reason,
+        Rating = answer.Rating,
+        AnsweredAt = answer.AnsweredAt,
+        ReceivedAt = answer.ReceivedAt,
+        Duration = answer.Duration,
+        DeviceId = answer.DeviceId,
+        ClientEventId = answer.ClientEventId,
+    };
 }

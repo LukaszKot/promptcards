@@ -126,6 +126,21 @@ public class CardTests
         Assert.Equal(Later, updated.OccurredAt);
     }
 
+    [Fact]
+    public void A_tag_can_be_added_and_removed_on_its_own()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" }, "net");
+        card.ClearDomainEvents();
+
+        card.AddTag(Tag.Leech, Later);
+        Assert.Equal(["net", "leech"], card.Tags.Select(tag => tag.Tag.Value));
+
+        card.RemoveTag(Tag.Leech, Later);
+        Assert.Equal(["net"], card.Tags.Select(tag => tag.Tag.Value));
+        Assert.Equal(Later, card.UpdatedAt);
+        Assert.Equal(2, card.DomainEvents.OfType<CardUpdated>().Count());
+    }
+
     private static readonly DateTimeOffset Later = DateTimeOffset.UnixEpoch.AddDays(1);
 
     private static FirstFieldHash HashOf(CardType type, string front) => Create(type, new CardFields { Front = front, Back = "A" }).FirstFieldHash;
