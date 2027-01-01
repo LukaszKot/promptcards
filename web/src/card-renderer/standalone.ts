@@ -1,4 +1,3 @@
-import './card.css'
 import { renderCard } from './renderCard'
 
 window.PromptCards = {

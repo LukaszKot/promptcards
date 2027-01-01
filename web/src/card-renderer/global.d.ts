@@ -1,7 +1,5 @@
-import type { CardMedia } from './renderCard.ts'
-
-declare global {
-  interface Window {
-    PromptCards: { render: (html: string, media?: CardMedia) => void }
+interface Window {
+  PromptCards: {
+    render: (html: string, media?: Readonly<Record<string, string>>) => void
   }
 }

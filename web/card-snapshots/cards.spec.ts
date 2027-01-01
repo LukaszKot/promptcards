@@ -9,6 +9,7 @@ const golden = fileURLToPath(
   ),
 )
 const cardPage = new URL('../dist-card-renderer/card.html', import.meta.url)
+const fonts = fileURLToPath(new URL('fonts.css', import.meta.url))
 const image = pathToFileURL(
   fileURLToPath(new URL('../public/icon-192.png', import.meta.url)),
 )
@@ -34,6 +35,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
         await expect(page).toHaveScreenshot(`${name}-${colorScheme}.png`, {
           fullPage: true,
+          stylePath: fonts,
         })
       })
     }

@@ -11,7 +11,7 @@ export default defineConfig({
       ]
     : 'list',
   snapshotPathTemplate: '{testDir}/baselines/{projectName}/{arg}{ext}',
-  use: { viewport: { width: 390, height: 844 } },
+  use: { viewport: { width: 390, height: 200 } },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
     { name: 'webkit', use: { browserName: 'webkit' } },
