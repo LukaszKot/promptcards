@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using NetArchTest.Rules;
 
 using PromptCards.SharedKernel.Domain;
+using PromptCards.SharedKernel.Results;
 
 namespace PromptCards.Architecture.Tests;
 
@@ -65,6 +66,28 @@ public class ModuleBoundaryTests
             .Select(property => $"{property.ReflectedType!.Name}.{property.Name}");
 
         Assert.Empty(rawIds);
+    }
+
+    [Fact]
+    public void Error_members_are_named_as_errors()
+    {
+        const BindingFlags declaredStatic =
+            BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+
+        var misnamed = PromptCardsAssemblies
+            .SelectMany(name => Assembly.Load(name).GetTypes())
+            .SelectMany(type => type.GetMembers(declaredStatic))
+            .Where(member => member switch
+            {
+                FieldInfo field => field.FieldType == typeof(Error),
+                PropertyInfo property => property.PropertyType == typeof(Error),
+                MethodInfo method => !method.IsSpecialName && method.ReturnType == typeof(Error),
+                _ => false,
+            })
+            .Where(member => !member.Name.EndsWith("Error", StringComparison.Ordinal))
+            .Select(member => $"{member.DeclaringType!.Name}.{member.Name}");
+
+        Assert.Empty(misnamed);
     }
 
     [Theory]
