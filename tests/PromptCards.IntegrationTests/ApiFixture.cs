@@ -133,6 +133,21 @@ public sealed class ApiFixture : IAsyncLifetime
         return stdout;
     }
 
+    public async Task RunNightlyAsync()
+    {
+        await using var nightly = new ContainerBuilder(_sqlServer.JobsImage)
+            .WithNetwork(_sqlServer.Network)
+            .WithCommand("nightly")
+            .WithEnvironment("ConnectionStrings__PromptCards", _sqlServer.NetworkConnectionString(Database))
+            .WithEnvironment("Media__ConnectionString", MediaConnectionString)
+            .Build();
+        await nightly.StartAsync(TestContext.Current.CancellationToken);
+        var exitCode = await nightly.GetExitCodeAsync(TestContext.Current.CancellationToken);
+        var (stdout, stderr) = await nightly.GetLogsAsync(ct: TestContext.Current.CancellationToken);
+
+        Assert.True(exitCode == 0, $"{stdout}\n{stderr}");
+    }
+
     public async ValueTask InitializeAsync()
     {
         var createApiImage = _apiImage.CreateAsync();
