@@ -26,7 +26,11 @@ function Session() {
 
   if (account && !signInRequired) {
     return (
-      <ApiProvider account={account} onSignInRequired={requireSignIn}>
+      <ApiProvider
+        key={account.homeAccountId}
+        account={account}
+        onSignInRequired={requireSignIn}
+      >
         <Shell />
       </ApiProvider>
     )

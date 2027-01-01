@@ -119,12 +119,38 @@ export async function mockSignIn(page: Page, server: TokenIssuer) {
   })
 }
 
+function answers(server: FakeServer): Record<string, object> {
+  return {
+    '/api/me': {
+      id: server.user.id,
+      displayName: server.user.name,
+      timeZone: 'UTC',
+      dayStartHour: 4,
+    },
+    '/api/decks': {
+      decks: [
+        {
+          id: '00000000-0000-0000-0000-0000000000d1',
+          parentId: null,
+          name: 'Default',
+          description: null,
+          presetId: '00000000-0000-0000-0000-0000000000b1',
+          presetName: 'Default',
+          isDefault: true,
+          counts: { new: 3, learning: 2, due: 1, total: 6, buried: 0 },
+        },
+      ],
+    },
+    '/api/presets': { presets: [] },
+  }
+}
+
 async function mockApi(page: Page, server: FakeServer) {
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, content-type',
   }
-  await page.route('https://api.example.test/api/me', (route) => {
+  await page.route('https://api.example.test/api/*', (route) => {
     const request = route.request()
     if (request.method() === 'OPTIONS') {
       return route.fulfill({ status: 204, headers })
@@ -134,12 +160,7 @@ async function mockApi(page: Page, server: FakeServer) {
     }
     return route.fulfill({
       headers,
-      json: {
-        id: server.user.id,
-        displayName: server.user.name,
-        timeZone: 'UTC',
-        dayStartHour: 4,
-      },
+      json: answers(server)[new URL(request.url()).pathname],
     })
   })
 }

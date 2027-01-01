@@ -57,4 +57,16 @@ public sealed class DecksController(ISender sender) : ControllerBase
 
         return result.IsSuccess ? result.Value : this.Refused(result.Error);
     }
+
+    [HttpPost("{id:guid}/unbury")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+    public async Task<IActionResult> Unbury(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new UnburyDeckCommand(id), cancellationToken);
+
+        return result.IsSuccess ? NoContent() : this.Refused(result.Error);
+    }
 }

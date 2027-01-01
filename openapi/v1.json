@@ -479,6 +479,49 @@
         }
       }
     },
+    "/api/decks/{id}/unbury": {
+      "post": {
+        "tags": [
+          "Decks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -1368,7 +1411,8 @@
           "new",
           "learning",
           "due",
-          "total"
+          "total",
+          "buried"
         ],
         "type": "object",
         "properties": {
@@ -1385,6 +1429,10 @@
             "format": "int32"
           },
           "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "buried": {
             "type": "integer",
             "format": "int32"
           }

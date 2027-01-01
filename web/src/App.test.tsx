@@ -14,6 +14,7 @@ import {
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { FakeApi } from './test/fakeApi'
 import { viewport } from './test/setup'
 import { theme, themeStorageKey } from './theme'
 
@@ -60,10 +61,7 @@ beforeEach(() => {
   msal.instance.acquireTokenSilent.mockResolvedValue({ accessToken: 'token' })
   pwa.needRefresh = false
   pwa.update.mockReset()
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => Response.json({ displayName: 'Ada Lovelace' })),
-  )
+  new FakeApi()
 })
 
 describe('sign-in', () => {
