@@ -56,7 +56,7 @@ Testcontainers starts and stops everything, so `dotnet test` needs only Docker.
 
 - They use only each platform's own test libraries, and don't talk to a real backend.
 - **Web:** Vitest with Testing Library. A small Playwright smoke test also runs against the built app and answers the Entra and API requests itself, because sign-in redirects and the service worker need a real browser. *(Amended by PA-226.)*
-- **Card snapshots** *(amendment proposed by PA-235)*: Playwright opens the standalone card renderer (ADR-0004) from a local file and compares screenshots of the server's golden HTML, in light and dark, in Chromium and WebKit. WebKit stands in for the iOS `WKWebView`. They run in Playwright's Docker image, because each system draws fonts differently.
+- **Card snapshots** *(amended by PA-235)*: Playwright opens the standalone card renderer (ADR-0004) from a local file and compares screenshots of the server's golden HTML, in light and dark, in Chromium and WebKit. WebKit stands in for the iOS `WKWebView`. They run in Playwright's Docker image, because each system draws fonts differently.
 - **iOS:** Swift Testing or XCTest for the SwiftUI views.
 
 ### 5. E2E tests

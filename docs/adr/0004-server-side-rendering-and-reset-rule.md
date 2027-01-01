@@ -51,7 +51,7 @@ The HTML is stored on the prompt, and study packs serve it from there. It keeps 
 - **Divider.** The `<hr class="answer">` between question and answer is added after sanitising, so a `---` typed by the author can't be mistaken for it.
 - **Control characters** that HTML doesn't allow are removed before rendering.
 
-### One shared bundle *(Amendment proposed by PA-235.)*
+### One shared bundle *(Amended by PA-235.)*
 
 Both clients show the HTML with the same versioned bundle: the card CSS, KaTeX and a highlight.js theme (PA-235). KaTeX and highlight.js run in the client. The server's HTML contains the TeX and code source, so changing the bundle never changes the hash.
 
