@@ -2,6 +2,7 @@ using Mediator;
 
 using Microsoft.AspNetCore.Mvc;
 
+using PromptCards.Api.Controllers.Requests;
 using PromptCards.Learning.Contracts;
 
 namespace PromptCards.Api.Controllers;

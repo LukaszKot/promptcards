@@ -1,4 +1,4 @@
-namespace PromptCards.Api.Controllers;
+namespace PromptCards.Api.Controllers.Requests;
 
 public sealed record UpdateDeckRequest
 {
