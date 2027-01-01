@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 
 using PromptCards.Media.Domain.ValueObjects;
@@ -33,6 +34,8 @@ public class SvgTests
     [InlineData("<style>.a { fill: url(  \"https://example.com/a.svg\") }</style>")]
     [InlineData("<style>.a { fill: \\75 rl(https://example.com/a.svg) }</style>")]
     [InlineData("<style>.a { mask-image: image-set('https://example.com/a.png' 1x) }</style>")]
+    [InlineData("<style>.a { mask-image: image('https://example.com/a.png') }</style>")]
+    [InlineData("<style>.a { fill: url(\u00a0#b) }</style>")]
     [InlineData("<style>.a { fill: url(#b); mask: url(//example.com/a.svg) }</style>")]
     public void Anything_that_runs_or_loads_is_removed(string content) => Assert.Equal(Open + Close, Sanitize(Open + content + Close).Replace(" />", ">" + Close));
 
@@ -73,7 +76,7 @@ public class SvgTests
     {
         var svg = Open.Replace(" viewBox", " xmlns:e=\"urn:editor\" viewBox", StringComparison.Ordinal);
 
-        Assert.Equal($"{svg}<g />{Close}", Sanitize($"{svg}<e:view zoom=\"1\" /><g e:label=\"layer\" />{Close}"));
+        Assert.Equal($"{Open}<g />{Close}", Sanitize($"{svg}<e:view zoom=\"1\" /><g e:label=\"layer\" />{Close}"));
     }
 
     [Fact]
@@ -107,6 +110,40 @@ public class SvgTests
     [InlineData("<!DOCTYPE svg [<!ENTITY a SYSTEM \"file:///etc/passwd\">]><svg xmlns=\"http://www.w3.org/2000/svg\"><text>&a;</text></svg>")]
     public void A_broken_SVG_is_refused(string svg) =>
         Assert.Equal(ImageContent.InvalidSvg, ImageContent.Create(Encoding.UTF8.GetBytes(svg)).Error);
+
+    [Fact]
+    public void A_deeply_nested_SVG_is_refused()
+    {
+        Assert.True(ImageContent.Create(Encoding.UTF8.GetBytes(Nested(256))).IsSuccess);
+        Assert.Equal(ImageContent.InvalidSvg, ImageContent.Create(Encoding.UTF8.GetBytes(Nested(257))).Error);
+
+        static string Nested(int depth) => Open + Repeat("<g>", depth) + Repeat("</g>", depth) + Close;
+    }
+
+    [Theory]
+    [InlineData("<g/><b/>", 90_000)]
+    [InlineData("<!--a-->", 90_000)]
+    [InlineData("<g/>", 1_000_000)]
+    public void Many_nodes_are_sanitised_quickly(string node, int count) => AssertQuick(Open + Repeat(node, count) + Close);
+
+    [Fact]
+    public void Many_attributes_are_sanitised_quickly() =>
+        AssertQuick($"{Open}<g {string.Concat(Enumerable.Range(0, 100_000).Select(i => $"a{i}=\"\" "))}/>{Close}");
+
+    [Fact]
+    public void Many_namespaces_are_sanitised_quickly() =>
+        AssertQuick($"{Open}<g {string.Concat(Enumerable.Range(0, 50_000).Select(i => $"xmlns:a{i}=\"b{i}\" "))}>{Repeat("<g/>", 50_000)}</g>{Close}");
+
+    private static string Repeat(string text, int count) => string.Concat(Enumerable.Repeat(text, count));
+
+    private static void AssertQuick(string svg)
+    {
+        var bytes = Encoding.UTF8.GetBytes(svg);
+        var watch = Stopwatch.StartNew();
+
+        Assert.True(ImageContent.Create(bytes).IsSuccess);
+        Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(4));
+    }
 
     private static string Sanitize(string svg)
     {
