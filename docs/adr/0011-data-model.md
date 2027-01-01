@@ -87,7 +87,7 @@ The index is unique outside Trash *(Amended by PA-234)*, because duplicates are 
 - A card raises `CardCreated`, `CardUpdated` or `CardDeleted`, with its content before and after. The event goes through Learning's own outbox and the queue (ADR-0008), and a Learning handler writes the audit entry in its own transaction.
 - The outbox row commits with the card, so every saved write gets its entry, and a refused one gets none. The inbox keeps a redelivered event from adding a second.
 - An entry appears shortly after the write, not with it. `At` is the time of the write, so entries keep their order whenever they arrive.
-- **Decks work the same way** *(Proposed amendment, PA-230)*, with `DeckCreated`, `DeckUpdated` and `DeckDeleted`. Deleting a deck raises one event for it and one for each subdeck, with the number of cards that went to Trash. Those cards raise no event of their own, because a deck of 10,000 cards would send 10,000 messages. Presets raise no events.
+- **Decks work the same way** *(Amended by PA-230)*, with `DeckCreated`, `DeckUpdated` and `DeckDeleted`. Deleting a deck raises one event for it and one for each subdeck, with the number of cards that went to Trash. Those cards raise no event of their own, because a deck of 10,000 cards would send 10,000 messages. Presets raise no events.
 
 ### Scheduling state
 
