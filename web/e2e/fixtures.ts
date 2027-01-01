@@ -7,7 +7,7 @@ function encode(value: object) {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
 }
 
-type User = { id: string; name: string }
+export type User = { id: string; name: string }
 
 export const ada: User = {
   id: '00000000-0000-0000-0000-0000000000a1',
@@ -34,7 +34,12 @@ class FakeServer {
   }
 }
 
-async function mockSignIn(page: Page, server: FakeServer) {
+type TokenIssuer = {
+  user: User
+  issueToken: () => string | Promise<string>
+}
+
+export async function mockSignIn(page: Page, server: TokenIssuer) {
   let nonce = ''
   const cors = { 'Access-Control-Allow-Origin': '*' }
 
@@ -105,7 +110,7 @@ async function mockSignIn(page: Page, server: FakeServer) {
         scope: 'openid profile offline_access api://smoke-test/access_as_user',
         expires_in: 3600,
         ext_expires_in: 3600,
-        access_token: server.issueToken(),
+        access_token: await server.issueToken(),
         refresh_token: 'refresh',
         id_token: `${encode({ alg: 'none', typ: 'JWT' })}.${encode(claims)}.signature`,
         client_info: encode({ uid: server.user.id, utid: tenantId }),
