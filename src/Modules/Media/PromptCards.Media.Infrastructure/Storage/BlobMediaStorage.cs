@@ -19,17 +19,27 @@ internal sealed class BlobMediaStorage(BlobContainerClient container, TimeProvid
     public Task DeleteAsync(BlobPath path, CancellationToken cancellationToken) =>
         container.GetBlobClient(path.Value).DeleteIfExistsAsync(cancellationToken: cancellationToken);
 
-    public async Task<Uri> GetReadUrlAsync(BlobPath path, TimeSpan lifetime, CancellationToken cancellationToken)
+    public async Task<Uri> GetReadUrlAsync(BlobPath path, TimeSpan lifetime, CancellationToken cancellationToken) =>
+        (await GetReadUrlsAsync([path], lifetime, cancellationToken))[path];
+
+    public async Task<IReadOnlyDictionary<BlobPath, Uri>> GetReadUrlsAsync(
+        IReadOnlyCollection<BlobPath> paths, TimeSpan lifetime, CancellationToken cancellationToken)
     {
-        var blob = container.GetBlobClient(path.Value);
-        var expiresOn = timeProvider.GetUtcNow() + lifetime;
-        if (blob.CanGenerateSasUri)
+        if (paths.Count == 0)
         {
-            return blob.GenerateSasUri(BlobSasPermissions.Read, expiresOn);
+            return new Dictionary<BlobPath, Uri>();
+        }
+
+        var expiresOn = timeProvider.GetUtcNow() + lifetime;
+        if (container.CanGenerateSasUri)
+        {
+            return paths.ToDictionary(path => path, path => container.GetBlobClient(path.Value).GenerateSasUri(BlobSasPermissions.Read, expiresOn));
         }
 
         var key = await container.GetParentBlobServiceClient().GetUserDelegationKeyAsync(null, expiresOn, cancellationToken);
 
-        return blob.GenerateUserDelegationSasUri(BlobSasPermissions.Read, expiresOn, key.Value);
+        return paths.ToDictionary(
+            path => path,
+            path => container.GetBlobClient(path.Value).GenerateUserDelegationSasUri(BlobSasPermissions.Read, expiresOn, key.Value));
     }
 }

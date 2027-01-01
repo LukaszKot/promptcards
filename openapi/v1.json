@@ -804,6 +804,65 @@
           }
         }
       }
+    },
+    "/api/study/pack": {
+      "get": {
+        "tags": [
+          "Study"
+        ],
+        "parameters": [
+          {
+            "name": "deckId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyPackDownload"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1624,6 +1683,68 @@
           }
         }
       },
+      "PromptOutcome": {
+        "required": [
+          "label",
+          "result"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "delaySeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "dueDay": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "next": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PromptOutcomes"
+              }
+            ]
+          }
+        }
+      },
+      "PromptOutcomes": {
+        "required": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ],
+        "type": "object",
+        "properties": {
+          "again": {
+            "$ref": "#/components/schemas/PromptOutcome"
+          },
+          "hard": {
+            "$ref": "#/components/schemas/PromptOutcome"
+          },
+          "good": {
+            "$ref": "#/components/schemas/PromptOutcome"
+          },
+          "easy": {
+            "$ref": "#/components/schemas/PromptOutcome"
+          }
+        }
+      },
       "PromptPreview": {
         "required": [
           "ordinal",
@@ -1662,6 +1783,186 @@
           "ordinal": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "StudyPack": {
+        "required": [
+          "packId",
+          "generatedAt",
+          "studyDay",
+          "expiresAt",
+          "counts",
+          "queue",
+          "learning"
+        ],
+        "type": "object",
+        "properties": {
+          "packId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "studyDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StudyPackCounts"
+          },
+          "queue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyPackItem"
+            }
+          },
+          "learning": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyPackItem"
+            }
+          }
+        }
+      },
+      "StudyPackCounts": {
+        "required": [
+          "new",
+          "learning",
+          "review"
+        ],
+        "type": "object",
+        "properties": {
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "learning": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "review": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StudyPackDownload": {
+        "required": [
+          "packs",
+          "prompts"
+        ],
+        "type": "object",
+        "properties": {
+          "packs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyPack"
+            }
+          },
+          "prompts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyPackPrompt"
+            }
+          }
+        }
+      },
+      "StudyPackHtml": {
+        "required": [
+          "question",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          }
+        }
+      },
+      "StudyPackItem": {
+        "required": [
+          "promptId",
+          "kind",
+          "outcomes"
+        ],
+        "type": "object",
+        "properties": {
+          "promptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "outcomes": {
+            "$ref": "#/components/schemas/PromptOutcomes"
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "StudyPackMedia": {
+        "required": [
+          "id",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "StudyPackPrompt": {
+        "required": [
+          "promptId",
+          "cardId",
+          "contentVersion",
+          "html",
+          "media"
+        ],
+        "type": "object",
+        "properties": {
+          "promptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contentVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "html": {
+            "$ref": "#/components/schemas/StudyPackHtml"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyPackMedia"
+            }
           }
         }
       },
@@ -1827,6 +2128,9 @@
     },
     {
       "name": "Presets"
+    },
+    {
+      "name": "Study"
     }
   ]
 }

@@ -788,6 +788,62 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/study/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    deckId: string;
+                    days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudyPackDownload"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1000,6 +1056,21 @@ export interface components {
             /** Format: int32 */
             flag: number;
         };
+        PromptOutcome: {
+            label: string;
+            result: string;
+            /** Format: int32 */
+            delaySeconds?: null | number;
+            /** Format: date */
+            dueDay?: null | string;
+            next?: null | components["schemas"]["PromptOutcomes"];
+        };
+        PromptOutcomes: {
+            again: components["schemas"]["PromptOutcome"];
+            hard: components["schemas"]["PromptOutcome"];
+            good: components["schemas"]["PromptOutcome"];
+            easy: components["schemas"]["PromptOutcome"];
+        };
         PromptPreview: {
             /** Format: int32 */
             ordinal: number;
@@ -1012,6 +1083,59 @@ export interface components {
             id: string;
             /** Format: int32 */
             ordinal: number;
+        };
+        StudyPack: {
+            /** Format: uuid */
+            packId: string;
+            /** Format: date-time */
+            generatedAt: string;
+            /** Format: date */
+            studyDay: string;
+            /** Format: date-time */
+            expiresAt: string;
+            counts: components["schemas"]["StudyPackCounts"];
+            queue: components["schemas"]["StudyPackItem"][];
+            learning: components["schemas"]["StudyPackItem"][];
+        };
+        StudyPackCounts: {
+            /** Format: int32 */
+            new: number;
+            /** Format: int32 */
+            learning: number;
+            /** Format: int32 */
+            review: number;
+        };
+        StudyPackDownload: {
+            packs: components["schemas"]["StudyPack"][];
+            prompts: components["schemas"]["StudyPackPrompt"][];
+        };
+        StudyPackHtml: {
+            question: string;
+            answer: string;
+        };
+        StudyPackItem: {
+            /** Format: uuid */
+            promptId: string;
+            kind: string;
+            outcomes: components["schemas"]["PromptOutcomes"];
+            /** Format: date-time */
+            dueAt?: null | string;
+        };
+        StudyPackMedia: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uri */
+            url: string;
+        };
+        StudyPackPrompt: {
+            /** Format: uuid */
+            promptId: string;
+            /** Format: uuid */
+            cardId: string;
+            /** Format: int32 */
+            contentVersion: number;
+            html: components["schemas"]["StudyPackHtml"];
+            media: components["schemas"]["StudyPackMedia"][];
         };
         UpdateCardRequest: {
             /** Format: uuid */

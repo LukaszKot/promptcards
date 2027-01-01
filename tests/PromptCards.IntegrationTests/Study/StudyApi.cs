@@ -41,7 +41,7 @@ public sealed class StudyApi : IDisposable
         return (await response.Content.ReadFromJsonAsync<StudyPackDownload>(Cancellation))!;
     }
 
-    public Task ReviewAsync(Guid cardId, DateTimeOffset dueAt, DateTimeOffset reviewedAt, int ordinal = 0) => Cards.ExecuteAsync(
+    public Task ReviewAsync(Guid cardId, DateTimeOffset dueAt, DateTimeOffset reviewedAt, int ordinal = 1) => Cards.ExecuteAsync(
         """
         UPDATE learning.Prompts
         SET State = 'Review', NewPosition = NULL, DueAt = @due, LastReviewedAt = @reviewed, Reps = 3, Stability = 10, Difficulty = 5, ScheduledDays = 10

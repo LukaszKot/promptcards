@@ -1,4 +1,5 @@
 using PromptCards.Learning.Domain.ValueObjects;
+using PromptCards.Scheduling;
 using PromptCards.SharedKernel.Domain;
 using PromptCards.SharedKernel.Results;
 using PromptCards.SharedKernel.Users;
@@ -40,6 +41,15 @@ public sealed class Preset : AggregateRoot<PresetId>
         FsrsParams = fsrsParams;
         DesiredRetention = desiredRetention;
     }
+
+    public SchedulingOptions ToSchedulingOptions() => new()
+    {
+        LearningSteps = Options.LearningSteps.Values,
+        RelearningSteps = Options.RelearningSteps.Values,
+        DesiredRetention = DesiredRetention.Value,
+        MaximumInterval = Options.MaximumInterval.Value,
+        LeechThreshold = Options.LeechThreshold.Value,
+    };
 
     public Result CheckDeletable() => IsDefault ? Result.Failure(DefaultError) : Result.Success();
 }

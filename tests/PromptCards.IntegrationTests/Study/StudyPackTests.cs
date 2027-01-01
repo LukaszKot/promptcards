@@ -166,7 +166,7 @@ public class StudyPackTests(ApiFixture fixture)
         foreach (var card in studied)
         {
             await api.ReviewAsync(card, DayStart(0), DayStart(-10));
-            await api.ReviewAsync(card, DayStart(SiblingDay), DayStart(-10), ordinal: 1);
+            await api.ReviewAsync(card, DayStart(SiblingDay), DayStart(-10), ordinal: 2);
         }
 
         var download = await api.DownloadAsync(deckId, 2);

@@ -13,7 +13,7 @@ public sealed class GetDecksHandler(ILearningDbContext db, StudyQueueLoader queu
     {
         var tree = await db.GetDeckTreeAsync(cancellationToken);
         var presets = await db.Presets.AsNoTracking().ToDictionaryAsync(preset => preset.Id, cancellationToken);
-        var queues = await queueLoader.LoadAsync(tree, presets, cancellationToken);
+        var queues = await queueLoader.LoadAsync(tree, presets, days: 1, cancellationToken);
         var totals = await db.Prompts
             .GroupBy(prompt => prompt.Card.DeckId)
             .Select(prompts => new { DeckId = prompts.Key, Count = prompts.Count() })

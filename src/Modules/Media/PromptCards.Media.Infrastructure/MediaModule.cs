@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using PromptCards.Media.Application;
+using PromptCards.Media.Application.Queries;
+using PromptCards.Media.Contracts;
 using PromptCards.Media.Infrastructure.Persistence;
 using PromptCards.Media.Infrastructure.Storage;
 using PromptCards.SharedKernel.Persistence;
@@ -25,6 +27,7 @@ public static class MediaModule
                 .EnableRetryOnFailure()));
         services.AddScoped<IMediaDbContext>(provider => provider.GetRequiredService<MediaDbContext>());
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<MediaDbContext>());
+        services.AddScoped<IMediaUrlProvider, MediaUrlProvider>();
         services.AddSingleton<IMediaStorage>(provider => new BlobMediaStorage(
             (configuration.GetSection(MediaStorageOptions.Section).Get<MediaStorageOptions>() ?? new MediaStorageOptions()).CreateClient(),
             provider.GetRequiredService<TimeProvider>()));
