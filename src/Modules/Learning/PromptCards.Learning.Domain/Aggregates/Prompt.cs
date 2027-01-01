@@ -90,6 +90,22 @@ public sealed class Prompt : AggregateRoot<PromptId>
 
     public void Undo(ReviewEvent answer) => Restore(answer.StateBefore!);
 
+    public ReviewEvent Suspend(DateTimeOffset now) => throw new NotImplementedException();
+
+    public ReviewEvent Unsuspend(DateTimeOffset now) => throw new NotImplementedException();
+
+    public ReviewEvent Bury(DateTimeOffset until, DateTimeOffset now) => throw new NotImplementedException();
+
+    public ReviewEvent Unbury(DateTimeOffset now) => throw new NotImplementedException();
+
+    public ReviewEvent SetFlag(PromptFlag flag, DateTimeOffset now) => throw new NotImplementedException();
+
+    public Result<ReviewEvent> Forget(NewPosition position, DateTimeOffset now) => throw new NotImplementedException();
+
+    public Result<ReviewEvent> Reposition(NewPosition position, DateTimeOffset now) => throw new NotImplementedException();
+
+    public Result<ReviewEvent> SetDue(int days, StudyCalendar calendar, DateTimeOffset now) => throw new NotImplementedException();
+
     public void Refresh(PromptContent content) => Content = content;
 
     public PromptSnapshot TakeSnapshot() => new() { Schedule = Schedule, Overrides = Overrides };
