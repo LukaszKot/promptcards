@@ -31,16 +31,16 @@ public class ImageContentTests
     [InlineData("%PDF-1.7")]
     [InlineData("<html xmlns=\"http://www.w3.org/1999/xhtml\"></html>")]
     public void Anything_else_is_refused(string text) =>
-        Assert.Equal(ImageContent.Unsupported, ImageContent.Create(Encoding.UTF8.GetBytes(text)).Error);
+        Assert.Equal(ImageContent.UnsupportedError, ImageContent.Create(Encoding.UTF8.GetBytes(text)).Error);
 
     [Fact]
-    public void An_empty_file_is_refused() => Assert.Equal(FileSize.OutOfRange, ImageContent.Create(Array.Empty<byte>()).Error);
+    public void An_empty_file_is_refused() => Assert.Equal(FileSize.OutOfRangeError, ImageContent.Create(Array.Empty<byte>()).Error);
 
     [Fact]
     public void A_file_of_exactly_5_MB_is_accepted() => Assert.Equal(FileSize.MaxBytes, ImageContent.Create(PngOf(FileSize.MaxBytes)).Value.Size.Bytes);
 
     [Fact]
-    public void A_file_over_5_MB_is_refused() => Assert.Equal(FileSize.OutOfRange, ImageContent.Create(PngOf(FileSize.MaxBytes + 1)).Error);
+    public void A_file_over_5_MB_is_refused() => Assert.Equal(FileSize.OutOfRangeError, ImageContent.Create(PngOf(FileSize.MaxBytes + 1)).Error);
 
     [Fact]
     public void The_same_bytes_have_the_same_hash()

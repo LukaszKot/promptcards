@@ -1,18 +1,16 @@
 using System.Text.RegularExpressions;
 
-using Mediator;
-
 using Microsoft.EntityFrameworkCore;
 
 using PromptCards.Learning.Contracts;
 
 namespace PromptCards.Learning.Application.Queries;
 
-public sealed partial class GetReferencedMediaHandler(ILearningDbContext db) : IQueryHandler<GetReferencedMediaQuery, IReadOnlySet<Guid>>
+public sealed partial class ReferencedMediaProvider(ILearningDbContext db) : IReferencedMediaProvider
 {
     private const string Scheme = "media:";
 
-    public async ValueTask<IReadOnlySet<Guid>> Handle(GetReferencedMediaQuery query, CancellationToken cancellationToken)
+    public async Task<IReadOnlySet<Guid>> GetIdsAsync(CancellationToken cancellationToken)
     {
         var html = db.Prompts.IgnoreQueryFilters(["SoftDelete"])
             .Where(prompt => prompt.Content.Question.Value.Contains(Scheme) || prompt.Content.Answer.Value.Contains(Scheme))

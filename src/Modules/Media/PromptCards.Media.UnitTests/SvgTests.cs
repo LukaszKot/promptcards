@@ -109,13 +109,13 @@ public class SvgTests
     [InlineData("<!DOCTYPE svg [<!ENTITY a \"aaaa\"><!ENTITY b \"&a;&a;\">]><svg xmlns=\"http://www.w3.org/2000/svg\"><text>&b;</text></svg>")]
     [InlineData("<!DOCTYPE svg [<!ENTITY a SYSTEM \"file:///etc/passwd\">]><svg xmlns=\"http://www.w3.org/2000/svg\"><text>&a;</text></svg>")]
     public void A_broken_SVG_is_refused(string svg) =>
-        Assert.Equal(ImageContent.InvalidSvg, ImageContent.Create(Encoding.UTF8.GetBytes(svg)).Error);
+        Assert.Equal(ImageContent.InvalidSvgError, ImageContent.Create(Encoding.UTF8.GetBytes(svg)).Error);
 
     [Fact]
     public void A_deeply_nested_SVG_is_refused()
     {
         Assert.True(ImageContent.Create(Encoding.UTF8.GetBytes(Nested(256))).IsSuccess);
-        Assert.Equal(ImageContent.InvalidSvg, ImageContent.Create(Encoding.UTF8.GetBytes(Nested(257))).Error);
+        Assert.Equal(ImageContent.InvalidSvgError, ImageContent.Create(Encoding.UTF8.GetBytes(Nested(257))).Error);
 
         static string Nested(int depth) => Open + Repeat("<g>", depth) + Repeat("</g>", depth) + Close;
     }

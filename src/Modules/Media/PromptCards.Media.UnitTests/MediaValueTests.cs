@@ -31,7 +31,7 @@ public class MediaValueTests
         var size = FileSize.Create(10).Value;
 
         Assert.True(MediaQuota.Check(MediaQuota.MaxBytes - 10, size).IsSuccess);
-        Assert.Equal(MediaQuota.Exceeded, MediaQuota.Check(MediaQuota.MaxBytes - 9, size).Error);
+        Assert.Equal(MediaQuota.ExceededError, MediaQuota.Check(MediaQuota.MaxBytes - 9, size).Error);
     }
 
     [Fact]

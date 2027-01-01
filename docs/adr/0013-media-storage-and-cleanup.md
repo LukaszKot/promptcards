@@ -54,7 +54,7 @@ Browsers already refuse to run scripts or load files for an SVG in an `<img>`. S
 - **The clock is as fine as the nightly run.** A card that shows a file and drops it again between two runs isn't noticed, so the clock keeps its earlier start.
 - The nightly job deletes files that have been unreferenced for 30 days. Blob soft delete keeps the bytes for another 7 days.
 - **Cards in Trash count as references**, because they can be restored.
-- **References are read from the prompts' HTML**, through `GetReferencedMediaQuery` in `Learning.Contracts`. Everything a card shows is in the HTML of one of its prompts.
+- **References are read from the prompts' HTML**, through `IReferencedMediaProvider` in `Learning.Contracts`. Everything a card shows is in the HTML of one of its prompts.
 - **Across users:** one query, which lists the users who have media, ignores the `"User"` filter. The job then cleans up each user in their own scope, with the filter on.
 - **Jobs uses Mediator too.** Its cleanup writes with `ExecuteUpdate` and `ExecuteDelete`, so it needs no unit of work.
 - The Jobs identity gets Storage Blob Data Contributor on the `media` container only.
@@ -100,5 +100,5 @@ Browsers already refuse to run scripts or load files for an SVG in an `<img>`. S
 - **Blobs without a row** use storage until someone deletes them by hand. They need a failure between two writes, or two identical uploads at once.
 - **A card saved with an old image while the nightly job is deleting it** shows a broken image. The image must have been unreferenced in every nightly run for 30 days.
 - **An old image used only between two nightly runs**, and already dropped by the second, can be deleted that night even though a card showed it hours before. The same can happen to an image used only while the nightly job was failing. Uploading it again gives it a new id.
-- **Showing media outside a prompt's HTML** later, such as in a deck description, must extend `GetReferencedMediaQuery`, or the cleanup deletes files in use.
+- **Showing media outside a prompt's HTML** later, such as in a deck description, must extend `IReferencedMediaProvider`, or the cleanup deletes files in use.
 - **Anyone with a signed URL** can read that one image until it expires.

@@ -66,7 +66,7 @@ internal static partial class SvgSanitizer
     {
         if (!HasSvgRoot(bytes))
         {
-            return ImageContent.Unsupported;
+            return ImageContent.UnsupportedError;
         }
 
         XDocument document;
@@ -74,7 +74,7 @@ internal static partial class SvgSanitizer
         {
             if (IsTooDeep(bytes))
             {
-                return ImageContent.InvalidSvg;
+                return ImageContent.InvalidSvgError;
             }
 
             using var reader = OpenReader(bytes);
@@ -82,12 +82,12 @@ internal static partial class SvgSanitizer
         }
         catch (XmlException)
         {
-            return ImageContent.InvalidSvg;
+            return ImageContent.InvalidSvgError;
         }
 
         if (document.Root!.Name != Svg + "svg")
         {
-            return ImageContent.InvalidSvg;
+            return ImageContent.InvalidSvgError;
         }
 
         return Write(new XElement(

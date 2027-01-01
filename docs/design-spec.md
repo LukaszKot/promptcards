@@ -519,11 +519,11 @@ Scope: a deck or the whole collection. Ranges: 1 month, 1 year, all time.
 
 The solution is a modular monolith ([ADR-0002](adr/0002-modular-monolith.md)). Each module has its own `Domain`, `Application`, `Infrastructure` and `Contracts` projects, and modules reach each other only through `Contracts`:
 - **Learning**: decks, presets, cards, tags, prompts, review events, study packs, Card info, Trash and audit
-- **Stats**: the statistics in §8.2 except Card info. It reads Learning through queries in `Learning.Contracts`.
+- **Stats**: the statistics in §8.2 except Card info. It reads Learning through providers in `Learning.Contracts`.
 - **Media**: media records, Blob Storage and signed URLs
 - **Identity**: users and registered MCP clients
 
-Use cases are commands and queries sent through Mediator. Their messages are in `Contracts` and their handlers in `Application`, and a pipeline behavior in the API saves after each successful command ([ADR-0010](adr/0010-commands-and-queries-through-mediator.md)).
+Use cases are commands and queries sent through Mediator. Their messages are in `Contracts` and their handlers in `Application`, and a pipeline behavior in the API saves after each successful command ([ADR-0010](adr/0010-commands-and-queries-through-mediator.md)). Handlers never send through Mediator: they use LINQ, or a provider from another module's `Contracts`.
 
 When one module must react to a change in another, the change is published as an integration event through a Service Bus queue, and the other module handles it with eventual consistency ([ADR-0007](adr/0007-service-bus-integration-events.md)). The first is `UserCreated`: Identity publishes it, and Learning creates the user's default deck and preset. A module can also handle its own events: Learning writes audit entries from `CardCreated`, `CardUpdated` and `CardDeleted`.
 
@@ -644,7 +644,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
-| 2027-01-01 | PA-231, ADR-0013 (proposed): media upload, redirect and cleanup. The type comes from the file's bytes, and SVG is rebuilt from an allowlist. The 30 days before an unused file is deleted count from when it was last referenced, or uploaded, and Trash counts as a reference. Storage CORS allows `GET` from any origin. The nightly job may list the users who have media, the one query that crosses users. | §2, §4.2, §4.5, §9.1, §9.2, §9.3, §9.4 |
+| 2027-01-01 | PA-231, ADR-0013 (proposed): media upload, redirect and cleanup. The type comes from the file's bytes, and SVG is rebuilt from an allowlist. The 30 days before an unused file is deleted count from when it was last referenced, or uploaded, and Trash counts as a reference. Storage CORS allows `GET` from any origin. Handlers never send through Mediator and use a provider for another module's data (ADR-0010 amended). The nightly job may list the users who have media, the one query that crosses users. | §2, §4.2, §4.5, §9.1, §9.2, §9.3, §9.4 |
 | 2026-12-31 | PA-234: the Cards API contract. Fields sent in an update replace the whole set. A prompt added by an edit goes to the end of the new queue, while reset prompts share the front. A reset event has the new content version. Duplicates are never allowed, by create or edit; cards in Trash don't count, and preview reports a duplicate (ADR-0011, amended). Data changed by someone else first gives 409 (ADR-0010, amended). Audit entries are written from events, in their own transaction, and events can be larger than a Service Bus message (ADR-0002, ADR-0008 and ADR-0011, amended). | §4.2, §4.4, §5.2, §7.3, §9.1, §9.2, §9.3 |
 | 2026-12-28 | PA-229, ADR-0004 (amended): the answer side of a Cloze card shows only the filled-in text and Extra. Revealed text is marked. Braces inside a deletion are paired, unlike in Anki, so TeX works. Malformed clozes, missing fields and fields of another card type are rejected. Links keep only `http`, `https` and `mailto` targets. | §4.1, §4.2 |
 | 2026-12-28 | PA-219: only the API can reach the Data Protection key ring and its wrapping key, because Jobs doesn't use them. Key authentication is off on the storage account and Application Insights, so their keys are accepted in Terraform state, where the provider always stores them. PA-348 connects the API to Application Insights. | §9.4 |

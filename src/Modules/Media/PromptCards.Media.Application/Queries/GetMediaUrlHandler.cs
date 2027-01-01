@@ -10,7 +10,7 @@ namespace PromptCards.Media.Application.Queries;
 
 public sealed class GetMediaUrlHandler(IMediaDbContext db, IMediaStorage storage) : IQueryHandler<GetMediaUrlQuery, Result<Uri>>
 {
-    public static readonly Error NotFound = new("media.not-found", "The media file doesn't exist.", ErrorType.NotFound);
+    public static readonly Error NotFoundError = new("media.not-found", "The media file doesn't exist.", ErrorType.NotFound);
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
 
@@ -18,5 +18,5 @@ public sealed class GetMediaUrlHandler(IMediaDbContext db, IMediaStorage storage
         await MediaFileId.Create(query.Id).OnSuccessAsync(async Task<Result<Uri>> (id) =>
             await db.MediaFiles.Where(media => media.Id == id).Select(media => media.BlobPath).SingleOrDefaultAsync(cancellationToken) is { } path
                 ? await storage.GetReadUrlAsync(path, Lifetime, cancellationToken)
-                : NotFound);
+                : NotFoundError);
 }

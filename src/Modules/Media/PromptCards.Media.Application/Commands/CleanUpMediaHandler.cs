@@ -8,13 +8,13 @@ using PromptCards.Media.Domain.Aggregates;
 
 namespace PromptCards.Media.Application.Commands;
 
-public sealed class CleanUpMediaHandler(IMediaDbContext db, IMediaStorage storage, ISender sender, TimeProvider timeProvider)
+public sealed class CleanUpMediaHandler(IMediaDbContext db, IMediaStorage storage, IReferencedMediaProvider referencedMedia, TimeProvider timeProvider)
     : ICommandHandler<CleanUpMediaCommand>
 {
     public async ValueTask<Unit> Handle(CleanUpMediaCommand command, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
-        var referenced = await sender.Send(new GetReferencedMediaQuery(), cancellationToken);
+        var referenced = await referencedMedia.GetIdsAsync(cancellationToken);
         var media = await db.MediaFiles.AsNoTracking().ToListAsync(cancellationToken);
         var (used, unused) = (media.Where(IsUsed).ToList(), media.Where(file => !IsUsed(file)).ToList());
 
