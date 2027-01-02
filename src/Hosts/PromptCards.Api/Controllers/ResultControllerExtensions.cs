@@ -14,5 +14,7 @@ internal static class ResultControllerExtensions
             ErrorType.Conflict => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest,
         },
-        extensions: new Dictionary<string, object?> { ["code"] = error.Code });
+        extensions: error.Position is { } position
+            ? new Dictionary<string, object?> { ["code"] = error.Code, ["position"] = position }
+            : new Dictionary<string, object?> { ["code"] = error.Code });
 }

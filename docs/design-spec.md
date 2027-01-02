@@ -437,7 +437,7 @@ POST /api/study/answers       [ { clientEventId (UUID), promptId, contentVersion
 | `create_deck` | — | name (`A::B` creates parents), presetId? | The deck |
 | `update_deck` | — | deckId, name?, parentId?, presetId?, description? | The deck. Never resets prompts. |
 | `delete_deck` | destructive | deckId | Moves the deck, its subdecks and their cards to Trash. Returns the counts. |
-| `search_cards` | read-only | query? (text), deckId?, tags?, type?, state? (new, learning, review, suspended, leech), addedSince?, cursor?, limit ≤ 100 | Cards with fields, tags, deck and a per-prompt state summary |
+| `search_cards` | read-only | query? (text), deckId?, tags? (≤ 5), type?, state? (new, learning, review, suspended, leech), addedSince?, cursor?, limit ≤ 100 | Cards with fields, tags, deck and a per-prompt state summary |
 | `get_card` | read-only | cardId | Full card: fields, tags, deck, rendered prompts, and each prompt's state |
 | `add_cards` | — | cards: [{ deck (id or path), type, fields, tags? }] ≤ 100 | Per item: `created` (card id + prompt ids), `duplicate` (existing card id), or `invalid` (reason, e.g. a cloze card with no cloze) |
 | `update_cards` | — | updates: [{ cardId, fields? (replace), type?, tags? (replace), addTags?, removeTags?, deck?, expectedUpdatedAt? }] ≤ 100 | Per item: the updated card, **`resetPrompts`** (ids and ordinals restarted by §4.4), `createdPrompts`, `removedPrompts`, or `conflict` if `expectedUpdatedAt` doesn't match |
@@ -488,7 +488,8 @@ These are the same numbers the Stats screen shows (§8.2).
 | Settings | Time zone, day-start hour, theme (system, light, dark), presets editor, connected MCP clients (revoke), account |
 
 **Browse search syntax** is a practical subset of Anki's:
-- plain text across fields;
+- plain text across fields, as a case-insensitive part of any field;
+- `"a phrase"` in quotes, also after a filter, as in `deck:"My deck"`. Inside quotes, `\"` and `\\` stand for `"` and `\`;
 - `deck:`, `tag:` (subtags included), `type:`;
 - `is:new|learn|review|due|suspended|buried|leech`, `flag:N`;
 - `prop:ivl|due|lapses|reps|s|d|r` with comparisons;
@@ -496,6 +497,18 @@ These are the same numbers the Stats screen shows (§8.2).
 - `-` for NOT, `or`, and parentheses.
 
 The server parses a query into a filter tree, and MCP's `search_cards` uses the same filter model.
+
+**How a query is read:**
+- **One prompt must match the whole query**, as in Anki. A list of cards shows each card with at least one matching prompt. An empty query matches everything.
+- **Order:** `-` binds first, then a space (AND), then `or`, in any case. There are no wildcards and no `and`.
+- **`deck:`** takes the full path from the top level and includes subdecks. A deck or tag that doesn't exist matches nothing. Case is ignored in names.
+- **`type:`** is `basic`, `basicReverse`, `basicOptionalReverse` or `cloze`.
+- **`is:learn`** includes relearning, as in the counts (§6.1). `is:review` doesn't.
+- **`is:due`** means due before the next day start, and not New, suspended or buried. `is:buried` covers only prompts buried by hand, because siblings of a prompt answered today aren't stored as buried (§5.7). `is:leech` means the card has the `leech` tag.
+- **`prop:`** takes `=`, `!=`, `<`, `<=`, `>` or `>=`. `due` is in study days from today, so `prop:due<0` is overdue. D is 1–10 and R is 0–1. A prompt without a value, such as the stability of a New one, never matches, so `-prop:s>5` includes it.
+- **`added:`, `edited:` and `rated:`** cover the last N study days, where 1 is today. `rated:` counts answers that were applied, with a rating from 1 (Again) to 4 (Easy).
+- **Errors** have a message and a position, counted in characters from 0. An unknown filter such as `dekc:x` is an error, so text with a colon needs quotes.
+- **Limits:** 1,000 characters and 10 terms, of which at most 5 are `rated:`. SQL Server can't plan much larger queries.
 
 ### 8.2 Statistics
 
@@ -604,6 +617,11 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, compressed with Brotl
 - **Update** changes only what is sent.
 
 **Cards:**
+- **Search** is `GET /api/cards?q=…&mode=…&sort=…&direction=…&cursor=…&limit=…`, with the syntax of §8.1. It answers `{ items, nextCursor }`.
+  - `mode` is `cards` (the default) or `prompts`. Each item is a card with its fields, tags and prompts: all of them in `cards` mode, and in `prompts` mode the one prompt the item stands for. A prompt has its state, due date, interval, reps, lapses, S, D, current R and overrides, but not its HTML.
+  - `sort` is `created` (the default), `updated`, `due`, `interval`, `lapses`, `stability`, `difficulty` or `retrievability`, and `direction` is `desc` (the default) or `asc`. Prompts without a value come last either way. In `cards` mode, ascending uses the lowest value among the card's matching prompts, and descending the highest.
+  - `limit` is 1–100, 50 by default. `nextCursor` is null on the last page. A cursor works only with the same mode, sort and direction. Every page counts days and R from the time of the first one.
+  - The codes are `search.invalid-query`, which comes with a `position`, `search.query-too-long`, `search.unknown-mode`, `search.unknown-sort`, `search.unknown-direction`, `search.limit-out-of-range` and `search.invalid-cursor`.
 - **Create** takes 1–100 cards and answers 200 with one result per card, in the same order: `created` (card id, prompt ids and ordinals), `duplicate` (the existing card's id) or `invalid` (a code and message).
 - **Types** are `basic`, `basicReverse`, `basicOptionalReverse` and `cloze`.
 - **Update** changes only what is sent: deck, type, fields or tags. `fields` and `tags` each replace the whole set. The response has the new `updatedAt`, `resetPrompts`, `createdPrompts` and `removedPrompts`. An edit that would duplicate another card is refused with 409. If `expectedUpdatedAt` is sent and doesn't match, the answer is 409 and nothing is saved. Prompts are rendered again only when the type or fields are sent. An update that changes nothing leaves `updatedAt` alone and isn't audited.
@@ -639,7 +657,7 @@ POST /api/prompts/actions
 | `Users` | In the `identity` schema. `Id` is the Entra object id and the `UserId` of every user-owned row. `DisplayName`, `TimeZone` (IANA name), `DayStartHour` |
 | `Decks` | `UserId`, `ParentId`, `Name` (unique among siblings outside Trash), `Description`, `PresetId`, `IsDefault` (one per user), `CreatedAt`, `DeletedAt` |
 | `Presets` | `UserId`, `Name`, `OptionsJson`, `FsrsParams` (21 floats), `DesiredRetention`, `IsDefault` (one per user) |
-| `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldHash` (SHA-256 of the normalised first field, for duplicates; index `(UserId, Type, FirstFieldHash)`, unique outside Trash), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
+| `Cards` | `UserId`, `DeckId`, `Type`, `FieldsJson`, `FirstFieldHash` (SHA-256 of the normalised first field, for duplicates; index `(UserId, Type, FirstFieldHash)`, unique outside Trash), `SearchText` (the fields as plain text, for search), `Source`, `CreatedAt`, `UpdatedAt`, `DeletedAt`, `RowVersion` |
 | `CardTags` | `(CardId, Tag)`, `UserId` |
 | `Prompts` | `Id` (GUID, part of the fuzz seed, §5.5), `CardId`, `UserId`, `Ordinal`, `ContentVersion`, `QuestionHtml`, `AnswerHtml`, scheduling columns (§5.1), `RowVersion`. Index `(UserId, Suspended, State, DueAt)`. |
 | `ReviewEvents` | `UserId`, `PromptId`, `ContentVersion`, `Kind` (learn, review, relearn, manual, reset, stale), `Reason` (`content-edit`, or `leech` when the answer added the tag), `Rating`, `AnsweredAt`, `ReceivedAt`, `DurationMs`, `DeviceId`, `ClientEventId` (unique per user), `StateBeforeJson`, `StateAfterJson` (§5.1 state, overrides included; null for stale events). Index `(PromptId, AnsweredAt)`. |
@@ -711,6 +729,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2027-01-02 | PA-238: search. One prompt must match the whole query. Quotes are supported, and an unknown filter is an error. Relearning counts as `is:learn` only. A card is sorted by its lowest matching value ascending and its highest descending. Text is searched in a new `SearchText` column (ADR-0011, amended). | §8.1, §9.2, §9.3 |
 | 2027-01-01 | PA-236: the decks list, deck overview and preset editor. Unbury works on a whole deck, and the deck list says how many prompts are buried. The preset editor opens from a deck's options and from Settings. The web app uses TanStack Query (ADR-0012, amended). | §8.1, §9.2 |
 | 2027-01-01 | PA-232: manual prompt actions, with unbury added. Set due date gives a New prompt the memory of a first Good answer (ADR-0005, amended). Reposition moves prompts to the front or the end instead of to a number. Forget and set due date keep the suspended, buried and flag state. Ids that can't be found are skipped. | §5.8, §6.2, §9.2 |
 | 2027-01-01 | PA-554, ADR-0006 (amended): web E2E tests run on every PR against the whole stack in Docker, started by Testcontainers for Node. The browser's Entra requests are answered by the test, and the access token comes from a mock issuer, so the API validates a real token without the Entra tenant. | §8.3 |

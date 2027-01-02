@@ -15,6 +15,8 @@ public sealed record CardFields
 
     public bool AddReverse { get; init; }
 
+    public string ToSearchText() => string.Join('\n', new[] { Front, Back, Text, Extra }.Where(field => !string.IsNullOrWhiteSpace(field)));
+
     public FirstFieldHash HashFirstField(CardType type)
     {
         var firstField = (type == CardType.Cloze ? Text : Front) ?? "";

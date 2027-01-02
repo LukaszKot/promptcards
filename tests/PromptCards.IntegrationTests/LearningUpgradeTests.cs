@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +40,33 @@ public class LearningUpgradeTests(IsolationFixture fixture)
         AssertDefaults((await ReadAsync(services, after)).Preset);
     }
 
+    [Fact]
+    public async Task Cards_from_the_previous_version_get_their_search_text()
+    {
+        var connectionString = fixture.ConnectionStringFor("search-upgrade");
+        await using var services = ModuleServices.Create(connectionString);
+        var user = new UserId(Guid.NewGuid());
+        var back = new string('x', 20_000) + " zażółć";
+
+        await MigrateAsync(services, "20261231180355_AddLearningOutbox");
+        await InsertAsPreviousVersionAsync(connectionString, user);
+        await ExecuteAsync(
+            connectionString,
+            """
+            INSERT INTO [learning].[Cards] ([Id], [UserId], [DeckId], [Type], [FieldsJson], [FirstFieldHash], [Source], [CreatedAt], [UpdatedAt])
+            SELECT NEWID(), [UserId], [Id], N'Basic', @fields, 0x00, N'Ui', SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()
+            FROM [learning].[Decks] WHERE [UserId] = @userId
+            """,
+            ("@userId", user.Value),
+            ("@fields", JsonSerializer.Serialize(new CardFields { Front = "Q", Back = back })));
+        await MigrateAsync(services, null);
+
+        await using var scope = services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<UserContext>().Set(user);
+        var card = await scope.ServiceProvider.GetRequiredService<LearningDbContext>().Cards.SingleAsync(Cancellation);
+        Assert.Equal($"Q\n{back}", card.SearchText);
+    }
+
     private static void AssertDefaults(Preset preset)
     {
         Assert.Equal(PresetOptions.CreateDefault(), preset.Options);
@@ -60,18 +89,21 @@ public class LearningUpgradeTests(IsolationFixture fixture)
         return (await db.Decks.SingleAsync(Cancellation), await db.Presets.SingleAsync(Cancellation));
     }
 
-    private static async Task InsertAsPreviousVersionAsync(string connectionString, UserId user)
+    private static Task InsertAsPreviousVersionAsync(string connectionString, UserId user) => ExecuteAsync(
+        connectionString,
+        """
+        INSERT INTO [learning].[Presets] ([Id], [UserId], [Name]) VALUES (@presetId, @userId, N'Default');
+        INSERT INTO [learning].[Decks] ([Id], [UserId], [Name], [PresetId], [DeletedAt]) VALUES (NEWID(), @userId, N'Default', @presetId, NULL);
+        """,
+        ("@presetId", Guid.NewGuid()),
+        ("@userId", user.Value));
+
+    private static async Task ExecuteAsync(string connectionString, string sql, params (string Name, object Value)[] parameters)
     {
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(Cancellation);
-        await using var command = new SqlCommand(
-            """
-            INSERT INTO [learning].[Presets] ([Id], [UserId], [Name]) VALUES (@presetId, @userId, N'Default');
-            INSERT INTO [learning].[Decks] ([Id], [UserId], [Name], [PresetId], [DeletedAt]) VALUES (NEWID(), @userId, N'Default', @presetId, NULL);
-            """,
-            connection);
-        command.Parameters.AddWithValue("@presetId", Guid.NewGuid());
-        command.Parameters.AddWithValue("@userId", user.Value);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddRange([.. parameters.Select(parameter => new SqlParameter(parameter.Name, parameter.Value))]);
         await command.ExecuteNonQueryAsync(Cancellation);
     }
 }

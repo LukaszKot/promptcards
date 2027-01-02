@@ -11,7 +11,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    mode?: string;
+                    sort?: string;
+                    direction?: string;
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SearchCardsResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
         put?: never;
         post: {
             parameters: {
@@ -1219,6 +1254,46 @@ export interface components {
             /** Format: int32 */
             cards: number;
         };
+        FoundCard: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            deckId: string;
+            type: string;
+            fields: components["schemas"]["CardFieldSet"];
+            tags: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            prompts: components["schemas"]["FoundPrompt"][];
+        };
+        FoundPrompt: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordinal: number;
+            state: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int32 */
+            scheduledDays: number;
+            /** Format: int32 */
+            reps: number;
+            /** Format: int32 */
+            lapses: number;
+            /** Format: double */
+            stability: null | number;
+            /** Format: double */
+            difficulty: null | number;
+            /** Format: double */
+            retrievability: null | number;
+            suspended: boolean;
+            /** Format: date-time */
+            buriedUntil: null | string;
+            /** Format: int32 */
+            flag: number;
+        };
         /** Format: binary */
         IFormFile: string;
         Me: {
@@ -1355,6 +1430,10 @@ export interface components {
             id: string;
             /** Format: int32 */
             ordinal: number;
+        };
+        SearchCardsResult: {
+            items: components["schemas"]["FoundCard"][];
+            nextCursor: null | string;
         };
         StudyPack: {
             /** Format: uuid */

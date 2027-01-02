@@ -15,7 +15,9 @@ public static class Fsrs6
 
     public static IReadOnlyList<double> DefaultParameters { get; } = Array.AsReadOnly(W);
 
-    private static readonly double Factor = Math.Pow(0.9, -1 / W[20]) - 1;
+    public static double Decay => W[20];
+
+    public static double Factor { get; } = Math.Pow(0.9, -1 / W[20]) - 1;
 
     public static double Retrievability(int elapsedDays, double stability) =>
         Math.Pow(1 + (Factor * elapsedDays / stability), -W[20]);

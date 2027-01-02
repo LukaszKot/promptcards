@@ -44,6 +44,8 @@ public sealed class Card : AggregateRoot<CardId>
 
     public FirstFieldHash FirstFieldHash { get; private set; }
 
+    public string SearchText { get; private set; } = "";
+
     public IReadOnlyList<CardTag> Tags => _tags;
 
     public CardSource Source { get; private set; }
@@ -67,6 +69,7 @@ public sealed class Card : AggregateRoot<CardId>
         var card = new Card(CardId.New(), userId, deckId, content.Type, content.DuplicateKey.Hash, source, now, now)
         {
             Fields = content.Fields,
+            SearchText = content.Fields.ToSearchText(),
         };
         card._tags.AddRange(tags.Distinct().Select(tag => new CardTag(card.Id, userId, tag)));
         card.Raise(new CardCreated(card.Id, userId, card.TakeSnapshot(), now));
@@ -158,6 +161,7 @@ public sealed class Card : AggregateRoot<CardId>
         Type = content.Type;
         Fields = content.Fields;
         FirstFieldHash = content.DuplicateKey.Hash;
+        SearchText = content.Fields.ToSearchText();
 
         return true;
     }

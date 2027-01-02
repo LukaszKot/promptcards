@@ -4,8 +4,10 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 
 using PromptCards.Learning.Application;
+using PromptCards.Learning.Application.Search;
 using PromptCards.Learning.Domain.Aggregates;
 using PromptCards.Learning.Domain.Entities;
 using PromptCards.Learning.Domain.ValueObjects;
@@ -57,6 +59,13 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
         modelBuilder.Entity<Prompt>(ConfigurePrompt);
         modelBuilder.Entity<ReviewEvent>(ConfigureReviewEvent);
         modelBuilder.Entity<AuditEntry>(ConfigureAuditEntry);
+        modelBuilder.HasDbFunction(() => LearningFunctions.SecondsBetween(default, default)).HasTranslation(arguments => new SqlFunctionExpression(
+            "DATEDIFF",
+            [new SqlFragmentExpression("second"), .. arguments],
+            nullable: true,
+            argumentsPropagateNullability: [false, true, true],
+            typeof(int),
+            typeMapping: null));
         modelBuilder.ApplyOutbox();
         modelBuilder.ApplyInbox();
     }
