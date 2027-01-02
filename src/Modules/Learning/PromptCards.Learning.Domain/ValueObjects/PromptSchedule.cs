@@ -60,8 +60,9 @@ public sealed record PromptSchedule
             State = after.State,
             Step = after.Step,
             DueAt = after.DueAt,
-            ScheduledDays = after.ScheduledDays,
+            ScheduledDays = (before.State, State) is (PromptPhase.Review, PromptPhase.Review) ? ScheduledDays : after.ScheduledDays,
             Memory = Memory ?? after.Memory,
+            LastReviewedAt = LastReviewedAt ?? after.LastReviewedAt,
             NewPosition = null,
         },
     };
