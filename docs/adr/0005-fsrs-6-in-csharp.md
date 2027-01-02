@@ -43,7 +43,7 @@ The two FSRS references also differ in precision. `fsrs-rs` computes in 32-bit f
 
 **PromptCards stays on FSRS-6 until Anki adopts a newer model.** Moving to one needs a new ADR.
 
-**A New prompt given a due date starts with the memory of a first Good answer.** *(amendment proposed by PA-232)*
+**A New prompt given a due date starts with the memory of a first Good answer.** *(amended by PA-232)*
 
 - "Set due date" (spec §5.8) moves a prompt to Review without an answer, so a New prompt has no stability or difficulty, and FSRS can't schedule its next answer without them.
 - It gets `InitialState(Good)`, and the time of the action as its last review, so the days until the next answer count. Reps stay 0, because nothing was answered.
