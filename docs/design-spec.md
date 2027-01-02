@@ -729,7 +729,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
-| 2027-01-02 | PA-238: search. One prompt must match the whole query. Quotes are supported, and an unknown filter is an error. Relearning counts as `is:learn` only. A card is sorted by its lowest matching value ascending and its highest descending. Text is searched in a new `SearchText` column (ADR-0011, amendment proposed). | §8.1, §9.2, §9.3 |
+| 2027-01-02 | PA-238: search. One prompt must match the whole query. Quotes are supported, and an unknown filter is an error. Relearning counts as `is:learn` only. A card is sorted by its lowest matching value ascending and its highest descending. Text is searched in a new `SearchText` column (ADR-0011, amended). | §8.1, §9.2, §9.3 |
 | 2027-01-01 | PA-236: the decks list, deck overview and preset editor. Unbury works on a whole deck, and the deck list says how many prompts are buried. The preset editor opens from a deck's options and from Settings. The web app uses TanStack Query (ADR-0012, amended). | §8.1, §9.2 |
 | 2027-01-01 | PA-232: manual prompt actions, with unbury added. Set due date gives a New prompt the memory of a first Good answer (ADR-0005, amended). Reposition moves prompts to the front or the end instead of to a number. Forget and set due date keep the suspended, buried and flag state. Ids that can't be found are skipped. | §5.8, §6.2, §9.2 |
 | 2027-01-01 | PA-554, ADR-0006 (amended): web E2E tests run on every PR against the whole stack in Docker, started by Testcontainers for Node. The browser's Entra requests are answered by the test, and the access token comes from a mock issuer, so the API validates a real token without the Entra tenant. | §8.3 |

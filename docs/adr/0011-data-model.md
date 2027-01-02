@@ -82,7 +82,7 @@ The index is unique outside Trash *(Amended by PA-234)*, because duplicates are 
 
 ### Search text
 
-*(Amendment proposed by PA-238)*
+*(Amended by PA-238)*
 
 - `Cards.SearchText` holds a card's fields, one per line, as `nvarchar(max)`. The card sets it together with `FirstFieldHash`.
 - Searching `FieldsJson` directly isn't possible: `JSON_VALUE` returns at most 4,000 characters and gives null for a longer field, while a field can be 64 KB. The raw JSON can't be searched either, because it holds property names and escapes line breaks and quotes.
@@ -146,7 +146,7 @@ Cards and decks have `DeletedAt`. Prompts and card tags don't: their `"SoftDelet
 
 ### Negative
 - Every prompt query joins `Cards`.
-- Card text is stored twice, in `FieldsJson` and `SearchText` *(amendment proposed by PA-238)*.
+- Card text is stored twice, in `FieldsJson` and `SearchText` *(amended by PA-238)*.
 - Six value objects aren't checked when loaded, so a bad value written by SQL would go unnoticed.
 
 ### Risks
