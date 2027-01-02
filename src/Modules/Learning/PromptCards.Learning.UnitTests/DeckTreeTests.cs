@@ -40,6 +40,14 @@ public class DeckTreeTests
     }
 
     [Fact]
+    public void A_deck_is_found_by_its_full_path_in_any_case()
+    {
+        Assert.Equal(_c, _tree.Find(Path("a::b::c")));
+        Assert.Null(_tree.Find(Path("B")));
+        Assert.Null(_tree.Find(Path("A::B::C::D")));
+    }
+
+    [Fact]
     public void A_cycle_in_the_stored_decks_does_not_loop_forever()
     {
         var (x, y) = (Create("X"), Create("Y"));

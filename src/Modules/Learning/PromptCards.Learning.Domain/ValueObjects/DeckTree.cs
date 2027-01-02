@@ -17,6 +17,8 @@ public sealed class DeckTree
 
     public Deck? Find(DeckId id) => _decks.GetValueOrDefault(id);
 
+    public Deck? Find(DeckPath path) => null;
+
     public IReadOnlyList<Deck> InOrder() => Walk(_children[null]);
 
     public IReadOnlyList<Deck> GetSubtree(Deck root) => Walk([root]);

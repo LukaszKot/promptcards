@@ -44,6 +44,8 @@ public sealed class Card : AggregateRoot<CardId>
 
     public FirstFieldHash FirstFieldHash { get; private set; }
 
+    public string SearchText => "";
+
     public IReadOnlyList<CardTag> Tags => _tags;
 
     public CardSource Source { get; private set; }

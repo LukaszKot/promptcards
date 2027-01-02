@@ -53,6 +53,17 @@ public class CardTests
     }
 
     [Fact]
+    public void The_search_text_holds_every_field_and_follows_edits()
+    {
+        var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A", Extra = "E" });
+        Assert.Equal("Q\nA\nE", card.SearchText);
+
+        Edit(card, CardContent.Create(CardType.Cloze, new CardFields { Text = "{{c1::a}}", Extra = " " }).Value, card.DeckId, []);
+
+        Assert.Equal("{{c1::a}}", card.SearchText);
+    }
+
+    [Fact]
     public void A_card_deleted_with_its_deck_raises_no_event()
     {
         var card = Create(CardType.Basic, new CardFields { Front = "Q", Back = "A" });
