@@ -9,7 +9,7 @@ import {
   type StartedNetwork,
   type StartedTestContainer,
 } from 'testcontainers'
-import { apiPort, webOrigin } from './settings.ts'
+import { apiPort, blobPort, webOrigin } from './settings.ts'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const sqlPassword = 'yourStrong(!)Password'
@@ -115,15 +115,27 @@ function startAzurite(network: StartedNetwork) {
     ])
     .withNetwork(network)
     .withNetworkAliases('azurite')
-    .withExposedPorts(10000)
+    .withExposedPorts({ container: 10000, host: blobPort })
     .start()
 }
 
-function createMediaContainer(azurite: StartedTestContainer) {
+async function createMediaContainer(azurite: StartedTestContainer) {
   const endpoint = `http://${azurite.getHost()}:${azurite.getMappedPort(10000)}`
-  return BlobServiceClient.fromConnectionString(storageConnection(endpoint))
-    .getContainerClient('media')
-    .create()
+  const storage = BlobServiceClient.fromConnectionString(
+    storageConnection(endpoint),
+  )
+  await storage.setProperties({
+    cors: [
+      {
+        allowedOrigins: '*',
+        allowedMethods: 'GET',
+        allowedHeaders: '*',
+        exposedHeaders: 'Content-Length',
+        maxAgeInSeconds: 3600,
+      },
+    ],
+  })
+  await storage.getContainerClient('media').create()
 }
 
 async function startServiceBus(network: StartedNetwork) {

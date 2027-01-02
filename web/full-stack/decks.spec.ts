@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
+import { callApi } from './api.ts'
 import { issueToken, test } from './fixtures.ts'
-import { apiPort } from './settings.ts'
 
 test('a nested deck follows the limits of its new preset', async ({
   page,
@@ -50,9 +50,10 @@ async function expectNew(page: Page, deck: string, count: number) {
 }
 
 async function addCards(token: string, deckName: string, count: number) {
-  const { decks } = (await callApi(token, '/api/decks')) as {
-    decks: { id: string; name: string }[]
-  }
+  const { decks } = await callApi<{ decks: { id: string; name: string }[] }>(
+    token,
+    '/api/decks',
+  )
   const deckId = decks.find(({ name }) => name === deckName)!.id
   await callApi(token, '/api/cards', {
     cards: Array.from({ length: count }, (_, index) => ({
@@ -61,17 +62,4 @@ async function addCards(token: string, deckName: string, count: number) {
       fields: { front: `Question ${index}`, back: 'Answer' },
     })),
   })
-}
-
-async function callApi(token: string, path: string, body?: object) {
-  const response = await fetch(`http://localhost:${apiPort}${path}`, {
-    method: body ? 'POST' : 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: body && JSON.stringify(body),
-  })
-  expect(response.ok).toBe(true)
-  return response.json()
 }

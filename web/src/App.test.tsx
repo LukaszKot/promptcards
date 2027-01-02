@@ -11,7 +11,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { FakeApi } from './test/fakeApi'
@@ -39,11 +39,12 @@ vi.mock('virtual:pwa-register/react', () => ({
 }))
 
 function renderApp(path = '/') {
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], {
+    initialEntries: [path],
+  })
   render(
     <ThemeProvider theme={theme} modeStorageKey={themeStorageKey}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </ThemeProvider>,
   )
 }

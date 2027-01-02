@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test'
-import { apiPort, webOrigin, webPort } from './settings.ts'
+import { apiPort, blobPort, webOrigin, webPort } from './settings.ts'
 
 const outDir = 'dist-full-stack'
 
@@ -17,6 +17,9 @@ export default defineConfig({
   use: {
     baseURL: webOrigin,
     browserName: 'chromium',
+    launchOptions: {
+      args: [`--host-resolver-rules=MAP azurite:10000 localhost:${blobPort}`],
+    },
     trace: 'retain-on-failure',
   },
   projects: [
