@@ -21,6 +21,8 @@ public sealed record Tag
         : value.Trim().Length > MaxLength ? TooLongError
         : new Tag(value.Trim());
 
+    public bool Includes(Tag other) => Equals(other) || other.Value.StartsWith($"{Value}::", StringComparison.OrdinalIgnoreCase);
+
     public bool Equals(Tag? other) => other is not null && string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
 
     public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);

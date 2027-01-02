@@ -56,7 +56,8 @@ public class SearchQueryTests
     [InlineData("-a b", "(!a & b)")]
     [InlineData("-(a or b) c", "(!(a | b) & c)")]
     [InlineData("-\"a b\"", "!a b")]
-    [InlineData("--a", "!!a")]
+    [InlineData("--a", "a")]
+    [InlineData("-(-(-a))", "!a")]
     [InlineData("a or b or c", "(a | b | c)")]
     [InlineData("((a))", "a")]
     [InlineData("(a)(b)", "(a & b)")]
@@ -123,6 +124,28 @@ public class SearchQueryTests
     {
         Assert.True(SearchQuery.Parse(new string('(', 499) + "aa" + new string(')', 499)).IsSuccess);
         Assert.Equal(SearchQuery.TooLongError, SearchQuery.Parse(new string('a', 1001)).Error);
+    }
+
+    [Fact]
+    public void A_query_has_a_maximum_number_of_terms()
+    {
+        Assert.True(SearchQuery.Parse(string.Join(' ', Enumerable.Repeat("a", 10))).IsSuccess);
+
+        var error = SearchQuery.Parse(string.Join(' ', Enumerable.Repeat("a", 11))).Error;
+
+        Assert.Equal((SearchQuery.InvalidCode, 20), (error.Code, error.Position));
+        Assert.Contains("more than 10 terms", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_query_has_a_maximum_number_of_rated_filters()
+    {
+        Assert.True(SearchQuery.Parse(string.Join(' ', Enumerable.Repeat("rated:1", 5))).IsSuccess);
+
+        var error = SearchQuery.Parse(string.Join(' ', Enumerable.Repeat("rated:1", 6))).Error;
+
+        Assert.Equal((SearchQuery.InvalidCode, 40), (error.Code, error.Position));
+        Assert.Contains("more than 5 'rated:' filters", error.Message, StringComparison.Ordinal);
     }
 
     private static SearchFilter Parse(string? query) => SearchQuery.Parse(query).Value;

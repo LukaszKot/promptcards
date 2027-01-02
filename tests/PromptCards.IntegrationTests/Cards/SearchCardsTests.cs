@@ -374,6 +374,31 @@ public class SearchCardsTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task The_longest_queries_still_run()
+    {
+        using var api = await CreateAsync();
+        var id = await api.AddAsync("card", "basic", back: "x");
+        var rated = string.Join(' ', Enumerable.Repeat("rated:1:3", 5));
+        string[] queries =
+        [
+            .. new[] { "x", "is:due", "is:leech", "prop:r>0", "prop:due!=1", "tag:y", "deck:y" }
+                .SelectMany(term => new[] { string.Join(' ', Enumerable.Repeat(term, 5)), string.Join(" or ", Enumerable.Repeat(term, 5)) })
+                .SelectMany(terms => new[] { $"{terms} {rated}", $"{terms} or {rated}" }),
+            new string('-', 999) + "x",
+            new string('(', 499) + "x" + new string(')', 499),
+            string.Concat(Enumerable.Repeat("-(x ", 9)) + "x" + new string(')', 9),
+        ];
+
+        foreach (var query in queries)
+        {
+            var response = await api.GetAsync(query);
+            Assert.True(response.StatusCode == HttpStatusCode.OK, $"{query[..40]}: {response.StatusCode}");
+        }
+
+        Assert.Equal(id, (await api.Cards.GetAsync(id)).Id);
+    }
+
+    [Fact]
     public async Task Cards_in_Trash_and_other_users_cards_are_not_found()
     {
         using var api = await CreateAsync();

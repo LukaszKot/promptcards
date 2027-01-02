@@ -17,7 +17,7 @@ public sealed class DeckTree
 
     public Deck? Find(DeckId id) => _decks.GetValueOrDefault(id);
 
-    public Deck? Find(DeckPath path) => null;
+    public Deck? Find(DeckPath path) => FindExisting(path) is var found && found.Count == path.Names.Count ? found[^1] : null;
 
     public IReadOnlyList<Deck> InOrder() => Walk(_children[null]);
 

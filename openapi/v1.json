@@ -6,6 +6,82 @@
   },
   "paths": {
     "/api/cards": {
+      "get": {
+        "tags": [
+          "Cards"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "cards"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "created"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "desc"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchCardsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "Cards"
@@ -1654,6 +1730,140 @@
           }
         }
       },
+      "FoundCard": {
+        "required": [
+          "id",
+          "deckId",
+          "type",
+          "fields",
+          "tags",
+          "createdAt",
+          "updatedAt",
+          "prompts"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deckId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/CardFieldSet"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "prompts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundPrompt"
+            }
+          }
+        }
+      },
+      "FoundPrompt": {
+        "required": [
+          "id",
+          "ordinal",
+          "state",
+          "dueAt",
+          "scheduledDays",
+          "reps",
+          "lapses",
+          "stability",
+          "difficulty",
+          "retrievability",
+          "suspended",
+          "buriedUntil",
+          "flag"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ordinal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "scheduledDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lapses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stability": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "difficulty": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "retrievability": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "buriedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "flag": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "IFormFile": {
         "type": "string",
         "format": "binary"
@@ -2185,6 +2395,27 @@
           "ordinal": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "SearchCardsResult": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundCard"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

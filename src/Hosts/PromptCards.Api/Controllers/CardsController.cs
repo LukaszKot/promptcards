@@ -11,6 +11,23 @@ namespace PromptCards.Api.Controllers;
 [Route("api/cards")]
 public sealed class CardsController(ISender sender) : ControllerBase
 {
+    [HttpGet]
+    [ProducesResponseType<SearchCardsResult>(StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<ActionResult<SearchCardsResult>> Search(
+        CancellationToken cancellationToken,
+        string? q = null,
+        string mode = "cards",
+        string sort = "created",
+        string direction = "desc",
+        string? cursor = null,
+        int limit = 50)
+    {
+        var result = await sender.Send(new SearchCardsQuery(q, mode, sort, direction, cursor, limit), cancellationToken);
+
+        return result.IsSuccess ? result.Value : this.Refused(result.Error);
+    }
+
     [HttpPost]
     [ProducesResponseType<CreateCardsResult>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

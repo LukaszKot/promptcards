@@ -34,8 +34,17 @@ public class StructuredSearchTests(IsolationFixture fixture)
         Assert.Equal("deck.unknown", (await SearchAsync(new SearchCardsQuery(DeckId: Guid.NewGuid()))).Error.Code);
         Assert.Equal("deck.unknown", (await SearchAsync(new SearchCardsQuery(DeckId: anotherUsersDeck))).Error.Code);
         Assert.Equal("tag.empty-name", (await SearchAsync(new SearchCardsQuery(Tags: [" "]))).Error.Code);
+        Assert.Equal("search.too-many-tags", (await SearchAsync(new SearchCardsQuery(Tags: [.. Enumerable.Repeat("net", 6)]))).Error.Code);
         Assert.Equal("search.unknown-type", (await SearchAsync(new SearchCardsQuery(Type: "note"))).Error.Code);
         Assert.Equal("search.unknown-state", (await SearchAsync(new SearchCardsQuery(State: "old"))).Error.Code);
+    }
+
+    [Fact]
+    public async Task The_largest_structured_search_still_runs()
+    {
+        var text = string.Join(' ', Enumerable.Repeat("-tag:other", 5).Concat(Enumerable.Repeat("rated:1", 5)));
+
+        await AssertCountAsync(0, new SearchCardsQuery(text, Tags: [.. Enumerable.Repeat("net", 5)], State: "leech"));
     }
 
     private async Task AssertCountAsync(int expected, SearchCardsQuery query) =>

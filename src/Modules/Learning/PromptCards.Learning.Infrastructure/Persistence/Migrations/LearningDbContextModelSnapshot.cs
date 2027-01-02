@@ -17,7 +17,7 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231180355_AddLearningOutbox";
+    public override string LastMigrationId => "20270102114418_AddCardSearchText";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -54,6 +54,10 @@ partial class LearningDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .ValueGeneratedOnAddOrUpdate()
                     .HasColumnType("rowversion");
+
+                b.Property<string>("SearchText")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Source")
                     .IsRequired()
