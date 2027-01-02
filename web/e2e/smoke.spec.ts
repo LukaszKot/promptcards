@@ -13,6 +13,7 @@ test('a user signs in and sees the Decks page', async ({
 
   await expect(page).toHaveURL('/decks')
   await expect(heading(page, 'Decks')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Default' })).toBeVisible()
   if (testInfo.project.name === 'phone') {
     await page.getByRole('button', { name: 'Open menu' }).click()
   }

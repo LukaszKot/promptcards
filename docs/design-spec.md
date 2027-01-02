@@ -477,8 +477,8 @@ These are the same numbers the Stats screen shows (§8.2).
 
 | Screen | Contents |
 |---|---|
-| Decks | Tree with New / Learning / Due counts, collapse, add deck, gear menu (rename, options, delete). The iOS app offers "Download for offline" here. |
-| Deck overview | Counts, description, Study now, unbury |
+| Decks | Tree with New / Learning / Due counts, collapse, add deck, gear menu (rename, move, options, delete). Options picks the deck's preset and edits it. The iOS app offers "Download for offline" here. |
+| Deck overview | Counts, description, Study now, options, unbury (the deck and its subdecks) |
 | Study | §6.3 |
 | Add / Edit card | §4.3. Shows the reset warning before saving. |
 | Browse (web full, iOS simple) | Table of cards or prompts. Search bar and sidebar filters for deck, tag, type, state and flag. Sortable columns: created, updated, due, interval, lapses, S, D, R. Bulk actions: move deck, tags, suspend, flag, forget, reposition, set due, delete. |
@@ -576,7 +576,7 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, compressed with Brotl
 | Resource | Endpoints |
 |---|---|
 | Me | `GET /api/me`, `PATCH /api/me` (time zone) |
-| Decks | `GET/POST /api/decks`, `PATCH/DELETE /api/decks/{id}` |
+| Decks | `GET/POST /api/decks`, `PATCH/DELETE /api/decks/{id}`, `POST /api/decks/{id}/unbury` |
 | Presets | `GET/POST /api/presets`, `PATCH/DELETE /api/presets/{id}` |
 | Cards | `GET /api/cards?q=…`, `POST /api/cards` (batch), `GET/PATCH/DELETE /api/cards/{id}`, `POST /api/cards/preview` (renders and reports which prompts would reset) |
 | Prompts | `POST /api/prompts/actions` (suspend, unsuspend, bury, unbury, forget, set due, reposition, flag) |
@@ -590,10 +590,11 @@ The API publishes an OpenAPI 3.1 spec. Endpoints are JSON, compressed with Brotl
 
 **Decks:**
 - **List** returns every deck with its `parentId`, a parent always before its subdecks and siblings by name. It isn't nested, so there's no limit on depth.
-- **Counts** are for studying that deck today, subdecks included, as in §5.7: `new`, `learning` and `due` (reviews). `total` is every prompt outside Trash, suspended ones included.
+- **Counts** are for studying that deck today, subdecks included, as in §5.7: `new`, `learning` and `due` (reviews). `total` is every prompt outside Trash, suspended ones included. `buried` is how many of those are buried by hand (§5.8). Siblings hidden by today's answers (§5.7) aren't in it.
 - **Create** takes a name or a path such as `A::B`. Parents that don't exist are created with the Default preset; the preset and description sent are for the last deck. Without a preset, a deck gets the Default one. The answer is 201 with the id.
 - **Update** changes only what is sent: name, parent, preset or description. A `parentId` of null moves the deck to the top level, and an empty description clears it. A deck can't be moved into itself or its subdecks. It never resets a prompt.
 - **Delete** answers 200 with the number of decks and cards moved to Trash.
+- **Unbury** releases every prompt counted in `buried`, subdecks included, and writes a `manual` review event for each. It answers 204.
 - **Names:** one that a sibling already has, ignoring case, gives 409.
 - **Audit:** every write adds one entry per deck. Deleting a deck records how many cards went with each deck, and adds no entries for the cards. Presets aren't audited, because they are settings rather than content.
 
@@ -710,6 +711,7 @@ Newest first.
 
 | Date | Decision | Sections affected |
 |---|---|---|
+| 2027-01-01 | PA-236: the decks list, deck overview and preset editor. Unbury works on a whole deck, and the deck list says how many prompts are buried. The preset editor opens from a deck's options and from Settings. The web app uses TanStack Query (ADR-0012, amended). | §8.1, §9.2 |
 | 2027-01-01 | PA-232: manual prompt actions, with unbury added. Set due date gives a New prompt the memory of a first Good answer (ADR-0005, amended). Reposition moves prompts to the front or the end instead of to a number. Forget and set due date keep the suspended, buried and flag state. Ids that can't be found are skipped. | §5.8, §6.2, §9.2 |
 | 2027-01-01 | PA-554, ADR-0006 (amended): web E2E tests run on every PR against the whole stack in Docker, started by Testcontainers for Node. The browser's Entra requests are answered by the test, and the access token comes from a mock issuer, so the API validates a real token without the Entra tenant. | §8.3 |
 | 2027-01-01 | PA-241: answer events and undo. Answers are applied one at a time, each in its own transaction. Malformed ones get the status `invalid`. Fresh outcomes are sent only while the prompt stays in today's session. Siblings of a prompt answered today are buried without storing it. Undo takes back the `leech` tag if the answer added it (ADR-0003 and ADR-0011, amended). | §5.7, §6.2, §6.4, §9.3 |

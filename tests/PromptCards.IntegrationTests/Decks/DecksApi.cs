@@ -48,6 +48,8 @@ public sealed class DecksApi : IDisposable
 
     public Task<HttpResponseMessage> DeleteDeckAsync(Guid id) => Client.DeleteAsync($"/api/decks/{id}", Cancellation);
 
+    public Task<HttpResponseMessage> UnburyDeckAsync(Guid id) => Client.PostAsync($"/api/decks/{id}/unbury", null, Cancellation);
+
     public async Task<Guid> CreateCardAsync(Guid deckId, string type = "basic")
     {
         var created = Assert.Single(await Cards.CreateAsync(
@@ -84,4 +86,4 @@ public sealed record PresetRow(Guid Id, string Name, bool IsDefault, JsonElement
 public sealed record DeckRow(
     Guid Id, Guid? ParentId, string Name, string? Description, Guid PresetId, string PresetName, bool IsDefault, Counts Counts);
 
-public sealed record Counts(int New, int Learning, int Due, int Total);
+public sealed record Counts(int New, int Learning, int Due, int Total, int Buried = 0);

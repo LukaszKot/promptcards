@@ -5,10 +5,12 @@ import {
   type AccountInfo,
 } from '@azure/msal-browser'
 import { useMsal } from '@azure/msal-react'
-import { useMemo, type ReactNode } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { useMemo, useState, type ReactNode } from 'react'
 import { authConfig } from '../config'
 import { ApiContext } from './apiContext'
 import { createApiClient, SignInRequiredError } from './client'
+import { createQueryClient } from './queryClient'
 
 type Props = {
   account: AccountInfo
@@ -22,6 +24,7 @@ export default function ApiProvider({
   children,
 }: Props) {
   const { instance } = useMsal()
+  const [queryClient] = useState(createQueryClient)
   const client = useMemo(
     () =>
       createApiClient(async () => {
@@ -39,7 +42,11 @@ export default function ApiProvider({
     [instance, account, onSignInRequired],
   )
 
-  return <ApiContext value={client}>{children}</ApiContext>
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ApiContext value={client}>{children}</ApiContext>
+    </QueryClientProvider>
+  )
 }
 
 function isSessionExpired(error: unknown) {
