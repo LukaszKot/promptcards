@@ -90,6 +90,38 @@ public sealed class Prompt : AggregateRoot<PromptId>
 
     public void Undo(ReviewEvent answer) => Restore(answer.StateBefore!);
 
+    public ReviewEvent Suspend(DateTimeOffset now) => Change(Overrides with { Suspended = true }, now);
+
+    public ReviewEvent Unsuspend(DateTimeOffset now) => Change(Overrides with { Suspended = false }, now);
+
+    public ReviewEvent Bury(DateTimeOffset until, DateTimeOffset now) => Change(Overrides with { BuriedUntil = until }, now);
+
+    public ReviewEvent Unbury(DateTimeOffset now) => Change(Overrides with { BuriedUntil = null }, now);
+
+    public ReviewEvent SetFlag(PromptFlag flag, DateTimeOffset now) => Change(Overrides with { Flag = flag }, now);
+
+    public Result<ReviewEvent> Forget(NewPosition position, DateTimeOffset now) => Change(PromptState.New, position, now);
+
+    public Result<ReviewEvent> Reposition(NewPosition position, DateTimeOffset now) => Change(Schedule.ToPromptState(), position, now);
+
+    public Result<ReviewEvent> SetDue(int days, StudyCalendar calendar, DateTimeOffset now)
+    {
+        var state = Schedule.ToPromptState();
+
+        return Change(
+            state with
+            {
+                State = PromptPhase.Review,
+                Step = null,
+                DueAt = calendar.DayStart(calendar.StudyDay(now).AddDays(days)),
+                ScheduledDays = state.State == PromptPhase.Review ? state.ScheduledDays : Math.Max(days, 1),
+                Memory = state.Memory ?? Fsrs6.InitialState(Rating.Good),
+                LastReviewedAt = state.LastReviewedAt ?? now,
+            },
+            null,
+            now);
+    }
+
     public void Refresh(PromptContent content) => Content = content;
 
     public PromptSnapshot TakeSnapshot() => new() { Schedule = Schedule, Overrides = Overrides };
@@ -100,6 +132,29 @@ public sealed class Prompt : AggregateRoot<PromptId>
         PromptPhase.Relearning => ReviewKind.Relearn,
         _ => ReviewKind.Learn,
     };
+
+    private Result<ReviewEvent> Change(PromptState state, NewPosition? position, DateTimeOffset now) =>
+        PromptSchedule.From(state, position).OnSuccess(schedule => Change(new PromptSnapshot { Schedule = schedule, Overrides = Overrides }, now));
+
+    private ReviewEvent Change(PromptOverrides overrides, DateTimeOffset now) =>
+        Change(new PromptSnapshot { Schedule = Schedule, Overrides = overrides }, now);
+
+    private ReviewEvent Change(PromptSnapshot after, DateTimeOffset now)
+    {
+        var manual = new ReviewEvent(ReviewEventId.New())
+        {
+            UserId = UserId,
+            PromptId = Id,
+            ContentVersion = ContentVersion,
+            Kind = ReviewKind.Manual,
+            AnsweredAt = now,
+            ReceivedAt = now,
+        };
+        manual.SetStates(TakeSnapshot(), after);
+        Restore(after);
+
+        return manual;
+    }
 
     private void Restore(PromptSnapshot state)
     {
